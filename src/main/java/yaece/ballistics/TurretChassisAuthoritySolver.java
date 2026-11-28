@@ -109,18 +109,55 @@ public final class TurretChassisAuthoritySolver {
       double turretOmegaRadPerSec,
       Translation2d targetPosMeters,
       double timeOfFlightSeconds) {
+    return solve(
+        robotPosMeters,
+        robotVelMps,
+        robotAccelMps2,
+        robotOmegaRadPerSec,
+        new Translation2d(),
+        muzzleOffsetFieldMeters,
+        turretOmegaRadPerSec,
+        targetPosMeters,
+        timeOfFlightSeconds);
+  }
+
+  /**
+   * Solves velocity- and acceleration-compensated SOTM aim yaw with separate robot-to-pivot and
+   * pivot-to-muzzle offsets so off-center turret pivots do not inject phantom {@code omega_turret x
+   * r_pivot} velocity.
+   */
+  public AuthoritySolution solve(
+      Translation2d robotPosMeters,
+      Translation2d robotVelMps,
+      Translation2d robotAccelMps2,
+      double robotOmegaRadPerSec,
+      Translation2d turretPivotOffsetFieldMeters,
+      Translation2d pivotToMuzzleOffsetFieldMeters,
+      double turretOmegaRadPerSec,
+      Translation2d targetPosMeters,
+      double timeOfFlightSeconds) {
     Objects.requireNonNull(robotPosMeters, "robotPosMeters");
     Objects.requireNonNull(robotVelMps, "robotVelMps");
     Objects.requireNonNull(robotAccelMps2, "robotAccelMps2");
-    Objects.requireNonNull(muzzleOffsetFieldMeters, "muzzleOffsetFieldMeters");
+    Objects.requireNonNull(turretPivotOffsetFieldMeters, "turretPivotOffsetFieldMeters");
+    Objects.requireNonNull(pivotToMuzzleOffsetFieldMeters, "pivotToMuzzleOffsetFieldMeters");
     Objects.requireNonNull(targetPosMeters, "targetPosMeters");
-    double tof = Math.max(0.0, timeOfFlightSeconds);
+    double tof =
+        Double.isFinite(timeOfFlightSeconds) ? Math.max(0.0, timeOfFlightSeconds) : 0.0;
+    double rOmega = Double.isFinite(robotOmegaRadPerSec) ? robotOmegaRadPerSec : 0.0;
+    double tOmega = Double.isFinite(turretOmegaRadPerSec) ? turretOmegaRadPerSec : 0.0;
 
-    // Muzzle field position & tangential velocity from (omega_chassis + omega_turret) x r_muzzle
-    Translation2d muzzlePos = robotPosMeters.plus(muzzleOffsetFieldMeters);
-    double totalSpin = robotOmegaRadPerSec + turretOmegaRadPerSec;
-    double muzzleTanVx = -totalSpin * muzzleOffsetFieldMeters.getY();
-    double muzzleTanVy = totalSpin * muzzleOffsetFieldMeters.getX();
+    // Exact rigid-body muzzle velocity:
+    // v_muzzle = v_robot + omega_robot x r_pivot + (omega_robot + omega_turret) x r_muzzle
+    Translation2d muzzlePos =
+        robotPosMeters.plus(turretPivotOffsetFieldMeters).plus(pivotToMuzzleOffsetFieldMeters);
+    double totalSpin = rOmega + tOmega;
+    double muzzleTanVx =
+        -rOmega * turretPivotOffsetFieldMeters.getY()
+            - totalSpin * pivotToMuzzleOffsetFieldMeters.getY();
+    double muzzleTanVy =
+        rOmega * turretPivotOffsetFieldMeters.getX()
+            + totalSpin * pivotToMuzzleOffsetFieldMeters.getX();
 
     double effVx = robotVelMps.getX() + muzzleTanVx;
     double effVy = robotVelMps.getY() + muzzleTanVy;
