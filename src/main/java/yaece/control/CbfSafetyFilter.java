@@ -210,10 +210,9 @@ public final class CbfSafetyFilter {
       double nx = dx / dist;
       double ny = dy / dist;
       double h = dist - obs.combinedRadiusMeters();
-      double psi =
-          nx * (ux - obs.velocityMps().getX())
-              + ny * (uy - obs.velocityMps().getY())
-              + alpha * h;
+      double rvx = ux - obs.velocityMps().getX();
+      double rvy = uy - obs.velocityMps().getY();
+      double psi = nx * rvx + ny * rvy + alpha * h;
       if (psi < -1e-4) {
         return new FilterResult(new Translation2d(), true, minH, activeCount);
       }

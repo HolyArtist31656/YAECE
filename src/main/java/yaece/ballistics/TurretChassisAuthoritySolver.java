@@ -142,8 +142,7 @@ public final class TurretChassisAuthoritySolver {
     Objects.requireNonNull(turretPivotOffsetFieldMeters, "turretPivotOffsetFieldMeters");
     Objects.requireNonNull(pivotToMuzzleOffsetFieldMeters, "pivotToMuzzleOffsetFieldMeters");
     Objects.requireNonNull(targetPosMeters, "targetPosMeters");
-    double tof =
-        Double.isFinite(timeOfFlightSeconds) ? Math.max(0.0, timeOfFlightSeconds) : 0.0;
+    double tof = Double.isFinite(timeOfFlightSeconds) ? Math.max(0.0, timeOfFlightSeconds) : 0.0;
     double rOmega = Double.isFinite(robotOmegaRadPerSec) ? robotOmegaRadPerSec : 0.0;
     double tOmega = Double.isFinite(turretOmegaRadPerSec) ? turretOmegaRadPerSec : 0.0;
 
