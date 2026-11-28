@@ -134,16 +134,19 @@ public final class ShootOnTheMoveSolver {
       Translation3d targetField) {
     Objects.requireNonNull(egoPoseField, "egoPoseField must not be null");
     Objects.requireNonNull(targetField, "targetField must not be null");
+    double vx = Double.isFinite(vxFieldMps) ? vxFieldMps : 0.0;
+    double vy = Double.isFinite(vyFieldMps) ? vyFieldMps : 0.0;
+    double omega = Double.isFinite(omegaRadPerSec) ? omegaRadPerSec : 0.0;
 
     // 1. SE(2) phase-delay pose prediction
-    Pose2d predictedEgo = predictPoseSe2(egoPoseField, vxFieldMps, vyFieldMps, omegaRadPerSec);
+    Pose2d predictedEgo = predictPoseSe2(egoPoseField, vx, vy, omega);
 
     // 2. Launcher position and rigid-body velocity in field frame: v_L = v_robot + omega x r_offset
     Translation2d launcherOffsetField =
         config.launcherOffsetRobot().rotateBy(predictedEgo.getRotation());
     Translation2d launcherPosField = predictedEgo.getTranslation().plus(launcherOffsetField);
-    double launcherVx = vxFieldMps - omegaRadPerSec * launcherOffsetField.getY();
-    double launcherVy = vyFieldMps + omegaRadPerSec * launcherOffsetField.getX();
+    double launcherVx = vx - omega * launcherOffsetField.getY();
+    double launcherVy = vy + omega * launcherOffsetField.getX();
 
     // 3. Fixed-point iteration with exponential drag effective time-of-flight
     double virtualX = targetField.getX();

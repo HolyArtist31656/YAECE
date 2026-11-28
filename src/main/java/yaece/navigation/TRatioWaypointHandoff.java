@@ -71,6 +71,18 @@ public final class TRatioWaypointHandoff {
    */
   public HandoffState evaluate(
       List<Translation2d> waypoints, int currentIndex, Translation2d robotPosition) {
+    return evaluate(waypoints, currentIndex, robotPosition, null);
+  }
+
+  /**
+   * Evaluates waypoint handoff with an explicit {@code segmentStart} anchor for segment 0 so
+   * {@code t}-ratio projection remains active even on {@code currentIndex == 0}.
+   */
+  public HandoffState evaluate(
+      List<Translation2d> waypoints,
+      int currentIndex,
+      Translation2d robotPosition,
+      Translation2d segmentStart) {
     Objects.requireNonNull(waypoints, "waypoints");
     Objects.requireNonNull(robotPosition, "robotPosition");
     if (waypoints.isEmpty()) {
@@ -88,7 +100,10 @@ public final class TRatioWaypointHandoff {
 
     while (idx < lastIdx) {
       Translation2d target = waypoints.get(idx);
-      Translation2d prev = idx > 0 ? waypoints.get(idx - 1) : robotPosition;
+      Translation2d prev =
+          idx > 0
+              ? waypoints.get(idx - 1)
+              : (segmentStart != null ? segmentStart : robotPosition);
       double dx = target.getX() - prev.getX();
       double dy = target.getY() - prev.getY();
       double segLen = Math.hypot(dx, dy);
