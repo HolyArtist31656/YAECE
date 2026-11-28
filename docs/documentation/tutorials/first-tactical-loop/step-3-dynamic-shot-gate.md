@@ -35,4 +35,11 @@ if (gate.readyToScore()) {
 }
 ```
 
-Next: [Step 4: Add 3v3 Scouting & Defense](step-4-scouting-and-defense.md).
+## Check it
+
+Inject a simulated `> 0.5 g` acceleration spike in a unit test and confirm `gate.readyToScore()` stays `false` during the 0.5 s post-bump hold, then returns `true` once settled.
+
+## If it did not work
+
+* **Gate always returns `false`:** Check that `visionFresh` is `true`, `turretReady` and `flywheelReady` are `true`, and `aimErrorDeg` is within the distance-scaled tolerance.
+* **Gate never triggers a bump hold:** Pass linear acceleration delta in `g` (not `m/s^2`) to `recordChassisAccelerationG(...)`.

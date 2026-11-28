@@ -31,3 +31,60 @@ var decision = defenseInterceptor.evaluate(
     snapshot, ourAlliance, matchPeriod, timeRemainingSec, requestedMode, scoreProjection
 );
 ```
+
+## Check it
+
+Run `./gradlew test` and verify `MatchRoster` loads your 3v3 teams and `EncounterArbiter` produces a non-null `TacticalRecommendation` every tick.
+
+## If it did not work
+
+* **All opponents treated identically:** Confirm you registered `OpponentProfile` entries in `ScoutingPriorRegistry` before constructing the roster.
+* **Duplicate command triggers after disable/re-enable:** Wrap trigger bindings with `CommandBindingGuard` so bindings are never registered twice.
+
+## The complete file
+
+{% code title="first/robot/TacticalLoopExample.java" %}
+```java
+package first.robot;
+
+import java.util.List;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.system.Timer;
+import yaece.season.SeasonConfig;
+import yaece.tactics.ShotReadinessGate;
+import yaece.world.FieldWorldModel;
+import yaece.world.FieldWorldModel.CameraFovSpec;
+import yaece.world.WorldSnapshot;
+
+public final class TacticalLoopExample {
+  private final FieldWorldModel worldModel;
+  private final CameraFovSpec intakeCam;
+  private final ShotReadinessGate shotGate;
+
+  public TacticalLoopExample() {
+    SeasonConfig season =
+        SeasonConfig.fromClasspathResource("/yaece/seasons/sample_2027_template.json");
+    this.worldModel = new FieldWorldModel(season, 0.45);
+    this.intakeCam =
+        CameraFovSpec.of(
+            "FrontIntakeCam",
+            new Transform3d(new Translation3d(0.30, 0.0, 0.25), new Rotation3d()),
+            70.0,
+            0.4,
+            5.0);
+    this.shotGate = new ShotReadinessGate();
+  }
+
+  public WorldSnapshot periodic(Pose3d robotPose3d, double imuAccelDeltaG) {
+    double nowSec = Timer.getTimestamp();
+    worldModel.updateEgoPose(robotPose3d, nowSec);
+    worldModel.recordCameraFrame(intakeCam, List.of(), nowSec);
+    shotGate.recordChassisAccelerationG(imuAccelDeltaG, nowSec);
+    return worldModel.step(nowSec);
+  }
+}
+```
+{% endcode %}

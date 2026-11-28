@@ -26,4 +26,11 @@ worldModel.recordCameraFrame(intakeCam, observedPieces6DoF, nowSec);
 worldModel.recordEmptyCameraObservation(intakeCam, nowSec);
 ```
 
-Next: [Step 3: Gate Shots Dynamically](step-3-dynamic-shot-gate.md).
+## Check it
+
+In simulation, feed a piece in front of the camera, then feed an empty camera frame while facing that spot. `snapshot.gamePieces()` should clear the ghost piece automatically.
+
+## If it did not work
+
+* **Ghost pieces never clear:** Check that `CameraFovSpec` min/max range and FOV degrees cover the piece's position in robot frame.
+* **Real pieces disappear behind another robot:** Feed tracked robot poses into `worldModel` so occlusion masking protects hidden pieces.
