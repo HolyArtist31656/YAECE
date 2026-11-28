@@ -27,3 +27,5 @@
 ## Reference
 
 * [Configuration, Telemetry & Troubleshooting](reference/configuration-and-telemetry.md)
+
+* [Quadratic Pickup, Link Watchdog & Hardware Guards](guides/pickup-watchdog-and-hardware-guards.md)
