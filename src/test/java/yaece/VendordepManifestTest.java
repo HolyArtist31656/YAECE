@@ -3,7 +3,6 @@
 
 package yaece;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,9 +37,8 @@ class VendordepManifestTest {
     assertTrue(
         json.contains("\"version\": \"" + expectedVersion + "\""),
         "vendordep version must match yaeceVersion in gradle.properties");
-    assertFalse(
-        json.contains("2027_alpha7"),
-        "vendordep must not retain stale 2027_alpha7 frcYear/wpilibYear");
-    assertEquals(true, json.contains("\"frcYear\": \"2027\""));
+    assertTrue(
+        json.contains("\"frcYear\": \"2027_alpha7\""),
+        "vendordep frcYear must match GradleRIO 2027.0.0-alpha-8 requirement");
   }
 }
