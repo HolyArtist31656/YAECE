@@ -157,7 +157,11 @@ public final class CoprocessorWireCodec {
               : (affCode == 2L ? RobotAffiliation.OPPONENT : RobotAffiliation.UNKNOWN);
       out.add(
           new CameraBumperBearing(
-              raw[b], aff, Math.clamp(raw[b + 2], 0.0, 1.0), Math.max(0.0, raw[b + 3]), raw[b + 4]));
+              raw[b],
+              aff,
+              Math.clamp(raw[b + 2], 0.0, 1.0),
+              Math.max(0.0, raw[b + 3]),
+              raw[b + 4]));
     }
     return out;
   }
