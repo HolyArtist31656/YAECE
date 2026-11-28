@@ -1,11 +1,18 @@
-# YAECE Coprocessor NT4 Wire Protocol
+# YAECE Coprocessor NT4 Wire Protocol (v1)
 
-Any external coprocessor (Orange Pi 5, Rubik Pi 3, Jetson, OAK-D, RealSense, or USB 3.0 2D LiDAR node) can stream 6-DoF game pieces, LiDAR bumper clusters, and multi-camera bumper bearings directly into YAECE with **zero custom Java code** by calling `engine.enableCoprocessorNtBridge()`.
+Any external coprocessor (Orange Pi 5 Pro, Jetson Orin Nano Super, OAK-D, RealSense, or USB 3.0 2D/3D LiDAR node) can stream 6-DoF game pieces, LiDAR bumper clusters, and multi-camera bumper bearings directly into YAECE with **zero custom Java code** by calling `engine.enableCoprocessorNtBridge()`.
+
+## Protocol Version & Clock Domain Contract
+
+* **Protocol Version Topic:** `yaece/perception/protocolVersion` (`int`, published by `Coprocessor6DoFNtBridge` with value `1`). Coprocessors should verify or publish `1` before streaming arrays.
+* **Clock Domain (`timestampSec`):** All `timestampSec` values MUST be expressed in the **WPILib NT4 server / `Timer.getTimestamp()` monotonic clock domain (seconds)** — in `pyntcore`, compute `ntcore._now() * 1e-6` minus capture/pipeline latency (never raw Linux `time.time()` epoch time or unsynchronized coprocessor uptime).
+* **Malformed, Truncated, & Non-Finite Frames:** `CoprocessorWireCodec` validates every element in each stride with `Double.isFinite(...)`. Any record containing `NaN`, `±Infinity`, negative `classId`, or negative `timestampSec` is dropped silently without throwing in `robotPeriodic()`, and any trailing elements shorter than a full stride are ignored.
 
 ## NetworkTables 4 Topics (`yaece/perception/*`)
 
 | Topic | Type | Stride | Layout per Element |
 | --- | --- | --- | --- |
+| `yaece/perception/protocolVersion` | `int` | 1 | `1` (wire protocol schema version) |
 | `yaece/perception/pieces6dof` | `double[]` | 11 | `[classId, x, y, z, rollRad, pitchRad, yawRad, posConf, orientConf, frameFlag(0=FIELD,1=ROBOT), timestampSec]` |
 | `yaece/perception/lidarClusters` | `double[]` | 5 | `[centerXMeters, centerYMeters, widthMeters, confidence, timestampSec]` |
 | `yaece/perception/cameraBearings` | `double[]` | 5 | `[bearingRad, affFlag(0=UNKNOWN,1=ALLY,2=OPPONENT), confidence, estRangeMeters, timestampSec]` |
@@ -20,13 +27,17 @@ inst.startClient4("yaece-vision-node")
 inst.setServerTeam(2181)
 
 table = inst.getTable("yaece/perception")
+ver_pub = table.getIntegerTopic("protocolVersion").publish()
 pieces_pub = table.getDoubleArrayTopic("pieces6dof").publish()
 lidar_pub = table.getDoubleArrayTopic("lidarClusters").publish()
 bearings_pub = table.getDoubleArrayTopic("cameraBearings").publish()
 
+ver_pub.set(1)
+now_sec = ntcore._now() * 1e-6
+
 # Publish one 6-DoF game piece in robot frame (frameFlag=1)
-pieces_pub.set([0, 1.85, -0.30, 0.06, 0.0, 0.0, 0.785, 0.94, 0.90, 1, 42.15])
+pieces_pub.set([0, 1.85, -0.30, 0.06, 0.0, 0.0, 0.785, 0.94, 0.90, 1, now_sec])
 # Publish one 2D LiDAR bumper cluster + matching opponent camera bearing
-lidar_pub.set([2.40, 0.20, 0.85, 0.92, 42.15])
-bearings_pub.set([0.08, 2, 0.95, 2.45, 42.15])
+lidar_pub.set([2.40, 0.20, 0.85, 0.92, now_sec])
+bearings_pub.set([0.08, 2, 0.95, 2.45, now_sec])
 ```
