@@ -1,6 +1,6 @@
 # YAECE — Yet Another Encounter & Control Engine
 
-[![CI](https://github.com/HolyArtist31656/YAECE/actions/workflows/ci.yml/badge.svg)](https://github.com/HolyArtist31656/YAECE/actions/workflows/ci.yml)
+[![CI](https://github.com/HolyArtist31656/YAECE/actions/workflows/publish-pages.yml/badge.svg)](https://github.com/HolyArtist31656/YAECE/actions/workflows/publish-pages.yml)
 [![WPILib](https://img.shields.io/badge/WPILib-2027.0.0--alpha--8-blue)](https://github.com/wpilibsuite/allwpilib/releases)
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
 [![License: LGPL-3.0](https://img.shields.io/badge/License-LGPL--3.0-green.svg)](LICENSE.txt)
@@ -32,7 +32,7 @@ A deterministic, AdvantageKit-replayable **FRC 2027 tactical world-model and dec
 
 ## Installation (WPILib 2027 Vendordep)
 
-Copy `vendordeps/YAECE.json` into your robot project's `vendordeps/` directory (or publish locally via `./gradlew publishToMavenLocal`). See [Install YAECE](docs/documentation/tutorials/install-yaece.md) for details.
+Copy `vendordeps/yaece_commands3.json` into your robot project's `vendordeps/` directory (or publish locally via `./gradlew publishToMavenLocal`). See [Install YAECE](docs/documentation/tutorials/install-yaece.md) for details.
 
 ## Quick Example
 

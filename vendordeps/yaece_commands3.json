@@ -11,7 +11,7 @@
   "jsonUrl": "https://holyartist31656.github.io/YAECE/vendordeps/yaece_commands3.json",
   "javaDependencies": [
     {
-      "groupId": "publishing",
+      "groupId": "io.github.holyartist31656.yaece",
       "artifactId": "yaece-commands3",
       "version": "2027.6.6-alpha1"
     }
