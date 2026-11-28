@@ -52,10 +52,19 @@ final class YaeceMathControlAuditTest {
     List<BarrierObstacle> pinch =
         List.of(
             new BarrierObstacle(
-                "left", new Translation2d(0.0, 0.4), new Translation2d(), 0.8, AgentRole.STATIC_OBSTACLE),
+                "left",
+                new Translation2d(0.0, 0.4),
+                new Translation2d(),
+                0.8,
+                AgentRole.STATIC_OBSTACLE),
             new BarrierObstacle(
-                "right", new Translation2d(0.0, -0.4), new Translation2d(), 0.8, AgentRole.STATIC_OBSTACLE));
-    FilterResult res = filter.filter(new Translation2d(0.0, 0.0), new Translation2d(2.0, 0.0), pinch);
+                "right",
+                new Translation2d(0.0, -0.4),
+                new Translation2d(),
+                0.8,
+                AgentRole.STATIC_OBSTACLE));
+    FilterResult res =
+        filter.filter(new Translation2d(0.0, 0.0), new Translation2d(2.0, 0.0), pinch);
     assertTrue(res.filterActive());
     assertEquals(0.0, res.safeVelocityMps().getNorm(), 1e-9);
 
@@ -68,7 +77,8 @@ final class YaeceMathControlAuditTest {
   @Test
   void tRatioHandoffSupportsExplicitSegmentStartOnIndexZero() {
     TRatioWaypointHandoff handoff = new TRatioWaypointHandoff(0.4);
-    List<Translation2d> waypoints = List.of(new Translation2d(2.0, 0.0), new Translation2d(4.0, 0.0));
+    List<Translation2d> waypoints =
+        List.of(new Translation2d(2.0, 0.0), new Translation2d(4.0, 0.0));
     // Robot laterally bumped to (1.7, 1.0) past threshold 1 - 0.4/2.0 = 0.8 along (0,0)->(2,0).
     TRatioWaypointHandoff.HandoffState state =
         handoff.evaluate(waypoints, 0, new Translation2d(1.7, 1.0), new Translation2d(0.0, 0.0));

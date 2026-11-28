@@ -101,9 +101,7 @@ public final class TRatioWaypointHandoff {
     while (idx < lastIdx) {
       Translation2d target = waypoints.get(idx);
       Translation2d prev =
-          idx > 0
-              ? waypoints.get(idx - 1)
-              : (segmentStart != null ? segmentStart : robotPosition);
+          idx > 0 ? waypoints.get(idx - 1) : (segmentStart != null ? segmentStart : robotPosition);
       double dx = target.getX() - prev.getX();
       double dy = target.getY() - prev.getY();
       double segLen = Math.hypot(dx, dy);
