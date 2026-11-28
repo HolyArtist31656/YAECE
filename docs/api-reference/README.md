@@ -1,11 +1,15 @@
-# API Reference
+---
+icon: code
+---
 
-## Core Packages
-- `yaece.world`: `FieldWorldModel`, `WorldSnapshot`, `TrackedGamePiece`, `TrackedRobot`, `EgoPoseBuffer`, `PinGuardTracker`
-- `yaece.scouting`: `OpponentProfile`, `MatchRoster`, `ScoutingPriorRegistry`
-- `yaece.tactics`: `EncounterArbiter`, `DefenseInterceptor`, `ShotReadinessGate`
-- `yaece.perception`: `YallTargetBridge`, `LidarCameraRobotFuser`, `QuestNavAdapter`, `CoprocessorWireCodec`
-- `yaece.ballistics`: `ShootOnTheMoveSolver`, `BallisticTable`
-- `yaece.season`: `SeasonConfig`, `MatchScoreLedger`
+# YAECE API Reference
 
-Generate full HTML Javadoc locally with `./gradlew javadoc`.
+| Package | Key Public Classes |
+| --- | --- |
+| `yaece.world` | `FieldWorldModel`, `FieldWorldModel.CameraFovSpec`, `WorldSnapshot` |
+| `yaece.tactics` | `ShotReadinessGate`, `DefenseInterceptor`, `EncounterArbiter` |
+| `yaece.scouting` | `MatchRoster`, `OpponentProfile`, `ScoutingPriorRegistry`, `RobotRolePrior` |
+| `yaece.bridges` | `YallTargetBridge`, `QuestNavAdapter`, `YacSim3dBridge`, `AdvantageScopeTelemetryBridge` |
+| `yaece.commands3` | `YaeceCommandFactory`, `YaeceExecutionHooks`, `CommandBindingGuard` |
+
+Full Javadoc is published on [HolyArtist31656/YAECE](https://github.com/HolyArtist31656/YAECE).
