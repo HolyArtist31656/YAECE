@@ -6,6 +6,7 @@ package yaece.bridges;
 import java.util.List;
 import java.util.Objects;
 import org.wpilib.networktables.DoubleArraySubscriber;
+import org.wpilib.networktables.IntegerPublisher;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
 import yaece.perception.CameraBumperBearing;
@@ -16,13 +17,14 @@ import yaece.perception.RobotObservation;
 import yaece.tactics.YaeceEngine;
 
 /**
- * Subscribes to standardized coprocessor NT4 topics under {@code yaece/perception/*}, fuses 2D
- * LiDAR clusters with multi-camera bumper bearings, and feeds both 6-DoF game pieces and robot
- * observations directly into {@link YaeceEngine}.
+ * Subscribes to standardized coprocessor NT4 topics under {@code yaece/perception/*}, publishes
+ * {@code protocolVersion = 1}, fuses 2D LiDAR clusters with multi-camera bumper bearings, and feeds
+ * both 6-DoF game pieces and robot observations directly into {@link YaeceEngine}.
  */
 public final class Coprocessor6DoFNtBridge implements AutoCloseable {
   private static final double[] EMPTY = new double[0];
 
+  private final IntegerPublisher protocolVersionPub;
   private final DoubleArraySubscriber piecesSub;
   private final DoubleArraySubscriber lidarSub;
   private final DoubleArraySubscriber bearingsSub;
@@ -37,9 +39,15 @@ public final class Coprocessor6DoFNtBridge implements AutoCloseable {
     Objects.requireNonNull(nt, "nt must not be null");
     this.robotFuser = Objects.requireNonNull(robotFuser, "robotFuser must not be null");
     NetworkTable table = nt.getTable(tablePath);
+    this.protocolVersionPub = table.getIntegerTopic("protocolVersion").publish();
+    this.protocolVersionPub.set(CoprocessorWireCodec.PROTOCOL_VERSION);
     this.piecesSub = table.getDoubleArrayTopic("pieces6dof").subscribe(EMPTY);
     this.lidarSub = table.getDoubleArrayTopic("lidarClusters").subscribe(EMPTY);
     this.bearingsSub = table.getDoubleArrayTopic("cameraBearings").subscribe(EMPTY);
+  }
+
+  public int getProtocolVersion() {
+    return CoprocessorWireCodec.PROTOCOL_VERSION;
   }
 
   /** Polls latest coprocessor arrays and feeds decoded observations into {@code engine}. */
@@ -63,6 +71,7 @@ public final class Coprocessor6DoFNtBridge implements AutoCloseable {
 
   @Override
   public void close() {
+    protocolVersionPub.close();
     piecesSub.close();
     lidarSub.close();
     bearingsSub.close();

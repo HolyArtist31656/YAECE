@@ -15,21 +15,14 @@ import yaece.perception.ObservationFrame;
 import yaece.perception.RobotAffiliation;
 
 /**
- * Pure-Java flat {@code double[]} wire codec for streaming 6-DoF game pieces, 2D LiDAR clusters,
- * and multi-camera bumper bearings from any Python/C++/Rust coprocessor over NetworkTables 4.
+ * Pure-Java flat {@code double[]} wire codec (Protocol v{@value #PROTOCOL_VERSION}) for streaming
+ * 6-DoF game pieces, 2D LiDAR clusters, and multi-camera bumper bearings over NetworkTables 4.
  *
- * <p>Strides:
- *
- * <ul>
- *   <li>6-DoF Piece ({@value #PIECE_STRIDE} doubles): {@code [classId, x, y, z, roll, pitch, yaw,
- *       posConf, orientConf, frameFlag(0=FIELD,1=ROBOT), timestampSec]}
- *   <li>2D LiDAR Cluster ({@value #LIDAR_STRIDE} doubles): {@code [centerX, centerY, widthMeters,
- *       confidence, timestampSec]}
- *   <li>Camera Bumper Bearing ({@value #BEARING_STRIDE} doubles): {@code [bearingRad,
- *       affiliation(0=UNKNOWN,1=ALLY,2=OPPONENT), confidence, estRangeMeters, timestampSec]}
- * </ul>
+ * <p>All decoded strides reject non-finite ({@code NaN} / {@code Infinity}) elements and ignore
+ * trailing truncated elements so malformed coprocessor frames never crash {@code robotPeriodic()}.
  */
 public final class CoprocessorWireCodec {
+  public static final int PROTOCOL_VERSION = 1;
   public static final int PIECE_STRIDE = 11;
   public static final int LIDAR_STRIDE = 5;
   public static final int BEARING_STRIDE = 5;
@@ -67,8 +60,11 @@ public final class CoprocessorWireCodec {
     List<GamePieceObservation6DoF> out = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
       int b = i * PIECE_STRIDE;
+      if (!allFinite(raw, b, PIECE_STRIDE)) {
+        continue;
+      }
       int classId = (int) Math.round(raw[b]);
-      if (classId < 0 || !Double.isFinite(raw[b + 10]) || raw[b + 10] < 0.0) {
+      if (classId < 0 || raw[b + 10] < 0.0) {
         continue;
       }
       Pose3d pose =
@@ -77,10 +73,11 @@ public final class CoprocessorWireCodec {
               new Rotation3d(raw[b + 4], raw[b + 5], raw[b + 6]));
       ObservationFrame frame =
           Math.round(raw[b + 9]) == 1L ? ObservationFrame.ROBOT : ObservationFrame.FIELD;
-      double orientConf = raw[b + 8];
+      double posConf = Math.clamp(raw[b + 7], 0.0, 1.0);
+      double orientConf = Math.clamp(raw[b + 8], 0.0, 1.0);
       out.add(
           new GamePieceObservation6DoF(
-              classId, pose, frame, raw[b + 7], orientConf, orientConf > 0.05, raw[b + 10]));
+              classId, pose, frame, posConf, orientConf, orientConf > 0.05, raw[b + 10]));
     }
     return out;
   }
@@ -110,10 +107,12 @@ public final class CoprocessorWireCodec {
     List<LidarCluster> out = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
       int b = i * LIDAR_STRIDE;
-      if (raw[b + 2] <= 0.0 || raw[b + 4] < 0.0) {
+      if (!allFinite(raw, b, LIDAR_STRIDE) || raw[b + 2] <= 0.0 || raw[b + 4] < 0.0) {
         continue;
       }
-      out.add(new LidarCluster(raw[b], raw[b + 1], raw[b + 2], raw[b + 3], raw[b + 4]));
+      out.add(
+          new LidarCluster(
+              raw[b], raw[b + 1], raw[b + 2], Math.clamp(raw[b + 3], 0.0, 1.0), raw[b + 4]));
     }
     return out;
   }
@@ -148,17 +147,27 @@ public final class CoprocessorWireCodec {
     List<CameraBumperBearing> out = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
       int b = i * BEARING_STRIDE;
-      if (raw[b + 4] < 0.0) {
+      if (!allFinite(raw, b, BEARING_STRIDE) || raw[b + 4] < 0.0) {
         continue;
       }
+      long affCode = Math.round(raw[b + 1]);
       RobotAffiliation aff =
-          switch ((int) Math.round(raw[b + 1])) {
-            case 1 -> RobotAffiliation.ALLY;
-            case 2 -> RobotAffiliation.OPPONENT;
-            default -> RobotAffiliation.UNKNOWN;
-          };
-      out.add(new CameraBumperBearing(raw[b], aff, raw[b + 2], raw[b + 3], raw[b + 4]));
+          affCode == 1L
+              ? RobotAffiliation.ALLY
+              : (affCode == 2L ? RobotAffiliation.OPPONENT : RobotAffiliation.UNKNOWN);
+      out.add(
+          new CameraBumperBearing(
+              raw[b], aff, Math.clamp(raw[b + 2], 0.0, 1.0), Math.max(0.0, raw[b + 3]), raw[b + 4]));
     }
     return out;
+  }
+
+  private static boolean allFinite(double[] arr, int offset, int len) {
+    for (int i = 0; i < len; i++) {
+      if (!Double.isFinite(arr[offset + i])) {
+        return false;
+      }
+    }
+    return true;
   }
 }
