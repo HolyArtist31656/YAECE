@@ -62,9 +62,7 @@ public final class CoprocessorLinkWatchdog {
         || (nowSec - lastPacketTimeSec) > timeoutSeconds) {
       return LinkState.LOCAL_FAILSAFE;
     }
-    return getPacketLossRatio() >= degradedLossThreshold
-        ? LinkState.DEGRADED
-        : LinkState.HEALTHY;
+    return getPacketLossRatio() >= degradedLossThreshold ? LinkState.DEGRADED : LinkState.HEALTHY;
   }
 
   public long getDroppedCount() {
