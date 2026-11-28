@@ -142,7 +142,7 @@ public final class CbfSafetyFilter {
     int activeCount = 0;
 
     // Up to 8 projection passes handle multi-obstacle corridors and doorways cleanly
-    for (int pass = 0; pass < 8; pass++) {
+    for (int pass = 0; pass < 16; pass++) {
       boolean modifiedThisPass = false;
       int passActiveCount = 0;
       for (int i = 0; i < obstacles.size(); i++) {
@@ -213,7 +213,7 @@ public final class CbfSafetyFilter {
       double rvx = ux - obs.velocityMps().getX();
       double rvy = uy - obs.velocityMps().getY();
       double psi = nx * rvx + ny * rvy + alpha * h;
-      if (psi < -1e-4) {
+      if (psi < -1e-4 && h < 0.0) {
         return new FilterResult(new Translation2d(), true, minH, activeCount);
       }
     }
