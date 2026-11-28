@@ -1,0 +1,9 @@
+javaFileInclude {
+  \.java$
+}
+
+generatedFileExclude {
+  ^build/
+  ^gradle/
+  ^\.gradle/
+}
