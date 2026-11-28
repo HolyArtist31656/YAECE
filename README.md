@@ -1,73 +1,72 @@
-# YAECE — Yet Another Encounter Control Engine
+# YAECE — Yet Another Encounter & Control Engine
 
-**Yet Another Encounter Control Engine (YAECE)** is a game-agnostic, strictly **sensor-agnostic**, zero-dependency FRC Java 25 vendordep for **WPILib 2027 (`2027.0.0-alpha-7`)** and **Commands v3**. No specific camera, LiDAR, or vision library is required—teams feed standardized `Pose3d` / 6-DoF observations from any source, while optional zero-dependency bridges integrate QuestNav, YALL (PhotonVision / Limelight / Synapse), LiDAR, AdvantageScope NT4, WPILib DataLog, YAMS/YAGSL, and YACSim 3D.
+[![CI](https://github.com/HolyArtist31656/YAECE/actions/workflows/ci.yml/badge.svg)](https://github.com/HolyArtist31656/YAECE/actions/workflows/ci.yml)
+[![WPILib](https://img.shields.io/badge/WPILib-2027.0.0--alpha--8-blue)](https://github.com/wpilibsuite/allwpilib/releases)
+[![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.txt)
 
-## Locked 2027 Stack (Mirrors YACSim)
+A deterministic, AdvantageKit-replayable **FRC 2027 tactical world-model and decision engine** — featuring occlusion-aware camera FOV ghost-piece clearing, distance-scaled post-bump shot gating, and 3v3 scouting-driven defense arbitration.
 
-| Property | Value |
-| --- | --- |
-| Current Release | **`v2027.6.5-alpha1`** (96 Java classes, **68/68 JUnit 5 tests**) |
-| WPILib Version | `2027.0.0-alpha-7` (`2027_alpha7`, `org.wpilib.*`) |
-| Java Toolchain | Java 25 (`C:\Users\Public\wpilib\2027_alpha7\jdk`) |
-| Gradle | `9.4.1` |
-| Command Framework | Commands v3 only (`org.wpilib.command3`) |
-| Third-Party Runtime JARs | **0** (internal `MinimalJson` parser + WPILib/WPIMath only) |
-| Formatting | Spotless (`googleJavaFormat`) |
-| Target Hardware | 2 GB RAM Limelight SystemCore (`-Xmx256m` verified) |
-
-## Capabilities (`v2027.6.5-alpha1` — Phases 1–8 + Section 6 Core Closure)
-
-1. **Vendordep & GitHub Pages Distribution**: `build.gradle`, `gradle.properties`, `vendordeps/yaece_commands3.json`, and `.github/workflows/publish-pages.yml` (tag-gated `v*` releases).
-2. **Zero-Dependency JSON Engine (`yaece.json`)**: Strict RFC 8259 `MinimalJson` parser with line/column diagnostics.
-3. **Extended Season Configuration (`yaece.season`)**: `SeasonConfig` with `FieldType` (`WELDED` / `ANDYMARK`), `CompositeZone` boolean operations (`UNION`, `INTERSECTION`, `DIFFERENCE`, `COMPLEMENT`), `autoPoints`/`teleopPoints`, site `tags`, `pinRules` (FRC 3 s / 1.83 m), `restrictedZones` (`HARD_NO_ENTRY`, `NO_OPPONENT_CONTACT`, `SOFT_AVOIDANCE` with Endgame time windows), `scoringObjectives`, `defenseDefaults`, and pre-cached `FieldMirroring`.
-4. **6-DoF World Model & Multi-Agent Tracking (`yaece.world`)**: Thread-safe `FieldWorldModel`, 5-robot IMM tracker, `EgoPoseBuffer` with bump tilt odometry attenuation, `YALL (`yall.filter.VisionPoseFilter`)`, `PieceDetectionFilter` (4-gate intake filter), `CollisionDetector`, and `RobotHealthState` (odometry confidence, skid/tilt, brownout throttle, and impact signals).
-5. **Tactical Arbitration, Pathfinding & Elite Scoring (`yaece.tactics`, `yaece.ballistics`)**: Epoch-cached A\* `FieldPathfinder` (3 clearance profiles + exact AABB inflation), velocity-projected arrival-race arbiter, `PolarAutoAlignController`, `ShootOnTheMoveSolver`, JSON-loadable `BallisticTable` (`BallisticShotParams`), `ShotReadinessGate` (volley hysteresis, timeout, bypass, and pose-free SetShot fallback), `HazardAutoTuck`, and `YaeceDiagnostic` boot validation.
-6. **Live Score Ledger & Scouting Priors (`yaece.ledger`, `yaece.scouting`)**: `MatchScoreLedger` synced with `DynamicScoringState` multipliers, `ScoreProjection`, `OptimizationObjective` (`MATCH_POINTS` vs. `RANKING_POINTS`), `DefenseModeResolver`, and `ScoutingPriorRegistry` (`OpponentProfile`, `RobotRolePrior`).
-7. **Deterministic Replay & Bridges (`yaece.replay`, `yaece.bridges`)**: Tick-by-tick `YaeceInputRecorder` + `YaeceReplayHarness` (JSONL), `YaeceDataLogSink` (direct WPILib `.wpilog` recording), `AdvantageScopeTelemetryBridge`, `CoprocessorNtBridge`, and `YacSim3dBridge` (live-verified with YACSim `v2027.6.5-alpha1` in `YAECE-RebuiltSim-Example`).
-
-## Quick Start
-
-```java
-import java.nio.file.Path;
-import yaece.ledger.DefenseModeResolver;
-import yaece.ledger.MatchScoreLedger;
-import yaece.ledger.ScoreProjection;
-import yaece.season.DefenseStrategyMode;
-import yaece.season.MatchPeriod;
-import yaece.season.SeasonConfig;
-
-SeasonConfig season = SeasonConfig.fromFile(Path.of("src/main/deploy/yaece/season_2027.json"));
-MatchScoreLedger ledger = new MatchScoreLedger(season);
-
-// Track our own robot's scored pieces with elapsed match timestamps
-ledger.recordSelfScored("high_post_left", "cylinder_core", MatchPeriod.AUTO, 6.0);
-
-// Optional timestamped Driver Station console inputs (fused without double-counting)
-ledger.updateObservedAllianceScore(24.0, 20.0);
-ledger.updateOpponentObservedScore(18.0, 20.0);
-ledger.updateOpponentObservedScore(48.0, 50.0);
-
-ScoreProjection proj = ledger.projectScores(55.0);
-DefenseStrategyMode activeDefense =
-    DefenseModeResolver.resolve(DefenseStrategyMode.AUTO_ADAPTIVE, season.defenseDefaults(), proj);
-```
-
-## Building & Testing Locally
-
-```powershell
-.\gradlew spotlessApply test publishToMavenLocal "-Dorg.gradle.java.home=C:\Users\Public\wpilib\2027_alpha7\jdk"
-```
+<p align="center">
+  <img src="docs/documentation/.gitbook/assets/yaece-tactical-loop-architecture.png" alt="YAECE Tactical World-Model and Decision Architecture" width="900">
+</p>
 
 ## Documentation
 
-- [YAECE User & Implementation Guide (Live Site)](https://holyartist31656.github.io/YAECE/)
-- [Hosted Javadoc](https://holyartist31656.github.io/YAECE/javadoc/index.html)
-- **Online Vendordep JSON**: `https://holyartist31656.github.io/YAECE/vendordeps/yaece_commands3.json`
-- [Season Import JSON Schema Reference](docs/SEASON_SCHEMA.md)
-- [Coprocessor NT4 Wire Protocol](docs/COPROCESSOR_WIRE_PROTOCOL.md)
+* **Guides & Tutorials:** [YAECE Documentation (`docs/documentation/`)](docs/documentation/README.md)
+* **Why YAECE?:** [Why YAECE?](docs/documentation/why-yaece.md)
+* **4-Step Tutorial:** [Your First Tactical Loop](docs/documentation/tutorials/first-tactical-loop/README.md)
+* **How-To Guides:** [Clear Ghost Pieces (FOV)](docs/documentation/how-to/clear-ghost-game-pieces-fov.md) · [Gate Shots on the Move](docs/documentation/how-to/gate-shots-on-the-move.md) · [3v3 Scouting & Defense](docs/documentation/how-to/configure-3v3-scouting-and-defense.md) · [Safe Commands v3 Wiring](docs/documentation/how-to/wire-commands-v3-safely.md)
+* **API Reference:** [API Overview](docs/api-reference/README.md)
+* **Changelog:** [Release Notes](docs/changelog/README.md)
+* **Full-Stack Example:** [YAECE-RebuiltSim-Example](https://github.com/HolyArtist31656/YAECE-RebuiltSim-Example)
 
-## Waypoint A & B Upgrades (`v2027.6.0`–`v2027.6.5-alpha1`) & YASS Ecosystem Separation
+## Key Features
 
-- **Strict YASS 4-Library Boundary**: Camera wrappers, AprilTag pose-estimate filtering (`VisionPoseFilter`), multi-camera pose fusion (`VisionSystem`), and AprilTag simulation (`VisionSim`) live exclusively in **YALL**. Hardware-level swerve wheel-skid detection (`SkidDetector`) and tilt-scaled odometry (`TiltOdometryScaler`) live in **YAMS**. 3D CAD/URDF geometry, OBB collision, RK4 ballistics, and non-camera environment sensors (`QuestNavSim`, `Lidar3dSim`, `FrictionCircleSlipModel`) live in **YACSim**.
-- **Vendor-Neutral YALL Bridge (`yaece.bridges.YallTargetBridge`)**: Consumes YALL's normalized `VisionTarget` (`yawDegrees` positive-right, `pitchDegrees` positive-up) with zero third-party runtime JARs.
-- **Perception, Control & Hardening (`v2027.6.0`–`v2027.6.5-alpha1`)**: Added `SlotOccupancyGrid` (OctoMap clamped log-odds `[0.12, 0.97]`), `TRatioWaypointHandoff` (BLine-style lateral-bump handoff), `CbfSafetyFilter` (closed-form signed-distance CBF-QP with Nash ally vs. Stackelberg opponent weighting), `TopologicalPassingCommitment` (COMPASS hysteresis + dwell), `TurretChassisAuthoritySolver`, `InitWallTimeWatchdog` (`System.nanoTime()`), and `CommandBindingGuard` (`allwpilib #9558` duplicate-binding guard).
+* **Occlusion-Aware FOV Negative Clearing:** `FieldWorldModel` deletes unseen "ghost" game pieces inside your camera's inset clear cone while preserving real pieces occluded behind tracked robots.
+* **Dynamic `ShotReadinessGate`:** Distance-scaled aim tolerance (`10°` close range → `2°` far range), `0.5 s` post-bump hold after `> 0.5 g` impacts, auto-safe max hold timeout, and bit-exact AdvantageKit replayability.
+* **3v3 `MatchRoster` & `DefenseInterceptor`:** Combines opponent bumper dimensions, max speeds, and weighted preferred scoring sites with choke-point inflation and ally corridor keep-out penalties.
+* **Nash & Stackelberg `EncounterArbiter`:** Cooperative 50/50 yielding with allies and 100% ego responsibility against opponents.
+* **Safe WPILib 2027 Commands v3 Integration:** `CommandBindingGuard` prevents duplicate triggers across disable/re-enable cycles (`allwpilib#9558`).
+* **Self-Contained Design:** Zero hard dependencies on YAMS or YAPL core classes; pairs cleanly with **YALL**, **QuestNav**, **YAPL**, and **YACS**.
+
+## Installation (WPILib 2027 Vendordep)
+
+Copy `vendordeps/YAECE.json` into your robot project's `vendordeps/` directory (or publish locally via `./gradlew publishToMavenLocal`). See [Install YAECE](docs/documentation/tutorials/install-yaece.md) for details.
+
+## Quick Example
+
+```java
+FieldWorldModel worldModel = new FieldWorldModel(seasonConfig, 0.45);
+CameraFovSpec intakeCam = CameraFovSpec.of("YallFrontIntakeCam", robotToCam, 70.0, 0.4, 5.0);
+ShotReadinessGate shotGate = new ShotReadinessGate();
+
+// Inside robotPeriodic():
+worldModel.updateEgoPose(robotPose3d, nowSec);
+worldModel.recordCameraFrame(intakeCam, observedPieces6DoF, nowSec);
+WorldSnapshot snapshot = worldModel.step(nowSec);
+
+// Gate shots dynamically after defense hits or bumps:
+shotGate.recordChassisAccelerationG(imuAccelDeltaG, nowSec);
+ReadinessResult gate = shotGate.evaluateDynamic(
+    robotPose3d, targetPose3d, distMeters, speedMps,
+    visionFresh, visionTimeSec, nowSec, isAuto, aimErrorDeg, turretReady, flywheelReady
+);
+if (gate.readyToScore()) {
+    feeder.feed();
+}
+```
+
+## Visual Guides
+
+<p align="center">
+  <img src="docs/documentation/.gitbook/assets/yaece-fov-negative-clearing.png" alt="FieldWorldModel Occlusion-Aware Camera FOV Negative Clearing" width="850">
+</p>
+
+## License
+
+YAECE is licensed under the **MIT License**. See [LICENSE.txt](LICENSE.txt) for details.
+
+## Contributing
+
+Contributions, bug reports, and feature requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
