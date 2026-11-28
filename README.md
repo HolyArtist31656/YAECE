@@ -3,7 +3,7 @@
 [![CI](https://github.com/HolyArtist31656/YAECE/actions/workflows/ci.yml/badge.svg)](https://github.com/HolyArtist31656/YAECE/actions/workflows/ci.yml)
 [![WPILib](https://img.shields.io/badge/WPILib-2027.0.0--alpha--8-blue)](https://github.com/wpilibsuite/allwpilib/releases)
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.txt)
+[![License: LGPL-3.0](https://img.shields.io/badge/License-LGPL--3.0-green.svg)](LICENSE.txt)
 
 A deterministic, AdvantageKit-replayable **FRC 2027 tactical world-model and decision engine** — featuring occlusion-aware camera FOV ghost-piece clearing, distance-scaled post-bump shot gating, and 3v3 scouting-driven defense arbitration.
 
@@ -65,7 +65,7 @@ if (gate.readyToScore()) {
 
 ## License
 
-YAECE is licensed under the **MIT License**. See [LICENSE.txt](LICENSE.txt) for details.
+YAECE is licensed under the **GNU Lesser General Public License v3.0 (LGPL-3.0-or-later)**. See [LICENSE.txt](LICENSE.txt) for details.
 
 ## Contributing
 
