@@ -16,6 +16,6 @@ Wrap your mode-scoped trigger registration with `yaece.commands3.CommandBindingG
 {% step %}
 ### Use `YaeceCommandFactory` and `YaeceExecutionHooks`
 
-Delegate motion and scoring actions through `YaeceExecutionHooks` so YAECE stays decoupled from your drivetrain — whether you execute paths via **YAPL**, Choreo, or a custom swerve command.
+Delegate motion and scoring actions through `YaeceExecutionHooks` so YAECE stays decoupled from your drivetrain, whether you execute paths via **YAPL**, Choreo, or a custom swerve command.
 {% endstep %}
 {% endstepper %}

@@ -17,3 +17,7 @@ By the end of this tutorial, your robot will track game pieces and opponents in 
 | [Step 2: Feed Vision & Clear Ghost Pieces](step-2-vision-and-fov-clearing.md) | Define a `CameraFovSpec` and call `recordCameraFrame(...)`. |
 | [Step 3: Gate Shots Dynamically](step-3-dynamic-shot-gate.md) | Wire `ShotReadinessGate` with distance-scaled tolerance and post-bump holds. |
 | [Step 4: Add 3v3 Scouting & Defense](step-4-scouting-and-defense.md) | Register your `MatchRoster`, opponent profiles, and evaluate `DefenseInterceptor`. |
+
+{% hint style="info" %}
+**Before you start:** You should know basic Java and WPILib geometry types (`Pose2d`, `Pose3d`). If you have not used WPILib command-based programming yet, skim the [WPILib Command-Based Programming guide](https://docs.wpilib.org/en/stable/docs/software/commandbased/index.html) first.
+{% endhint %}

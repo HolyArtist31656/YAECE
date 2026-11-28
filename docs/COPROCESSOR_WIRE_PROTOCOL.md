@@ -5,7 +5,7 @@ Any external coprocessor (Orange Pi 5 Pro, Jetson Orin Nano Super, OAK-D, RealSe
 ## Protocol Version & Clock Domain Contract
 
 * **Protocol Version Topic:** `yaece/perception/protocolVersion` (`int`, published by `Coprocessor6DoFNtBridge` with value `1`). Coprocessors should verify or publish `1` before streaming arrays.
-* **Clock Domain (`timestampSec`):** All `timestampSec` values MUST be expressed in the **WPILib NT4 server / `Timer.getTimestamp()` monotonic clock domain (seconds)** — in `pyntcore`, compute `ntcore._now() * 1e-6` minus capture/pipeline latency (never raw Linux `time.time()` epoch time or unsynchronized coprocessor uptime).
+* **Clock Domain (`timestampSec`):** All `timestampSec` values MUST be expressed in the **WPILib NT4 server / `Timer.getTimestamp()` monotonic clock domain (seconds)** - in `pyntcore`, compute `ntcore._now() * 1e-6` minus capture/pipeline latency (never raw Linux `time.time()` epoch time or unsynchronized coprocessor uptime).
 * **Malformed, Truncated, & Non-Finite Frames:** `CoprocessorWireCodec` validates every element in each stride with `Double.isFinite(...)`. Any record containing `NaN`, `±Infinity`, negative `classId`, or negative `timestampSec` is dropped silently without throwing in `robotPeriodic()`, and any trailing elements shorter than a full stride are ignored.
 
 ## NetworkTables 4 Topics (`yaece/perception/*`)

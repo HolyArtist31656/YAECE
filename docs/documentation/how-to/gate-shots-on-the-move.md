@@ -25,5 +25,5 @@ DynamicGateConfig dynamicCfg = new DynamicGateConfig(
 {% endcode %}
 
 {% hint style="warning" %}
-**AdvantageKit Replayability:** Notice that `recordChassisAccelerationG(accelG, nowSec)` and `evaluateDynamic(...)` take `nowSec` explicitly instead of calling `Timer.getTimestamp()` internally — so offline log replay produces bit-exact identical `readyToScore()` decisions!
+**AdvantageKit Replayability:** Notice that `recordChassisAccelerationG(accelG, nowSec)` and `evaluateDynamic(...)` take `nowSec` explicitly instead of calling `Timer.getTimestamp()` internally, so offline log replay produces bit-exact identical `readyToScore()` decisions!
 {% endhint %}

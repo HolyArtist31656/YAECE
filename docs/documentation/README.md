@@ -4,7 +4,7 @@ icon: hand-wave
 
 # Welcome to YAECE
 
-**YAECE** (*Yet Another Encounter & Control Engine*) is the tactical decision layer for **FRC 2027 (WPILib 2027.0.0-alpha-8, Java 25)**. While **YAMS** controls mechanisms, **YALL** handles camera localization, and **YAPL** drives paths, YAECE answers the match-winning questions: *"Which game piece is still really there? Is it safe to fire right now? Which opponent should we block — and where are our allies driving?"*
+**YAECE** (*Yet Another Encounter & Control Engine*) is the tactical decision layer for **FRC 2027 (WPILib 2027.0.0-alpha-8, Java 25)**. While **YAMS** controls mechanisms, **YALL** handles camera localization, and **YAPL** drives paths, YAECE answers the match-winning questions: *"Which game piece is still really there? Is it safe to fire right now? Which opponent should we block, and where are our allies driving?"*
 
 ## Pick where to start
 
