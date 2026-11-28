@@ -134,12 +134,15 @@ public final class CbfSafetyFilter {
 
     double ux = desiredVelocityMps.getX();
     double uy = desiredVelocityMps.getY();
+    if (!Double.isFinite(ux) || !Double.isFinite(uy)) {
+      return new FilterResult(new Translation2d(), true, Double.NaN, 0);
+    }
     double minH = Double.POSITIVE_INFINITY;
     boolean anyActive = false;
     int activeCount = 0;
 
-    // 3 projection passes handle multi-obstacle corridors (e.g., 0.7 m doorways) cleanly
-    for (int pass = 0; pass < 3; pass++) {
+    // Up to 8 projection passes handle multi-obstacle corridors and doorways cleanly
+    for (int pass = 0; pass < 16; pass++) {
       boolean modifiedThisPass = false;
       int passActiveCount = 0;
       for (int i = 0; i < obstacles.size(); i++) {
@@ -184,12 +187,35 @@ public final class CbfSafetyFilter {
       }
     }
 
-    // Clamp final linear speed to maxSpeedMps
+    // Clamp final linear speed before fail-closed barrier verification
     double speed = Math.hypot(ux, uy);
     if (speed > maxSpeedMps) {
       double s = maxSpeedMps / speed;
       ux *= s;
       uy *= s;
+    }
+
+    // Fail closed to zero velocity if a multi-obstacle pinch remains infeasible
+    for (int i = 0; i < obstacles.size(); i++) {
+      BarrierObstacle obs = obstacles.get(i);
+      if (obs.role() == AgentRole.ALLIANCE_PARTNER) {
+        continue;
+      }
+      double dx = egoPositionMeters.getX() - obs.positionMeters().getX();
+      double dy = egoPositionMeters.getY() - obs.positionMeters().getY();
+      double dist = Math.hypot(dx, dy);
+      if (dist <= 1e-6) {
+        return new FilterResult(new Translation2d(), true, minH, activeCount);
+      }
+      double nx = dx / dist;
+      double ny = dy / dist;
+      double h = dist - obs.combinedRadiusMeters();
+      double rvx = ux - obs.velocityMps().getX();
+      double rvy = uy - obs.velocityMps().getY();
+      double psi = nx * rvx + ny * rvy + alpha * h;
+      if (psi < -1e-4 && h < 0.0) {
+        return new FilterResult(new Translation2d(), true, minH, activeCount);
+      }
     }
 
     return new FilterResult(

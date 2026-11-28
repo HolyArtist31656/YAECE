@@ -24,7 +24,7 @@ import yaece.season.SeasonConfig;
  *
  * <ul>
  *   <li>Ego robot {@link Pose3d} (via 100 Hz-ready {@link EgoPoseBuffer}),
- *   <li>Full 6-DoF game pieces (Hungarian GNN association + position EKF + quaternion SLERP),
+ *   <li>Full 6-DoF game pieces (Hungarian GNN association + alpha-beta position/velocity filter + quaternion SLERP),
  *   <li>Up to 5 other robots (2-mode IMM Stationary/Constant-Velocity filter + occlusion decay),
  *   <li>Per-opponent FRC 3-second pin guard timers ({@link PinGuardTracker}).
  * </ul>
@@ -472,6 +472,9 @@ public final class FieldWorldModel {
   }
 
   private void updatePieceTrack(PieceTrack tr, GamePieceObservation6DoF obs, Pose3d meas) {
+    if (!Double.isFinite(obs.timestampSec()) || obs.timestampSec() <= tr.lastSeenSec) {
+      return;
+    }
     double dt = Math.max(0.01, obs.timestampSec() - tr.lastSeenSec);
     double alpha = Math.max(0.25, Math.min(0.85, obs.positionConfidence()));
     double ix = meas.getX() - tr.x;
@@ -565,6 +568,9 @@ public final class FieldWorldModel {
   }
 
   private void updateRobotTrackImm(RobotTrack tr, RobotObservation obs, Pose3d meas) {
+    if (!Double.isFinite(obs.timestampSec()) || obs.timestampSec() <= tr.lastSeenSec) {
+      return;
+    }
     double dt = Math.max(0.01, obs.timestampSec() - tr.lastSeenSec);
     double dx = meas.getX() - tr.x;
     double dy = meas.getY() - tr.y;
