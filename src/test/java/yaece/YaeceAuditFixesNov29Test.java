@@ -58,9 +58,17 @@ class YaeceAuditFixesNov29Test {
     var obs =
         List.of(
             new BarrierObstacle(
-                "left", new Translation2d(-1.02, 0.0), new Translation2d(2.5, 0.0), 1.0, AgentRole.OPPONENT),
+                "left",
+                new Translation2d(-1.02, 0.0),
+                new Translation2d(2.5, 0.0),
+                1.0,
+                AgentRole.OPPONENT),
             new BarrierObstacle(
-                "right", new Translation2d(1.02, 0.0), new Translation2d(-2.5, 0.0), 1.0, AgentRole.OPPONENT));
+                "right",
+                new Translation2d(1.02, 0.0),
+                new Translation2d(-2.5, 0.0),
+                1.0,
+                AgentRole.OPPONENT));
     var res = cbf.filter(new Translation2d(0.0, 0.0), new Translation2d(1.0, 0.0), obs);
     assertEquals(0.0, res.safeVelocityMps().getNorm(), 1e-9);
   }
@@ -84,7 +92,8 @@ class YaeceAuditFixesNov29Test {
   void pitSelfTestReportsNoMotionInsteadOfInvertedPolarityOnZeroDelta() {
     var report =
         PitActuationSelfTest.evaluate(
-            List.of(new PitActuationSelfTest.MechanismSample("Elevator", 0.25, 0.0, 0.1, 2.0, 30.0)),
+            List.of(
+                new PitActuationSelfTest.MechanismSample("Elevator", 0.25, 0.0, 0.1, 2.0, 30.0)),
             null);
     assertEquals(PitActuationSelfTest.Severity.FAIL, report.overall());
     assertTrue(report.results().get(0).detail().contains("No encoder motion"));

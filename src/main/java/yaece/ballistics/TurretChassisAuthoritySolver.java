@@ -178,8 +178,10 @@ public final class TurretChassisAuthoritySolver {
     double ay = Double.isFinite(robotAccelMps2.getY()) ? robotAccelMps2.getY() : 0.0;
     double releaseVx = effVx + ax * actuatorDelaySec;
     double releaseVy = effVy + ay * actuatorDelaySec;
-    double releaseShiftX = effVx * actuatorDelaySec + 0.5 * ax * actuatorDelaySec * actuatorDelaySec;
-    double releaseShiftY = effVy * actuatorDelaySec + 0.5 * ay * actuatorDelaySec * actuatorDelaySec;
+    double releaseShiftX =
+        effVx * actuatorDelaySec + 0.5 * ax * actuatorDelaySec * actuatorDelaySec;
+    double releaseShiftY =
+        effVy * actuatorDelaySec + 0.5 * ay * actuatorDelaySec * actuatorDelaySec;
     double virtualX = targetPosMeters.getX() - releaseShiftX - releaseVx * tof;
     double virtualY = targetPosMeters.getY() - releaseShiftY - releaseVy * tof;
     Translation2d virtualTarget = new Translation2d(virtualX, virtualY);
