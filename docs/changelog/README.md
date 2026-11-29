@@ -1,5 +1,10 @@
 # Changelog
 
+## v2027.6.6-alpha8 (2026-11-29)
+- Added pit-side YaecePitSyncClient (JDK HttpClient with ETag/If-None-Match 304 caching), offline HttpServer unit tests, and the yaecePitSync Gradle task targeting deploy/yaece/event_cache.json.
+- Added Wave 1 offline scouting and FDD (TbaEventCache, EmpiricalBayesTeamEstimator, RobotCapabilityProfile, DisabledRobotDetector) and Wave 2 yaece.strategy OR/game-theory solvers (ScoringGridState, NextSlotOptimizer, AmplifyWindowScheduler, EndgameStoppingSolver, WpaObjectiveArbiter, OnlineCapabilityTracker, PhantomCbbaCoordinator, BlottoDefenseAllocator).
+- Resolved Nov 29 8-repo line audit defects (A29-01, A29-05) and added yaece.strategy GitBook API reference.
+
 ## v2027.6.6-alpha7 (2026-11-28)
 - Added FRC 135-style `PitActuationSelfTest` (polarity, travel, current ceiling, and battery internal resistance `R_int`) and zero-dependency `JpdaTrackAssociator` for dense crossing targets.
 - Added `WpilogReplayAndConcurrencyStressTest` (pure-Java WPILOG v1.0 binary buffer verified via WPILib `DataLogReader` + 250 Hz/50 Hz concurrency stress test).
