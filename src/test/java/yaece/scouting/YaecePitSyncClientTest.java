@@ -20,16 +20,16 @@ import org.junit.jupiter.api.io.TempDir;
 class YaecePitSyncClientTest {
 
   private static final String MATCHES_JSON =
-      "[{"comp_level":"qm","match_number":1,"alliances":"
-          + "{"red":{"team_keys":["frc2181","frc254","frc1690"]},"
-          + ""blue":{"team_keys":["frc2056","frc2910","frc6328"]}}}]";
+      "[{\"comp_level\":\"qm\",\"match_number\":1,\"alliances\":"
+          + "{\"red\":{\"team_keys\":[\"frc2181\",\"frc254\",\"frc1690\"]},"
+          + "\"blue\":{\"team_keys\":[\"frc2056\",\"frc2910\",\"frc6328\"]}}}]";
 
-  private static final String OPRS_JSON = "{"oprs":{"frc2181":38.5,"frc254":52.25}}";
+  private static final String OPRS_JSON = "{\"oprs\":{\"frc2181\":38.5,\"frc254\":52.25}}";
 
   private static final String STATBOTICS_JSON =
-      "[{"team":2181,"climb_success_rate":0.85,"epa":{"norm":1620.0,"
-          + ""breakdown":{"total_points":42.5,"auto_points":12.0,"
-          + ""teleop_points":22.5,"endgame_points":8.0}}}]";
+      "[{\"team\":2181,\"climb_success_rate\":0.85,\"epa\":{\"norm\":1620.0,"
+          + "\"breakdown\":{\"total_points\":42.5,\"auto_points\":12.0,"
+          + "\"teleop_points\":22.5,\"endgame_points\":8.0}}}]";
 
   @Test
   void syncEventWritesValidCacheAndHonorsEtag304NotModified(@TempDir Path tempDir)
@@ -43,13 +43,12 @@ class YaecePitSyncClientTest {
         ex -> {
           seenUserAgent.set(ex.getRequestHeaders().getFirst("User-Agent"));
           seenTbaKey.set(ex.getRequestHeaders().getFirst("X-TBA-Auth-Key"));
-          respondWithEtag(ex, ""etag-matches-1"", MATCHES_JSON);
+          respondWithEtag(ex, "\"etag-matches-1\"", MATCHES_JSON);
         });
     server.createContext(
-        "/tba/event/2027mndu/oprs", ex -> respondWithEtag(ex, ""etag-oprs-1"", OPRS_JSON));
+        "/tba/event/2027mndu/oprs", ex -> respondWithEtag(ex, "\"etag-oprs-1\"", OPRS_JSON));
     server.createContext(
-        "/statbotics/team_events",
-        ex -> respondWithEtag(ex, ""etag-sb-1"", STATBOTICS_JSON));
+        "/statbotics/team_events", ex -> respondWithEtag(ex, "\"etag-sb-1\"", STATBOTICS_JSON));
     server.start();
 
     try {

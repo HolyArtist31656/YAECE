@@ -201,7 +201,7 @@ public final class YaecePitSyncClient {
   }
 
   private static List<TbaEventCache.MatchScheduleEntry> parseTbaMatches(String rawArrayJson) {
-    Map<String, Object> wrapped = MinimalJson.parseObject("{"items":" + rawArrayJson + "}");
+    Map<String, Object> wrapped = MinimalJson.parseObject("{\"items\":" + rawArrayJson + "}");
     List<Object> items = MinimalJson.requireArray(wrapped, "items", "tba_matches");
     List<TbaEventCache.MatchScheduleEntry> out = new ArrayList<>();
     for (int i = 0; i < items.size(); i++) {
@@ -245,7 +245,7 @@ public final class YaecePitSyncClient {
 
   private static List<TbaEventCache.StatboticsTeamPrior> parseStatboticsPriors(
       String rawArrayJson) {
-    Map<String, Object> wrapped = MinimalJson.parseObject("{"items":" + rawArrayJson + "}");
+    Map<String, Object> wrapped = MinimalJson.parseObject("{\"items\":" + rawArrayJson + "}");
     List<Object> items = MinimalJson.requireArray(wrapped, "items", "statbotics_team_events");
     List<TbaEventCache.StatboticsTeamPrior> out = new ArrayList<>();
     for (int i = 0; i < items.size(); i++) {
@@ -289,43 +289,34 @@ public final class YaecePitSyncClient {
       List<TbaEventCache.StatboticsTeamPrior> priors,
       Map<Integer, Double> oprs) {
     StringBuilder sb = new StringBuilder(2048);
-    sb.append("{
-");
-    sb.append("  "eventKey": "").append(escapeJson(eventKey)).append("",
-");
-    sb.append("  "seasonYear": ").append(seasonYear).append(",
-");
-    sb.append("  "generatedEpochSec": ").append(generatedEpochSec).append(",
-");
+    sb.append("{\n");
+    sb.append("  \"eventKey\": \"").append(escapeJson(eventKey)).append("\",\n");
+    sb.append("  \"seasonYear\": ").append(seasonYear).append(",\n");
+    sb.append("  \"generatedEpochSec\": ").append(generatedEpochSec).append(",\n");
 
-    sb.append("  "matches": [
-");
+    sb.append("  \"matches\": [\n");
     for (int i = 0; i < matches.size(); i++) {
       TbaEventCache.MatchScheduleEntry m = matches.get(i);
-      sb.append("    {"matchNumber": ")
+      sb.append("    {\"matchNumber\": ")
           .append(m.matchNumber())
-          .append(", "redTeams": ")
+          .append(", \"redTeams\": ")
           .append(m.redTeams())
-          .append(", "blueTeams": ")
+          .append(", \"blueTeams\": ")
           .append(m.blueTeams())
           .append("}");
-      sb.append(i + 1 < matches.size() ? ",
-" : "
-");
+      sb.append(i + 1 < matches.size() ? ",\n" : "\n");
     }
-    sb.append("  ],
-");
+    sb.append("  ],\n");
 
-    sb.append("  "statboticsPriors": [
-");
+    sb.append("  \"statboticsPriors\": [\n");
     for (int i = 0; i < priors.size(); i++) {
       TbaEventCache.StatboticsTeamPrior p = priors.get(i);
       sb.append(
           String.format(
               Locale.ROOT,
-              "    {"teamNumber": %d, "epaTotal": %.4f, "epaAuto": %.4f,"
-                  + " "epaTeleop": %.4f, "epaEndgame": %.4f, "normEpa": %.2f,"
-                  + " "climbSuccessRate": %.4f}",
+              "    {\"teamNumber\": %d, \"epaTotal\": %.4f, \"epaAuto\": %.4f,"
+                  + " \"epaTeleop\": %.4f, \"epaEndgame\": %.4f, \"normEpa\": %.2f,"
+                  + " \"climbSuccessRate\": %.4f}",
               p.teamNumber(),
               p.epaTotal(),
               p.epaAuto(),
@@ -333,27 +324,19 @@ public final class YaecePitSyncClient {
               p.epaEndgame(),
               p.normEpa(),
               p.climbSuccessRate()));
-      sb.append(i + 1 < priors.size() ? ",
-" : "
-");
+      sb.append(i + 1 < priors.size() ? ",\n" : "\n");
     }
-    sb.append("  ],
-");
+    sb.append("  ],\n");
 
-    sb.append("  "oprs": {
-");
+    sb.append("  \"oprs\": {\n");
     int idx = 0;
     for (Map.Entry<Integer, Double> entry : oprs.entrySet()) {
       sb.append(
-          String.format(Locale.ROOT, "    "%d": %.4f", entry.getKey(), entry.getValue()));
-      sb.append(++idx < oprs.size() ? ",
-" : "
-");
+          String.format(Locale.ROOT, "    \"%d\": %.4f", entry.getKey(), entry.getValue()));
+      sb.append(++idx < oprs.size() ? ",\n" : "\n");
     }
-    sb.append("  }
-");
-    sb.append("}
-");
+    sb.append("  }\n");
+    sb.append("}\n");
     return sb.toString();
   }
 
@@ -380,23 +363,19 @@ public final class YaecePitSyncClient {
   private static void saveSidecar(Path sidecarPath, Map<String, CachedEndpoint> cache)
       throws IOException {
     StringBuilder sb = new StringBuilder(1024);
-    sb.append("{
-");
+    sb.append("{\n");
     int idx = 0;
     for (Map.Entry<String, CachedEndpoint> entry : cache.entrySet()) {
-      sb.append("  "")
+      sb.append("  \"")
           .append(escapeJson(entry.getKey()))
-          .append("": {"etag": "")
+          .append("\": {\"etag\": \"")
           .append(escapeJson(entry.getValue().etag()))
-          .append("", "body": "")
+          .append("\", \"body\": \"")
           .append(escapeJson(entry.getValue().body()))
-          .append(""}");
-      sb.append(++idx < cache.size() ? ",
-" : "
-");
+          .append("\"}");
+      sb.append(++idx < cache.size() ? ",\n" : "\n");
     }
-    sb.append("}
-");
+    sb.append("}\n");
     Files.writeString(sidecarPath, sb.toString(), StandardCharsets.UTF_8);
   }
 
@@ -438,12 +417,11 @@ public final class YaecePitSyncClient {
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       switch (c) {
-        case '"' -> out.append("\"");
-        case '\' -> out.append("\\");
-        case '
-' -> out.append("\n");
-        case '' -> out.append("\r");
-        case '	' -> out.append("\t");
+        case '"' -> out.append("\\\"");
+        case '\\' -> out.append("\\\\");
+        case '\n' -> out.append("\\n");
+        case '\r' -> out.append("\\r");
+        case '\t' -> out.append("\\t");
         default -> out.append(c);
       }
     }
