@@ -70,8 +70,7 @@ class EmpiricalBayesAndTbaCacheTest {
       new EmpiricalBayesTeamEstimator.MatchSample(31.0, false)
     };
     EmpiricalBayesTeamEstimator.ActiveAndReliabilityEstimate est =
-        EmpiricalBayesTeamEstimator.estimateActiveAndReliability(
-            samples, 28.0, 9.0, 9.0, 0.5, 9.5);
+        EmpiricalBayesTeamEstimator.estimateActiveAndReliability(samples, 28.0, 9.0, 9.0, 0.5, 9.5);
     assertEquals(3, est.activeMatchCount());
     assertTrue(est.shrunkenActiveRate() > 29.5);
     assertTrue(est.disconnectProbability() > 0.05 && est.disconnectProbability() < 0.25);

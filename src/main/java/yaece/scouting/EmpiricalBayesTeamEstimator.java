@@ -74,8 +74,7 @@ public final class EmpiricalBayesTeamEstimator {
     }
     double sigma2 =
         Math.max(VARIANCE_FLOOR, requireNonNegativeFinite(withinTeamVariance, "sigma2"));
-    double tau2 =
-        Math.max(VARIANCE_FLOOR, requireNonNegativeFinite(betweenTeamVariance, "tau2"));
+    double tau2 = Math.max(VARIANCE_FLOOR, requireNonNegativeFinite(betweenTeamVariance, "tau2"));
     double lambda = sigma2 / tau2;
     return (sampleCount * sampleMean + lambda * priorMean) / (sampleCount + lambda);
   }

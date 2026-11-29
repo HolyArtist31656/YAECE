@@ -33,8 +33,7 @@ class DisabledRobotDetectorTest {
 
     // Small 0.15 m vision jitter does NOT clear DISCONNECTED_AUTO (below 0.30 m hysteresis)
     Pose2d jitter = new Pose2d(8.15, 4.0, new Rotation2d());
-    assertEquals(
-        TrackedRobotHealthStatus.DISCONNECTED_AUTO, detector.update("opp-2", jitter, 4.5));
+    assertEquals(TrackedRobotHealthStatus.DISCONNECTED_AUTO, detector.update("opp-2", jitter, 4.5));
 
     // Real 0.45 m motion clears DISCONNECTED_AUTO back to ACTIVE
     Pose2d recovered = new Pose2d(8.45, 4.0, new Rotation2d());
