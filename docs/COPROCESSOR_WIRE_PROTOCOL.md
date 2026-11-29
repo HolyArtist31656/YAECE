@@ -41,3 +41,8 @@ pieces_pub.set([0, 1.85, -0.30, 0.06, 0.0, 0.0, 0.785, 0.94, 0.90, 1, now_sec])
 lidar_pub.set([2.40, 0.20, 0.85, 0.92, now_sec])
 bearings_pub.set([0.08, 2, 0.95, 2.45, now_sec])
 ```
+
+## Coprocessor Heartbeat & Clock-Skew Guard (Waypoint C)
+
+- **Heartbeat Topic:** `yaece/perception/heartbeatSeq` (`int`, monotonically incrementing per published frame).
+- **Robot-Side Guard:** Pair `Coprocessor6DoFNtBridge` with `CoprocessorHealthMonitor` (wrapping `CoprocessorLinkWatchdog`) to reject stale frames, future-skewed timestamps, and out-of-order sequence numbers while tracking packet loss ratio in 50 to 250 Hz loops.
