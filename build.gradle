@@ -170,3 +170,21 @@ tasks.register('stagePagesSite', Copy) {
     rename 'yaece-user-guide.html', 'index.html'
   }
 }
+
+tasks.register('yaecePitSync', JavaExec) {
+  group = 'scouting'
+  description = 'Pit-side TBA/Statbotics sync with ETag/304 caching into deploy/yaece/event_cache.json.'
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'yaece.scouting.YaecePitSyncClient'
+  doFirst {
+    def eventKey = project.findProperty('eventKey')?.toString() ?: ''
+    def seasonYear = project.findProperty('seasonYear')?.toString() ?: '2027'
+    def outputFile = project.findProperty('outputFile')?.toString() ?: 'src/main/deploy/yaece/event_cache.json'
+    def cliArgs = ['--event', eventKey, '--year', seasonYear, '--out', outputFile]
+    def tbaKey = project.findProperty('tbaAuthKey')?.toString()
+    if (tbaKey != null && !tbaKey.isBlank()) {
+      cliArgs.addAll(['--tba-key', tbaKey])
+    }
+    args = cliArgs
+  }
+}

@@ -16,6 +16,7 @@
 * [`yaece.replay`](packages/yaece-replay.md)
 * [`yaece.scouting`](packages/yaece-scouting.md)
 * [`yaece.season`](packages/yaece-season.md)
+* [`yaece.strategy`](packages/yaece-strategy.md)
 * [`yaece.tactics`](packages/yaece-tactics.md)
 * [`yaece.util`](packages/yaece-util.md)
 * [`yaece.world`](packages/yaece-world.md)
