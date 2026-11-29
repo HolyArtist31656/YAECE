@@ -1,18 +1,18 @@
 # Changelog
 
+## v2027.6.6-alpha7 (2026-11-28)
+- Added FRC 135-style `PitActuationSelfTest` (polarity, travel, current ceiling, and battery internal resistance `R_int`) and zero-dependency `JpdaTrackAssociator` for dense crossing targets.
+- Added `WpilogReplayAndConcurrencyStressTest` (pure-Java WPILOG v1.0 binary buffer verified via WPILib `DataLogReader` + 250 Hz/50 Hz concurrency stress test).
+- Added root `AGENTS.md` + `CLAUDE.md`, full 15-package GitBook API reference (`docs/api-reference/packages/`), 4 new how-to guides, SeasonConfig understanding page, and refreshed `docs/yaece-user-guide.html`.
+
 ## v2027.6.6-alpha6 (2026-11-28)
-- Added Spectrum 3847-style non-actuating `PreMatchSelfTest` GO/NO-GO suite (`HardwareStampedParams`, `CoprocessorLinkWatchdog`, `ShadowPoseComparator`, battery voltage gates, auto start-pose alignment, FMS practice-profile lockout, and field-map hash verification) plus `PreMatchSelfTestSuiteTest`.
-- Added `PreMatchSelfTest` step to the GitBook hardware guards guide.
+- Added Spectrum 3847-style non-actuating `PreMatchSelfTest` GO/NO-GO suite + `PreMatchSelfTestSuiteTest`.
 
 ## v2027.6.6-alpha5 (2026-11-28)
-- Added `QuadraticPickupPlanner`, `CoprocessorLinkWatchdog`, `HardwareStampedParams`, `ShadowPoseComparator`, and `EventBallisticTrim`.
-- Added `YaeceEliteFeaturesTest` and GitBook how-to documentation.
+- Added `QuadraticPickupPlanner`, `CoprocessorLinkWatchdog`, `HardwareStampedParams`, `ShadowPoseComparator`, and `EventBallisticTrim` + `YaeceEliteFeaturesTest`.
 
 ## v2027.6.6-alpha4 (2026-11-28)
-- Hardened `TurretChassisAuthoritySolver` (exact 2-offset rigid-body turret kinematics + finite guards), `CbfSafetyFilter` (16-pass projection + post-clamp fail-closed), `FieldWorldModel` (out-of-order timestamp guard), `TRatioWaypointHandoff` (segment-0 overload), and `ShootOnTheMoveSolver` (finite guards).
-- Added `YaeceMathControlAuditTest`.
+- Hardened `TurretChassisAuthoritySolver`, `CbfSafetyFilter` (16-pass + post-clamp fail-closed), `FieldWorldModel` (out-of-order timestamp guard), `TRatioWaypointHandoff`, and `ShootOnTheMoveSolver`.
 
 ## v2027.6.6-alpha1 (2026-11-27)
-- Added occlusion-aware camera FOV negative-observation clearing (`FieldWorldModel.CameraFovSpec`) and dynamic distance-scaled post-bump `ShotReadinessGate.evaluateDynamic(...)` (79/79 JUnit 5 + fuzz tests passing).
-- Added scouting blocking profiles (`OpponentProfile`), 3v3 `MatchRoster`, and ally-corridor keep-out in `DefenseInterceptor`.
-- Synced to WPILib `2027.0.0-alpha-8`, Java 25, and removed duplicate camera wrappers in favor of `YALL` (`YallTargetBridge`).
+- Added occlusion-aware camera FOV negative-observation clearing, dynamic post-bump `ShotReadinessGate.evaluateDynamic(...)`, 3v3 `MatchRoster`, and `YallTargetBridge` on WPILib `2027.0.0-alpha-8` and Java 25.

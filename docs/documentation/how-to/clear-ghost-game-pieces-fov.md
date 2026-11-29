@@ -12,7 +12,7 @@ icon: eraser
 {% step %}
 ### Tune `negativeClearMarginDeg`
 
-`CameraFovSpec.of(...)` applies a default inset margin so pieces sitting right on the noisy outer 5–6° edge of your lens aren't prematurely deleted. If your camera has heavy barrel distortion, pass an explicit `negativeClearMarginDeg` of `8.0°` using the full constructor.
+`CameraFovSpec.of(...)` applies a default inset margin so pieces sitting right on the noisy outer 5-6° edge of your lens aren't prematurely deleted. If your camera has heavy barrel distortion, pass an explicit `negativeClearMarginDeg` of `8.0°` using the full constructor.
 {% endstep %}
 
 {% step %}
