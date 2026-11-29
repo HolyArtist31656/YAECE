@@ -29,7 +29,7 @@ final class WpilogReplayAndConcurrencyStressTest {
     byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
     byte[] typeBytes = "double".getBytes(StandardCharsets.UTF_8);
     int startPayloadSize = 1 + 4 + 4 + nameBytes.length + 4 + typeBytes.length + 4;
-    int totalBytes = 12 + (10 + startPayloadSize) + values.length * (10 + 8);
+    int totalBytes = 12 + (11 + startPayloadSize) + values.length * (11 + 8);
 
     ByteBuffer buf = ByteBuffer.allocate(totalBytes).order(ByteOrder.LITTLE_ENDIAN);
     buf.put("WPILOG".getBytes(StandardCharsets.US_ASCII));
