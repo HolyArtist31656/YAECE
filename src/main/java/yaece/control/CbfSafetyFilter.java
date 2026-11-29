@@ -147,6 +147,9 @@ public final class CbfSafetyFilter {
       int passActiveCount = 0;
       for (int i = 0; i < obstacles.size(); i++) {
         BarrierObstacle obs = obstacles.get(i);
+        if (pass > 0 && obs.role() == AgentRole.ALLIANCE_PARTNER) {
+          continue;
+        }
         double dx = egoPositionMeters.getX() - obs.positionMeters().getX();
         double dy = egoPositionMeters.getY() - obs.positionMeters().getY();
         double dist = Math.hypot(dx, dy);
