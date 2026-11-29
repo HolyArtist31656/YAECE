@@ -1,11 +1,11 @@
-# YAECE — Yet Another Encounter & Control Engine
+# YAECE - Yet Another Encounter & Control Engine
 
 [![CI](https://github.com/HolyArtist31656/YAECE/actions/workflows/publish-pages.yml/badge.svg)](https://github.com/HolyArtist31656/YAECE/actions/workflows/publish-pages.yml)
 [![WPILib](https://img.shields.io/badge/WPILib-2027.0.0--alpha--8-blue)](https://github.com/wpilibsuite/allwpilib/releases)
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
 [![License: LGPL-3.0](https://img.shields.io/badge/License-LGPL--3.0-green.svg)](LICENSE.txt)
 
-A deterministic, AdvantageKit-replayable **FRC 2027 tactical world-model and decision engine** — featuring occlusion-aware camera FOV ghost-piece clearing, distance-scaled post-bump shot gating, and 3v3 scouting-driven defense arbitration.
+A deterministic, AdvantageKit-replayable **FRC 2027 tactical world-model and decision engine** - featuring occlusion-aware camera FOV ghost-piece clearing, distance-scaled post-bump shot gating, and 3v3 scouting-driven defense arbitration.
 
 <p align="center">
   <img src="docs/documentation/.gitbook/assets/yaece-tactical-loop-architecture.png" alt="YAECE Tactical World-Model and Decision Architecture" width="900">
