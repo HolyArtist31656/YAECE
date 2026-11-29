@@ -211,8 +211,7 @@ public final class CbfSafetyFilter {
       double rvy = uy - obs.velocityMps().getY();
       double psi = nx * rvx + ny * rvy + alpha * h;
       if (obs.role() == AgentRole.ALLIANCE_PARTNER) {
-        double allySpeed = Math.hypot(obs.velocityMps().getX(), obs.velocityMps().getY());
-        if (psi < -1e-4 && (h < 0.0 || allySpeed < 0.05)) {
+        if (psi < -1e-4 && h < 0.0) {
           return new FilterResult(new Translation2d(), true, minH, activeCount);
         }
         continue;
