@@ -331,8 +331,7 @@ public final class YaecePitSyncClient {
     sb.append("  \"oprs\": {\n");
     int idx = 0;
     for (Map.Entry<Integer, Double> entry : oprs.entrySet()) {
-      sb.append(
-          String.format(Locale.ROOT, "    \"%d\": %.4f", entry.getKey(), entry.getValue()));
+      sb.append(String.format(Locale.ROOT, "    \"%d\": %.4f", entry.getKey(), entry.getValue()));
       sb.append(++idx < oprs.size() ? ",\n" : "\n");
     }
     sb.append("  }\n");
