@@ -44,8 +44,7 @@ final class PitSelfTestAndJpdaTest {
   @Test
   void jpdaAssociatorSplitsWeightsAcrossCrossingTargetsAndRejectsOutOfGate() {
     JpdaTrackAssociator jpda = new JpdaTrackAssociator(0.25, 3.0, 0.05);
-    List<Translation2d> tracks =
-        List.of(new Translation2d(2.0, 2.0), new Translation2d(2.1, 2.0));
+    List<Translation2d> tracks = List.of(new Translation2d(2.0, 2.0), new Translation2d(2.1, 2.0));
     List<Translation2d> dets =
         List.of(
             new Translation2d(2.02, 2.0),

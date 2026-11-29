@@ -38,8 +38,7 @@ public final class JpdaTrackAssociator {
   }
 
   /** Computes normalized marginal JPDA weights for {@code tracks} against {@code detections}. */
-  public AssociationWeights associate(
-      List<Translation2d> tracks, List<Translation2d> detections) {
+  public AssociationWeights associate(List<Translation2d> tracks, List<Translation2d> detections) {
     Objects.requireNonNull(tracks, "tracks");
     Objects.requireNonNull(detections, "detections");
     int numTracks = tracks.size();
