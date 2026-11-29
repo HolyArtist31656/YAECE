@@ -142,7 +142,7 @@ public final class CbfSafetyFilter {
     int activeCount = 0;
 
     // Up to 8 projection passes handle multi-obstacle corridors and doorways cleanly
-    for (int pass = 0; pass < 16; pass++) {
+    for (int pass = 0; pass < 64; pass++) {
       boolean modifiedThisPass = false;
       int passActiveCount = 0;
       for (int i = 0; i < obstacles.size(); i++) {
