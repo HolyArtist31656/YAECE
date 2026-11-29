@@ -14,9 +14,7 @@ public final class EndgameStoppingSolver {
 
   /** Endgame stopping decision with expected remaining point values. */
   public record StoppingDecision(
-      boolean departToClimbNow,
-      double expectedValueIfClimbNow,
-      double expectedValueIfScoreCycle) {}
+      boolean departToClimbNow, double expectedValueIfClimbNow, double expectedValueIfScoreCycle) {}
 
   private EndgameStoppingSolver() {}
 

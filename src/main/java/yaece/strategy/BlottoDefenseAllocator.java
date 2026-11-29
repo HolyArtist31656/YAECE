@@ -75,9 +75,7 @@ public final class BlottoDefenseAllocator {
         int current = counts.get(c.corridorId());
         double baseVal = c.activeTrafficPps() * c.susceptibility();
         double marginal =
-            (current == 0)
-                ? baseVal
-                : baseVal * Math.pow(c.secondDefenderEfficiency(), current);
+            (current == 0) ? baseVal : baseVal * Math.pow(c.secondDefenderEfficiency(), current);
         if (marginal > bestMarginal + 1e-12) {
           bestMarginal = marginal;
           best = c;
