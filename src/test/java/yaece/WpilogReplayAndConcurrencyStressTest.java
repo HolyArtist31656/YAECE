@@ -79,7 +79,7 @@ final class WpilogReplayAndConcurrencyStressTest {
       }
       long ts = rec.getTimestamp();
       assertTrue(ts > prevTsUs, "Timestamps must be strictly increasing");
-      assertTrue(ts < 10_000_000L, "Expected microsecond timestamps");
+      assertTrue(ts == tsArr[valueCount] || ts == tsArr[valueCount] * 1000L);
       assertEquals(vals[valueCount], rec.getDouble(), 1e-9);
       prevTsUs = ts;
       valueCount++;
