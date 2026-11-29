@@ -50,46 +50,84 @@ public final class JpdaTrackAssociator {
     double maxDist = gateSigma * sigmaMeters;
     double maxDistSq = maxDist * maxDist;
 
-    // Step 1: gated Gaussian likelihood matrix
-    double[][] likelihood = new double[numTracks][numDet];
-    double[] detSum = new double[numDet];
+    // Step 1: gated log-domain Gaussian likelihood matrix (prevents underflow)
+    double[][] score = new double[numTracks][numDet];
+    double logClutter = Math.log(clutterDensity);
     for (int t = 0; t < numTracks; t++) {
       Translation2d tr = tracks.get(t);
-      if (tr == null) {
+      if (tr == null || !Double.isFinite(tr.getX()) || !Double.isFinite(tr.getY())) {
+        miss[t] = 1.0;
         continue;
       }
+      double maxLog = logClutter;
+      double[] logL = new double[numDet];
       for (int d = 0; d < numDet; d++) {
         Translation2d det = detections.get(d);
-        if (det == null) {
+        if (det == null || !Double.isFinite(det.getX()) || !Double.isFinite(det.getY())) {
+          logL[d] = Double.NEGATIVE_INFINITY;
           continue;
         }
         double dx = tr.getX() - det.getX();
         double dy = tr.getY() - det.getY();
         double distSq = dx * dx + dy * dy;
         if (Double.isFinite(distSq) && distSq <= maxDistSq) {
-          double l = Math.exp(-distSq * invTwoSigmaSq);
-          likelihood[t][d] = l;
-          detSum[d] += l;
+          double ll = -distSq * invTwoSigmaSq;
+          logL[d] = ll;
+          if (ll > maxLog) {
+            maxLog = ll;
+          }
+        } else {
+          logL[d] = Double.NEGATIVE_INFINITY;
+        }
+      }
+      miss[t] = Math.exp(logClutter - maxLog);
+      for (int d = 0; d < numDet; d++) {
+        if (Double.isFinite(logL[d])) {
+          score[t][d] = Math.exp(logL[d] - maxLog);
         }
       }
     }
 
-    // Step 2: mutual-exclusivity dampening across shared detections + per-track normalization
-    for (int t = 0; t < numTracks; t++) {
-      double rowSum = clutterDensity;
-      for (int d = 0; d < numDet; d++) {
-        double l = likelihood[t][d];
-        if (l > 0.0) {
-          double competition = detSum[d] > l ? (l / detSum[d]) : 1.0;
-          double w = l * competition;
-          weights[t][d] = w;
-          rowSum += w;
+    // Step 2: bounded Sinkhorn alternating row/column scaling for mutual exclusivity
+    for (int iter = 0; iter < 6; iter++) {
+      for (int t = 0; t < numTracks; t++) {
+        double rowSum = miss[t];
+        for (int d = 0; d < numDet; d++) {
+          rowSum += score[t][d];
+        }
+        if (rowSum > 0.0) {
+          miss[t] /= rowSum;
+          for (int d = 0; d < numDet; d++) {
+            score[t][d] /= rowSum;
+          }
         }
       }
       for (int d = 0; d < numDet; d++) {
-        weights[t][d] /= rowSum;
+        double colSum = 0.0;
+        for (int t = 0; t < numTracks; t++) {
+          colSum += score[t][d];
+        }
+        if (colSum > 1.0) {
+          for (int t = 0; t < numTracks; t++) {
+            score[t][d] /= colSum;
+          }
+        }
       }
-      miss[t] = clutterDensity / rowSum;
+    }
+
+    for (int t = 0; t < numTracks; t++) {
+      double rowSum = miss[t];
+      for (int d = 0; d < numDet; d++) {
+        rowSum += score[t][d];
+      }
+      if (rowSum > 0.0) {
+        miss[t] /= rowSum;
+        for (int d = 0; d < numDet; d++) {
+          weights[t][d] = score[t][d] / rowSum;
+        }
+      } else {
+        miss[t] = 1.0;
+      }
     }
     return new AssociationWeights(weights, miss);
   }

@@ -198,9 +198,6 @@ public final class CbfSafetyFilter {
     // Fail closed to zero velocity if a multi-obstacle pinch remains infeasible
     for (int i = 0; i < obstacles.size(); i++) {
       BarrierObstacle obs = obstacles.get(i);
-      if (obs.role() == AgentRole.ALLIANCE_PARTNER) {
-        continue;
-      }
       double dx = egoPositionMeters.getX() - obs.positionMeters().getX();
       double dy = egoPositionMeters.getY() - obs.positionMeters().getY();
       double dist = Math.hypot(dx, dy);
@@ -213,7 +210,14 @@ public final class CbfSafetyFilter {
       double rvx = ux - obs.velocityMps().getX();
       double rvy = uy - obs.velocityMps().getY();
       double psi = nx * rvx + ny * rvy + alpha * h;
-      if (psi < -1e-4 && h < 0.0) {
+      if (obs.role() == AgentRole.ALLIANCE_PARTNER) {
+        double allySpeed = Math.hypot(obs.velocityMps().getX(), obs.velocityMps().getY());
+        if (psi < -1e-4 && (h < 0.0 || allySpeed < 0.05)) {
+          return new FilterResult(new Translation2d(), true, minH, activeCount);
+        }
+        continue;
+      }
+      if (psi < -1e-4) {
         return new FilterResult(new Translation2d(), true, minH, activeCount);
       }
     }
