@@ -1,5 +1,9 @@
 # Changelog
 
+## v2027.6.6-alpha6 (2026-11-28)
+- Added Spectrum 3847-style non-actuating `PreMatchSelfTest` GO/NO-GO suite (`HardwareStampedParams`, `CoprocessorLinkWatchdog`, `ShadowPoseComparator`, battery voltage gates, auto start-pose alignment, FMS practice-profile lockout, and field-map hash verification) plus `PreMatchSelfTestSuiteTest`.
+- Added `PreMatchSelfTest` step to the GitBook hardware guards guide.
+
 ## v2027.6.6-alpha5 (2026-11-28)
 - Added `QuadraticPickupPlanner`, `CoprocessorLinkWatchdog`, `HardwareStampedParams`, `ShadowPoseComparator`, and `EventBallisticTrim`.
 - Added `YaeceEliteFeaturesTest` and GitBook how-to documentation.

@@ -1,12 +1,12 @@
 # Quadratic Pickup, Link Watchdog & Hardware Guards
 
-Use this guide to gate asynchronous pickup trajectories, detect coprocessor packet loss or timeouts, catch SystemCore chassis swaps at boot, monitor camera disagreement, and apply per-event ballistic trim.
+Use this guide to gate asynchronous pickup trajectories, detect coprocessor packet loss or timeouts, catch SystemCore chassis swaps at boot, monitor camera disagreement, apply per-event ballistic trim, and run disabled pre-match GO/NO-GO checks.
 
 ## Before you start
 
 This guide assumes `yaece-commands3` (or `yaece-core`) is installed and your `FieldWorldModel` is updating each loop (see [Installation & Season Configs](../getting-started/installation.md) and [6-DoF World Model & FOV Negative Clearing](world-model-and-fov-clearing.md)).
 
-## Wire the five competition guards
+## Wire the six competition guards
 
 {% stepper %}
 {% step %}
@@ -102,6 +102,39 @@ double trimmedTof = eventTrim.applyToTimeOfFlight(0.80);
 
 **Check it:** Confirm `trimmedExitSpeed` is `14.25 m/s` (`15.0 * 0.95`) and `trimmedTof` scales inversely to `0.80 / 0.95`.
 {% endstep %}
+
+{% step %}
+### Run disabled pre-match GO/NO-GO checks with `PreMatchSelfTest`
+
+`PreMatchSelfTest` combines `HardwareStampedParams`, `CoprocessorLinkWatchdog`, `ShadowPoseComparator`, battery voltage thresholds (`11.8 V` FAIL, `12.3 V` WARN), autonomous start-pose alignment (`0.5 m` / `10 deg`), FMS practice-profile lockout, and field-map hash parity into a single non-actuating disabled report.
+
+```java
+// Fragment: evaluate pre-match readiness in disabledPeriodic() (package first.robot)
+import java.util.Map;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import yaece.world.PreMatchSelfTest;
+import yaece.world.PreMatchSelfTest.Inputs;
+import yaece.world.PreMatchSelfTest.Report;
+
+PreMatchSelfTest selfTest =
+    new PreMatchSelfTest(chassisGuard, linkWatchdog, poseComparator);
+Report report =
+    selfTest.evaluate(
+        new Inputs(
+            12.6,
+            true,
+            false,
+            "rebuilt-2027-hash",
+            "rebuilt-2027-hash",
+            new Pose2d(2.0, 4.0, new Rotation2d()),
+            new Pose2d(2.04, 4.01, Rotation2d.fromDegrees(1.5)),
+            Map.of("FL", 0.2502, "FR", -0.1251),
+            1.05));
+```
+
+**Check it:** Confirm `report.isGoForMatch()` returns `true` when all inputs are nominal, and drops to `false` (`Severity.FAIL`) if battery voltage falls below `11.8 V`, the practice profile is left active with FMS attached, or the robot is placed more than `0.5 m` from its expected auto start pose.
+{% endstep %}
 {% endstepper %}
 
 ## If it did not work
@@ -109,3 +142,4 @@ double trimmedTof = eventTrim.applyToTimeOfFlight(0.80);
 - **`CoprocessorLinkWatchdog` stays in `LOCAL_FAILSAFE`:** Verify your coprocessor starts `seqnum` at `>= 0` and strictly increments it on every frame; duplicate or decreasing sequence numbers are intentionally ignored.
 - **`HardwareStampedParams` fails every boot after replacing a swerve module:** Update the stamped magnet offset map for the replaced module before re-enabling on the field.
 - **`ShadowPoseComparator` triggers `FAIL` during rapid spins:** Make sure both `shadowPose` and `fusedPose` are sampled at matching timestamps so latency does not look like a camera mount shift.
+- **`PreMatchSelfTest` flags `BatteryVoltage` on a fresh battery:** Verify SystemCore's battery voltage reading against a multimeter before relying on the `11.8 V` / `12.3 V` thresholds on alpha hardware.
