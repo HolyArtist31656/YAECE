@@ -70,7 +70,9 @@ public final class PitActuationSelfTest {
       }
       boolean polarityOk =
           Math.signum(m.commandedDutyCycle()) == Math.signum(m.measuredDeltaUnits());
-      if (!polarityOk && Math.abs(m.commandedDutyCycle()) > 1e-3) {
+      if (Math.abs(m.measuredDeltaUnits()) < 1e-6 && Math.abs(m.commandedDutyCycle()) > 1e-3) {
+        results.add(new CheckResult(m.name(), Severity.FAIL, "No encoder motion detected"));
+      } else if (!polarityOk && Math.abs(m.commandedDutyCycle()) > 1e-3) {
         results.add(new CheckResult(m.name(), Severity.FAIL, "Inverted motor or encoder polarity"));
       } else if (Math.abs(m.measuredDeltaUnits()) < Math.abs(m.minExpectedAbsDeltaUnits())) {
         results.add(new CheckResult(m.name(), Severity.FAIL, "Insufficient encoder travel"));

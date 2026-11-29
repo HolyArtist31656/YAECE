@@ -155,18 +155,27 @@ public final class ShootOnTheMoveSolver {
     double effectiveTof = 0.0;
     int iterations = 0;
 
+    double prevDelta = Double.POSITIVE_INFINITY;
     for (int i = 0; i < config.maxIterations(); i++) {
       iterations = i + 1;
       double dist =
           Math.hypot(virtualX - launcherPosField.getX(), virtualY - launcherPosField.getY());
-      rawTof = Math.max(0.0, tofLookupByDistanceMeters.applyAsDouble(dist));
+      double lookedUpTof = tofLookupByDistanceMeters.applyAsDouble(dist);
+      rawTof = Double.isFinite(lookedUpTof) ? Math.max(0.0, lookedUpTof) : 0.0;
       effectiveTof = computeEffectiveTof(rawTof, config.linearDragCoeff());
 
       double nextX = targetField.getX() - launcherVx * effectiveTof;
       double nextY = targetField.getY() - launcherVy * effectiveTof;
       double delta = Math.hypot(nextX - virtualX, nextY - virtualY);
-      virtualX = nextX;
-      virtualY = nextY;
+      if (delta > prevDelta) {
+        // Dampen oscillating Picard iterates on fast receding shots.
+        virtualX = 0.5 * (virtualX + nextX);
+        virtualY = 0.5 * (virtualY + nextY);
+      } else {
+        virtualX = nextX;
+        virtualY = nextY;
+      }
+      prevDelta = delta;
       if (delta < CONVERGENCE_EPSILON_M) {
         break;
       }

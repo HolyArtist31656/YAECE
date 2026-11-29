@@ -171,11 +171,19 @@ public final class TurretChassisAuthoritySolver {
     double vRadial = velInTargetFrame.getX();
     double vPerp = velInTargetFrame.getY();
 
-    // Virtual target compensation including velocity + 0.5 * a * t^2 translational accel FF
-    double virtualX =
-        targetPosMeters.getX() - effVx * tof - 0.5 * robotAccelMps2.getX() * tof * tof;
-    double virtualY =
-        targetPosMeters.getY() - effVy * tof - 0.5 * robotAccelMps2.getY() * tof * tof;
+    // Robot acceleration only shifts release pose and velocity over pre-launch actuator latency
+    // (0.03 s nominal); once launched, free-flight motion carries only release velocity over tof.
+    double actuatorDelaySec = 0.03;
+    double ax = Double.isFinite(robotAccelMps2.getX()) ? robotAccelMps2.getX() : 0.0;
+    double ay = Double.isFinite(robotAccelMps2.getY()) ? robotAccelMps2.getY() : 0.0;
+    double releaseVx = effVx + ax * actuatorDelaySec;
+    double releaseVy = effVy + ay * actuatorDelaySec;
+    double releaseShiftX =
+        effVx * actuatorDelaySec + 0.5 * ax * actuatorDelaySec * actuatorDelaySec;
+    double releaseShiftY =
+        effVy * actuatorDelaySec + 0.5 * ay * actuatorDelaySec * actuatorDelaySec;
+    double virtualX = targetPosMeters.getX() - releaseShiftX - releaseVx * tof;
+    double virtualY = targetPosMeters.getY() - releaseShiftY - releaseVy * tof;
     Translation2d virtualTarget = new Translation2d(virtualX, virtualY);
     double aimYaw = Math.atan2(virtualY - muzzlePos.getY(), virtualX - muzzlePos.getX());
 
