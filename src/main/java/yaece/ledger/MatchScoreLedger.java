@@ -263,6 +263,12 @@ public final class MatchScoreLedger {
     return baseAtObs + selfAfterObs + teammateDeltaSinceObs;
   }
 
+  /** Returns latest observed or piece-implied opposing alliance score (0.0 if none recorded). */
+  public double getEstimatedOpponentScore() {
+    List<TimedScalar> series = selectPrimaryOpponentSeries();
+    return series.isEmpty() ? 0.0 : series.get(series.size() - 1).value();
+  }
+
   /** Returns reconciled total piece count (self + optional teammate estimate) at {@code siteId}. */
   public int getEstimatedSiteCount(String siteId) {
     int selfCount = getSelfScoredCountAtSite(siteId);
