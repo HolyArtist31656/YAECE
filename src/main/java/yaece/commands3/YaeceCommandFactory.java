@@ -88,7 +88,7 @@ public final class YaeceCommandFactory {
 
                   Command rawChild =
                       switch (rec.intent()) {
-                        case SCORE -> hooks.onScore().apply(rec);
+                        case SCORE, SHUTTLE -> hooks.onScore().apply(rec);
                         case GATHER -> hooks.onGather().apply(rec);
                         case HOLD_STAGE -> hooks.onHoldStage().apply(rec);
                         case DEFEND_INTERCEPT, DEFEND_PIN_RETREAT -> hooks.onDefend().apply(rec);

@@ -9,6 +9,8 @@ public enum EncounterIntent {
   SCORE,
   /** Drive to and acquire an uncontested 6-DoF game piece on the field. */
   GATHER,
+  /** Shuttle game pieces from the Neutral Zone back to the Alliance Zone while scoring is inactive. */
+  SHUTTLE,
   /** Move to a staging/waiting pose while scoring lanes clear or dynamic sites activate. */
   HOLD_STAGE,
   /** Intercept and block an opposing robot along its predicted scoring path or defense corridor. */
