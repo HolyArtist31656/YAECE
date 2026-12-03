@@ -153,7 +153,10 @@ public final class TacticalCycleArbiter {
     double bestScore = Double.POSITIVE_INFINITY;
 
     for (Translation2d pt : candidates) {
-      if (pt == null || isInTightCorner(pt, fieldLengthMeters, fieldWidthMeters)) {
+      if (pt == null
+          || pt.getX() < minAllowedX
+          || pt.getX() > maxAllowedX
+          || isInTightCorner(pt, fieldLengthMeters, fieldWidthMeters)) {
         continue;
       }
       if (blacklistedCenter != null
