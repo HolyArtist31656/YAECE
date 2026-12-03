@@ -77,9 +77,7 @@ public final class TacticalCycleArbiter {
         }
       } else {
         int enterThreshold =
-            lowWindow
-                ? cycleConfig.lowWindowScoreCount(cap)
-                : cycleConfig.scoreEnterCount(cap);
+            lowWindow ? cycleConfig.lowWindowScoreCount(cap) : cycleConfig.scoreEnterCount(cap);
         if (heldCount >= enterThreshold) {
           activeCycleIntent = EncounterIntent.SCORE;
           clearTargetLock();
@@ -92,8 +90,7 @@ public final class TacticalCycleArbiter {
 
     boolean shuttleAllowed = shuttleConfig.isShuttlingAllowed(false, secondsRemainingInWindow);
     if (!shuttleAllowed) {
-      activeCycleIntent =
-          heldCount >= cap ? EncounterIntent.HOLD_STAGE : EncounterIntent.GATHER;
+      activeCycleIntent = heldCount >= cap ? EncounterIntent.HOLD_STAGE : EncounterIntent.GATHER;
       return activeCycleIntent;
     }
 
@@ -255,16 +252,12 @@ public final class TacticalCycleArbiter {
               : 0.0;
       double decelFactor = bSpeed > 1e-4 ? (0.5 * friction * tLead * tLead / bSpeed) : 0.0;
 
-      double predX =
-          Math.max(
-              Math.max(0.20, minAllowedX),
-              Math.min(
-                  Math.min(fieldLengthMeters - 0.20, maxAllowedX),
-                  pt.getX() + bvx * tLead - bvx * decelFactor));
-      double predY =
-          Math.max(
-              0.20,
-              Math.min(fieldWidthMeters - 0.20, pt.getY() + bvy * tLead - bvy * decelFactor));
+      double minXBound = Math.max(0.20, minAllowedX);
+      double maxXBound = Math.min(fieldLengthMeters - 0.20, maxAllowedX);
+      double rawPredX = pt.getX() + bvx * tLead - bvx * decelFactor;
+      double rawPredY = pt.getY() + bvy * tLead - bvy * decelFactor;
+      double predX = Math.max(minXBound, Math.min(maxXBound, rawPredX));
+      double predY = Math.max(0.20, Math.min(fieldWidthMeters - 0.20, rawPredY));
       predicted.add(new Translation2d(predX, predY));
     }
 

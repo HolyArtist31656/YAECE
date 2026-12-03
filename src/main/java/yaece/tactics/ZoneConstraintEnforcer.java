@@ -34,10 +34,7 @@ public final class ZoneConstraintEnforcer {
    * Clamps {@code pos} outside the opponent's protected Endgame zone along the X axis (e.g., G420).
    */
   public static Translation2d clampOutsideOpponentEndgameZone(
-      Translation2d pos,
-      AllianceSide alliance,
-      double blueMaxXMeters,
-      double redMinXMeters) {
+      Translation2d pos, AllianceSide alliance, double blueMaxXMeters, double redMinXMeters) {
     Objects.requireNonNull(pos, "pos must not be null");
     Objects.requireNonNull(alliance, "alliance must not be null");
     double clampedX =

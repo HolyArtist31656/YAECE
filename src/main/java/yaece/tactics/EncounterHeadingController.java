@@ -10,9 +10,9 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Translation3d;
 
 /**
- * Computes desired robot yaw and clamped angular velocity ({@code omegaRadPerSec}) after translational
- * safety filtering so the intake leads the actual direction of travel during gathering and transit,
- * and hands off cleanly to {@link ShootOnTheMoveSolver} when scoring inside the shoot zone.
+ * Computes desired robot yaw and clamped angular velocity ({@code omegaRadPerSec}) after
+ * translational safety filtering so the intake leads the direction of travel during gathering and
+ * transit, and hands off to {@link ShootOnTheMoveSolver} when scoring inside the shoot zone.
  */
 public final class EncounterHeadingController {
   public record HeadingCommand(
@@ -48,9 +48,11 @@ public final class EncounterHeadingController {
 
     if (aimForScoring && scoringTarget3d != null && sotmSolver != null) {
       ShootOnTheMoveSolver.SotmSolution sol =
-          sotmSolver.solve(egoPose, actualVxMps, actualVyMps, actualOmegaRadPerSec, scoringTarget3d);
+          sotmSolver.solve(
+              egoPose, actualVxMps, actualVyMps, actualOmegaRadPerSec, scoringTarget3d);
       double desiredHeadingRad =
-          Math.atan2(scoringTarget3d.getY() - egoPos.getY(), scoringTarget3d.getX() - egoPos.getX());
+          Math.atan2(
+              scoringTarget3d.getY() - egoPos.getY(), scoringTarget3d.getX() - egoPos.getX());
       double err = wrapRadians(desiredHeadingRad - currentHeadingRad);
       double omega =
           clamp(
@@ -64,7 +66,8 @@ public final class EncounterHeadingController {
     double travelSpeed = Math.hypot(commandedSafeVxMps, commandedSafeVyMps);
     if (travelSpeed >= config.minTravelSpeedMps()) {
       desiredHeadingRad =
-          wrapRadians(Math.atan2(commandedSafeVyMps, commandedSafeVxMps) - config.intakeHeadingOffsetRad());
+          wrapRadians(
+              Math.atan2(commandedSafeVyMps, commandedSafeVxMps) - config.intakeHeadingOffsetRad());
       if (activeCycleIntent == EncounterIntent.GATHER && lockedGatherTarget != null) {
         double distToTarget = egoPos.getDistance(lockedGatherTarget);
         if (distToTarget >= config.terminalBlendMinDistMeters()
@@ -78,7 +81,9 @@ public final class EncounterHeadingController {
           double deltaAngle = wrapRadians(targetBearing - desiredHeadingRad);
           if (Math.abs(deltaAngle) <= config.terminalBlendMaxAngleRad()) {
             double span =
-                Math.max(1e-4, config.terminalBlendMaxDistMeters() - config.terminalBlendMinDistMeters());
+                Math.max(
+                    1e-4,
+                    config.terminalBlendMaxDistMeters() - config.terminalBlendMinDistMeters());
             double blend =
                 config.terminalBlendMaxWeight()
                     * (config.terminalBlendMaxDistMeters() - distToTarget)
@@ -101,7 +106,10 @@ public final class EncounterHeadingController {
 
     double err = wrapRadians(desiredHeadingRad - currentHeadingRad);
     double omega =
-        clamp(err * config.travelHeadingKp(), -config.maxOmegaRadPerSec(), config.maxOmegaRadPerSec());
+        clamp(
+            err * config.travelHeadingKp(),
+            -config.maxOmegaRadPerSec(),
+            config.maxOmegaRadPerSec());
     return new HeadingCommand(desiredHeadingRad, omega, Optional.empty());
   }
 
