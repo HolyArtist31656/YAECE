@@ -17,9 +17,7 @@ class TacticalCycleArbiterXFilterTest {
     TacticalCycleArbiter arbiter = new TacticalCycleArbiter();
     List<Translation2d> outOfRangeOnly =
         List.of(
-            new Translation2d(8.0, 4.0),
-            new Translation2d(8.1, 4.0),
-            new Translation2d(8.2, 4.0));
+            new Translation2d(8.0, 4.0), new Translation2d(8.1, 4.0), new Translation2d(8.2, 4.0));
     Optional<Translation2d> emptyResult =
         arbiter.selectOptimalClumpTarget(
             new Translation2d(2.0, 4.0),
