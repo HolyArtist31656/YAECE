@@ -4,7 +4,7 @@ Use this guide to gate asynchronous pickup trajectories, detect coprocessor pack
 
 ## Before you start
 
-This guide assumes `yaece-commands3` (or `yaece-core`) is installed and your `FieldWorldModel` is updating each loop (see [Installation & Season Configs](../getting-started/installation.md) and [6-DoF World Model & FOV Negative Clearing](world-model-and-fov-clearing.md)).
+This guide assumes `yaece-commands3` (or `yaece-core`) is installed and your `FieldWorldModel` is updating each loop (see [Installation & Season Configs](../tutorials/install-yaece.md) and [6-DoF World Model & FOV Negative Clearing](../tutorials/first-tactical-loop/step-2-vision-and-fov-clearing.md)).
 
 ## Wire the six competition guards
 

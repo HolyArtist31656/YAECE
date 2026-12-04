@@ -19,7 +19,7 @@ import yaece.control.CbfSafetyFilter.BarrierObstacle;
 import yaece.tactics.ShootOnTheMoveSolver;
 import yaece.world.PitActuationSelfTest;
 
-class YaeceAuditFixesNov29Test {
+class TacticalGuardAndBoundaryBehaviorTest {
 
   @Test
   void turretAuthorityDoesNotSubtractNonInertialHalfATofSquared() {

@@ -31,7 +31,7 @@ import yaece.season.DefenseStrategyMode;
 import yaece.season.MatchPeriod;
 import yaece.season.SeasonConfig;
 
-class Phase7SotmAlignAndReplayTest {
+class SotmAlignAndReplayDeterminismTest {
 
   @Test
   void polarAutoAlignDeratesByExtensionHonorsOmegaOverrideAndHoldsConvergence() {
