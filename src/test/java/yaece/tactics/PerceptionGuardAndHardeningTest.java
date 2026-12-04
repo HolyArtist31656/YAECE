@@ -13,7 +13,7 @@ import yaece.commands3.CommandBindingGuard;
 import yaece.util.InitWallTimeWatchdog;
 import yaece.world.SlotOccupancyGrid;
 
-class Phase9PerceptionAndHardeningTest {
+class PerceptionGuardAndHardeningTest {
 
   @Test
   void slotOccupancyGridSaturatesAtMaxAndClearsInNineMisses() {

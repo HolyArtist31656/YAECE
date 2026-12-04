@@ -8,10 +8,8 @@ icon: hand-wave
 
 ## Pick where to start
 
-| If you want to… | Jump to |
-| --- | --- |
-| See what real match failures YAECE eliminates | [Why YAECE?](why-yaece.md) |
-| Install YAECE `v2027.6.6-alpha1` in your robot project | [Install YAECE](tutorials/install-yaece.md) |
-| Build a complete world-model + shot-gate + defense loop in 4 steps | [Your First Tactical Loop](tutorials/first-tactical-loop/README.md) |
-| Stop your robot from driving toward already-collected game pieces | [How do I clear ghost game pieces with camera FOV?](how-to/clear-ghost-game-pieces-fov.md) |
-| Stop wasting shots right after a defender bumps you | [How do I gate shots on the move after a bump?](how-to/gate-shots-on-the-move.md) |
+* **See what real match failures YAECE eliminates** - Jump to: [Why YAECE?](why-yaece.md)
+* **Install YAECE `v2027.6.6-alpha1` in your robot project** - Jump to: [Install YAECE](tutorials/install-yaece.md)
+* **Build a complete world-model + shot-gate + defense loop in 4 steps** - Jump to: [Your First Tactical Loop](tutorials/first-tactical-loop/README.md)
+* **Stop your robot from driving toward already-collected game pieces** - Jump to: [How do I clear ghost game pieces with camera FOV?](how-to/clear-ghost-game-pieces-fov.md)
+* **Stop wasting shots right after a defender bumps you** - Jump to: [How do I gate shots on the move after a bump?](how-to/gate-shots-on-the-move.md)

@@ -22,7 +22,7 @@ import yaece.navigation.TRatioWaypointHandoff;
 import yaece.tactics.ShootOnTheMoveSolver;
 import yaece.tactics.ShootOnTheMoveSolver.SotmSolution;
 
-final class YaeceMathControlAuditTest {
+final class TacticalMathAndControlGuardTest {
 
   @Test
   void offCenterTurretPivotDoesNotInjectPhantomTurretSpinVelocity() {

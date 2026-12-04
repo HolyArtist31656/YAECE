@@ -24,7 +24,7 @@ import yaece.season.MatchPeriod;
 import yaece.season.SeasonConfig;
 import yaece.world.EgoPoseBuffer;
 
-class Phase6EliteUpgradesTest {
+class EliteTacticsAndArbiterUpgradesTest {
 
   @Test
   void fieldPathfinderCachesByEpochAndInvalidatesOnEpochBump() {

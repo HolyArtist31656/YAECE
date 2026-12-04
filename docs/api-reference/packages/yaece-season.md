@@ -34,7 +34,7 @@ Defensive targeting strategy selectable by the driver or automated by YAECE.
 
 ## `DefenseZoneSpec` (`record`)
 
-Named defensive patrol/blocking corridor (canonical Blue-origin coordinates).
+Named defensive patrol/blocking corridor (standard Blue-origin coordinates).
 
 **Key constructors and methods:**
 
@@ -42,11 +42,11 @@ Named defensive patrol/blocking corridor (canonical Blue-origin coordinates).
 
 ## `FieldMirrorMode` (`enum`)
 
-Defines how canonical Blue-alliance field coordinates map onto Red-alliance coordinates.
+Defines how standard Blue-alliance field coordinates map onto Red-alliance coordinates.
 
 ## `FieldMirroring` (`class`)
 
-Pure mathematical utility for mirroring canonical Blue-origin WPILib geometry to Red.
+Pure mathematical utility for mirroring standard Blue-origin WPILib geometry to Red.
 
 **Key constructors and methods:**
 
@@ -98,7 +98,7 @@ Season-configurable FRC pinning rule parameters. Defaults match current evergree
 
 ## `RestrictedZoneSpec` (`record`)
 
-Immutable restricted or protected field zone (canonical Blue-origin polygon) with optional match period and endgame time-window activation.
+Immutable restricted or protected field zone (standard Blue-origin polygon) with optional match period and endgame time-window activation.
 
 **Key constructors and methods:**
 
@@ -125,7 +125,7 @@ Immutable threshold or linked scoring objective (bonus match points or Ranking P
 
 ## `ScoringSiteSpec` (`record`)
 
-Immutable definition of a field scoring target (Blue-origin canonical frame) with separate Auto and Teleop point values and objective tags.
+Immutable definition of a field scoring target (Blue-origin standard frame) with separate Auto and Teleop point values and objective tags.
 
 **Key constructors and methods:**
 

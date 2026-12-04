@@ -10,12 +10,10 @@ Any external coprocessor (Orange Pi 5 Pro, Jetson Orin Nano Super, OAK-D, RealSe
 
 ## NetworkTables 4 Topics (`yaece/perception/*`)
 
-| Topic | Type | Stride | Layout per Element |
-| --- | --- | --- | --- |
-| `yaece/perception/protocolVersion` | `int` | 1 | `1` (wire protocol schema version) |
-| `yaece/perception/pieces6dof` | `double[]` | 11 | `[classId, x, y, z, rollRad, pitchRad, yawRad, posConf, orientConf, frameFlag(0=FIELD,1=ROBOT), timestampSec]` |
-| `yaece/perception/lidarClusters` | `double[]` | 5 | `[centerXMeters, centerYMeters, widthMeters, confidence, timestampSec]` |
-| `yaece/perception/cameraBearings` | `double[]` | 5 | `[bearingRad, affFlag(0=UNKNOWN,1=ALLY,2=OPPONENT), confidence, estRangeMeters, timestampSec]` |
+* **`yaece/perception/protocolVersion`** - Type: `int`; Stride: 1; Layout per Element: `1` (wire protocol schema version)
+* **`yaece/perception/pieces6dof`** - Type: `double[]`; Stride: 11; Layout per Element: `[classId, x, y, z, rollRad, pitchRad, yawRad, posConf, orientConf, frameFlag(0=FIELD,1=ROBOT), timestampSec]`
+* **`yaece/perception/lidarClusters`** - Type: `double[]`; Stride: 5; Layout per Element: `[centerXMeters, centerYMeters, widthMeters, confidence, timestampSec]`
+* **`yaece/perception/cameraBearings`** - Type: `double[]`; Stride: 5; Layout per Element: `[bearingRad, affFlag(0=UNKNOWN,1=ALLY,2=OPPONENT), confidence, estRangeMeters, timestampSec]`
 
 ## Example Python Coprocessor Publisher (`pyntcore`)
 

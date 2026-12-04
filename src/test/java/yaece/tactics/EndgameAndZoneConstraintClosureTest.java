@@ -20,7 +20,7 @@ import yaece.season.FieldType;
 import yaece.season.SeasonConfig;
 import yaece.world.RobotHealthState;
 
-class Phase9Section6ClosureTest {
+class EndgameAndZoneConstraintClosureTest {
 
   private static final String HUB_BALLISTICS_JSON =
       """

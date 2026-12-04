@@ -28,7 +28,7 @@ import yaece.season.MatchPeriod;
 import yaece.season.SeasonConfig;
 import yaece.world.TrackedRobot;
 
-class Phase8ScoutingAndYacSimBridgeTest {
+class ScoutingAndYacSimBridgeTest {
 
   private static final String SCOUTING_JSON =
       """

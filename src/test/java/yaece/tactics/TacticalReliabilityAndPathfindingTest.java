@@ -27,7 +27,7 @@ import yaece.season.MatchPeriod;
 import yaece.season.SeasonConfig;
 import yaece.world.FieldWorldModel;
 
-class Phase6ReliabilityAndPathfindingTest {
+class TacticalReliabilityAndPathfindingTest {
 
   @Test
   void fieldPathfinderRoutesAroundRebuiltHubObstacleWhenBlocked() {
