@@ -19,7 +19,7 @@ import org.wpilib.math.geometry.Translation2d;
  * Psi < 0}), the minimum-norm closed-form projection applies {@code u* = u_des - n * Psi *
  * responsibility}.
  */
-public final class CbfSafetyFilter {
+public final class CbfSafetyFilter implements VelocitySafetyFilter {
 
   /** Agent cooperation role determining Nash vs. Stackelberg avoidance responsibility. */
   public enum AgentRole {
