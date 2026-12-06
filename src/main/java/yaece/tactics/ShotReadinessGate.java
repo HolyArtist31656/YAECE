@@ -478,6 +478,62 @@ public final class ShotReadinessGate {
     return new ReadinessResult(true, false, "Dynamic shot readiness gate satisfied");
   }
 
+  /**
+   * Computes a geometric goal-centric heading tolerance in radians using {@code
+   * atan2(goalLateralToleranceMeters, distanceMeters)} (FRC 581 pattern), clamped to {@code
+   * [minToleranceRad, maxToleranceRad]}.
+   *
+   * @param goalLateralToleranceMeters Allowable lateral miss half-width at the goal in meters.
+   * @param distanceMeters Horizontal distance from shooter to goal in meters.
+   * @param minToleranceRad Minimum heading tolerance floor in radians.
+   * @param maxToleranceRad Maximum heading tolerance ceiling in radians.
+   * @return Clamped geometric heading tolerance in radians.
+   */
+  public static double computeGeometricHeadingToleranceRad(
+      double goalLateralToleranceMeters,
+      double distanceMeters,
+      double minToleranceRad,
+      double maxToleranceRad) {
+    if (!Double.isFinite(goalLateralToleranceMeters) || goalLateralToleranceMeters <= 0.0) {
+      throw new IllegalArgumentException("goalLateralToleranceMeters must be finite and > 0");
+    }
+    if (!Double.isFinite(minToleranceRad) || minToleranceRad <= 0.0) {
+      throw new IllegalArgumentException("minToleranceRad must be finite and > 0");
+    }
+    if (!Double.isFinite(maxToleranceRad) || maxToleranceRad < minToleranceRad) {
+      throw new IllegalArgumentException("maxToleranceRad must be finite and >= minToleranceRad");
+    }
+    if (!Double.isFinite(distanceMeters) || distanceMeters <= 0.0) {
+      return maxToleranceRad;
+    }
+    double geometricRad = Math.atan2(goalLateralToleranceMeters, distanceMeters);
+    return Math.max(minToleranceRad, Math.min(maxToleranceRad, geometricRad));
+  }
+
+  /**
+   * Computes a geometric goal-centric heading tolerance in degrees using {@code
+   * atan2(goalLateralToleranceMeters, distanceMeters)} (FRC 581 pattern), clamped to {@code
+   * [minToleranceDeg, maxToleranceDeg]}.
+   *
+   * @param goalLateralToleranceMeters Allowable lateral miss half-width at the goal in meters.
+   * @param distanceMeters Horizontal distance from shooter to goal in meters.
+   * @param minToleranceDeg Minimum heading tolerance floor in degrees.
+   * @param maxToleranceDeg Maximum heading tolerance ceiling in degrees.
+   * @return Clamped geometric heading tolerance in degrees.
+   */
+  public static double computeGeometricHeadingToleranceDeg(
+      double goalLateralToleranceMeters,
+      double distanceMeters,
+      double minToleranceDeg,
+      double maxToleranceDeg) {
+    return Math.toDegrees(
+        computeGeometricHeadingToleranceRad(
+            goalLateralToleranceMeters,
+            distanceMeters,
+            Math.toRadians(minToleranceDeg),
+            Math.toRadians(maxToleranceDeg)));
+  }
+
   private static double wrapRad(double rad) {
     double r = (rad + Math.PI) % (2.0 * Math.PI);
     if (r < 0.0) {

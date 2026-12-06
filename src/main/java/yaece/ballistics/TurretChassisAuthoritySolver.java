@@ -201,6 +201,113 @@ public final class TurretChassisAuthoritySolver {
         d, vRadial, vPerp, aimYaw, totalRequiredOmega, chassisOmega, turretOmega, virtualTarget);
   }
 
+  /**
+   * Turret hardstop proximity assist configuration modeled on FRC 581's chassis rotation assist.
+   *
+   * <p>When the turret enters within {@code hardstopMarginRad} of either travel limit, proportional
+   * chassis yaw rate is commanded in the direction that unwinds the turret back toward center.
+   *
+   * @param minTurretAngleRad Minimum turret mechanical travel limit in radians.
+   * @param maxTurretAngleRad Maximum turret mechanical travel limit in radians.
+   * @param hardstopMarginRad Proximity margin from each hardstop where assist activates (default 60
+   *     deg).
+   * @param assistGainPerSec Proportional yaw-rate gain in rad/s per radian of margin penetration.
+   * @param maxAssistOmegaRadPerSec Symmetric cap on hardstop assist chassis angular velocity in
+   *     rad/s.
+   */
+  public record HardstopAssistConfig(
+      double minTurretAngleRad,
+      double maxTurretAngleRad,
+      double hardstopMarginRad,
+      double assistGainPerSec,
+      double maxAssistOmegaRadPerSec) {
+
+    /** Default 60-degree hardstop margin assist for a +/-180-degree turret. */
+    public static final HardstopAssistConfig FRC_581_DEFAULT =
+        new HardstopAssistConfig(-Math.PI, Math.PI, Math.toRadians(60.0), 2.0, 2.0);
+
+    /** Compact constructor validating turret travel and assist bounds. */
+    public HardstopAssistConfig {
+      if (!Double.isFinite(minTurretAngleRad)
+          || !Double.isFinite(maxTurretAngleRad)
+          || minTurretAngleRad >= maxTurretAngleRad) {
+        throw new IllegalArgumentException(
+            "minTurretAngleRad must be finite and < maxTurretAngleRad");
+      }
+      if (!Double.isFinite(hardstopMarginRad) || hardstopMarginRad <= 0.0) {
+        throw new IllegalArgumentException("hardstopMarginRad must be finite and > 0");
+      }
+      if (!Double.isFinite(assistGainPerSec) || assistGainPerSec < 0.0) {
+        throw new IllegalArgumentException("assistGainPerSec must be finite and >= 0");
+      }
+      if (!Double.isFinite(maxAssistOmegaRadPerSec) || maxAssistOmegaRadPerSec < 0.0) {
+        throw new IllegalArgumentException("maxAssistOmegaRadPerSec must be finite and >= 0");
+      }
+    }
+
+    /** Creates an FRC 581 60-degree margin assist config for custom turret travel limits. */
+    public static HardstopAssistConfig withLimits(
+        double minTurretAngleRad, double maxTurretAngleRad) {
+      return new HardstopAssistConfig(
+          minTurretAngleRad, maxTurretAngleRad, Math.toRadians(60.0), 2.0, 2.0);
+    }
+  }
+
+  /**
+   * Computes chassis angular velocity assist in rad/s when the turret approaches a travel hardstop.
+   *
+   * <p>Because {@code theta_turret = aim_yaw - theta_chassis}, approaching {@code
+   * maxTurretAngleRad} (+) commands positive CCW chassis rotation to unwind the turret, while
+   * approaching {@code minTurretAngleRad} (-) commands negative CW chassis rotation.
+   *
+   * @param turretAngleRad Current turret angle relative to chassis in radians.
+   * @param config Hardstop proximity assist configuration.
+   * @return Clamped chassis angular velocity assist in rad/s.
+   */
+  public static double computeHardstopChassisAssistRadPerSec(
+      double turretAngleRad, HardstopAssistConfig config) {
+    Objects.requireNonNull(config, "config");
+    if (!Double.isFinite(turretAngleRad)) {
+      return 0.0;
+    }
+    double distToMax = config.maxTurretAngleRad() - turretAngleRad;
+    double distToMin = turretAngleRad - config.minTurretAngleRad();
+    double penetrationMax = Math.max(0.0, config.hardstopMarginRad() - distToMax);
+    double penetrationMin = Math.max(0.0, config.hardstopMarginRad() - distToMin);
+    double rawAssist = (penetrationMax - penetrationMin) * config.assistGainPerSec();
+    return clamp(rawAssist, -config.maxAssistOmegaRadPerSec(), config.maxAssistOmegaRadPerSec());
+  }
+
+  /**
+   * Blends FRC 581 hardstop proximity assist into an existing {@link AuthoritySolution} while
+   * preserving total required angular velocity ({@code totalRequiredOmega = chassis + turret}).
+   *
+   * @param baseSolution Base SOTM authority solution.
+   * @param turretAngleRad Current turret angle relative to chassis in radians.
+   * @param config Hardstop proximity assist configuration.
+   * @return Updated {@link AuthoritySolution} with hardstop-assisted chassis and turret rates.
+   */
+  public AuthoritySolution applyHardstopAssist(
+      AuthoritySolution baseSolution, double turretAngleRad, HardstopAssistConfig config) {
+    Objects.requireNonNull(baseSolution, "baseSolution");
+    double assistOmega = computeHardstopChassisAssistRadPerSec(turretAngleRad, config);
+    double chassisOmega =
+        clamp(
+            baseSolution.chassisOmegaFeedforwardRadPerSec() + assistOmega,
+            -maxChassisOmegaRadPerSec,
+            maxChassisOmegaRadPerSec);
+    double turretOmega = baseSolution.totalRequiredOmegaRadPerSec() - chassisOmega;
+    return new AuthoritySolution(
+        baseSolution.horizontalDistanceMeters(),
+        baseSolution.radialVelocityMps(),
+        baseSolution.tangentialVelocityMps(),
+        baseSolution.fieldAimYawRad(),
+        baseSolution.totalRequiredOmegaRadPerSec(),
+        chassisOmega,
+        turretOmega,
+        baseSolution.virtualTargetMeters());
+  }
+
   private static double clamp(double v, double lo, double hi) {
     return Math.max(lo, Math.min(hi, v));
   }
