@@ -1,21 +1,38 @@
 ---
-description: Build a complete 6-DoF world model, dynamic shot gate, and 3v3 defense loop in four steps.
+description: Simulate a robot that remembers the field and decides what to do.
 icon: brain
 ---
 
-# Your First Tactical Loop
+# Your first tactical loop
 
-By the end of this tutorial, your robot will track game pieces and opponents in 6-DoF, clear ghost detections automatically, hold shots when bumped, and compute smart defensive intercepts that respect your allies.
+In this tutorial you write one file, `Robot.java`. At the end, a simulated robot does four things:
 
-<figure><img src="../../.gitbook/assets/yaece-fov-negative-clearing.png" alt="FieldWorldModel occlusion-aware camera FOV negative clearing"><figcaption><p>Ghost pieces inside the camera's unobstructed FOV disappear immediately, while occluded pieces behind an opponent stay safely tracked.</p></figcaption></figure>
+* It remembers where a ball is, and forgets it when the ball is gone.
+* It pauses the feeder after a bump.
+* It decides which opponent to block.
+* It shows all of this in AdvantageScope.
 
-## The four steps
+You need no real robot. The robot, the ball and the opponents are made up.
 
-* **[Step 1: Build FieldWorldModel & SeasonConfig](step-1-world-model-and-season.md)** - What you will do: Create your world model and feed ego pose each 20 ms tick.
-* **[Step 2: Feed Vision & Clear Ghost Pieces](step-2-vision-and-fov-clearing.md)** - What you will do: Define a `CameraFovSpec` and call `recordCameraFrame(...)`.
-* **[Step 3: Gate Shots Dynamically](step-3-dynamic-shot-gate.md)** - What you will do: Wire `ShotReadinessGate` with distance-scaled tolerance and post-bump holds.
-* **[Step 4: Add 3v3 Scouting & Defense](step-4-scouting-and-defense.md)** - What you will do: Register your `MatchRoster`, opponent profiles, and evaluate `DefenseInterceptor`.
+<figure><img src="../../.gitbook/assets/yaece-tactical-loop.svg" alt="Four boxes in a loop. One, your sensors: robot position, pieces, other robots. Two, the world model remembers the field. Three, decisions: what should we do next, can we shoot now. Four, your commands drive, collect, shoot or defend."><figcaption><p>What happens in every tick. You build boxes 2 and 3, and a small part of 4.</p></figcaption></figure>
 
-{% hint style="info" %}
-**Before you start:** You should know basic Java and WPILib geometry types (`Pose2d`, `Pose3d`). If you have not used WPILib command-based programming yet, skim the [WPILib Command-Based Programming guide](https://docs.wpilib.org/en/stable/docs/software/commandbased/index.html) first.
-{% endhint %}
+## Words you will see
+
+* **Tick**: One pass through your robot code. WPILib runs one every 20 ms.
+* **Pose**: A position together with a direction. A `Pose3d` has x, y and z in meters, and a rotation.
+* **World model**: The part of YAECE that remembers where things are.
+* **Snapshot**: What the world model knows in one tick. It never changes, so all of your code sees the same field.
+
+X and y start in the corner of the field at the Blue wall. X points away from the Blue wall, and y points to the left.
+
+## The steps
+
+1. [Remember a ball](step-1-world-model-and-season.md)
+2. [Forget a ball that is gone](step-2-vision-and-fov-clearing.md)
+3. [Shoot only when it is safe](step-3-dynamic-shot-gate.md)
+4. [Choose who to block](step-4-scouting-and-defense.md)
+
+## Before you start
+
+* [Install YAECE](../install-yaece.md) in a new Timed Robot project.
+* You should know basic Java: classes, methods and `if`.

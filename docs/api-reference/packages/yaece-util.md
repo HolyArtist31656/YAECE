@@ -1,15 +1,34 @@
-# `yaece.util`
+---
+description: "A timer that checks how long robot startup takes."
+icon: stopwatch
+---
 
-Public API types in `yaece.util` (1 types).
+# yaece.util
 
-## `InitWallTimeWatchdog` (`class`)
+Small helper tools.
 
-Wall-clock startup watchdog backed strictly by `System#nanoTime()` rather than WPILib's `Timer` (which remains frozen during robot construction / initialization on SystemCore).
+* [`InitWallTimeWatchdog`](#initwalltimewatchdog): Times your startup code.
 
-**Key constructors and methods:**
+## InitWallTimeWatchdog
 
-- `InitWallTimeWatchdog(double budgetMillis)`
-- `double markPhase(String phaseName)`
-- `double getTotalElapsedMillis()`
-- `boolean isOverBudget()`
-- `Map<String, Double> getPhaseMillis()`
+**Wall time** is real elapsed time. This class reads Java's `System.nanoTime()`, not the WPILib `Timer`. It only measures. It never stops your code.
+
+* **`new InitWallTimeWatchdog(budgetMillis)`**: Starts timing. The budget is in **milliseconds** and must be positive and finite.
+* **`markPhase(phaseName)`**: Saves and returns the milliseconds since the last mark, or since the start. A repeated name replaces the old value. Null throws.
+* **`getTotalElapsedMillis()`**: Milliseconds since the start.
+* **`isOverBudget()`**: `true` once more than the budget has passed.
+* **`getPhaseMillis()`**: Read-only map of phase names to milliseconds.
+
+```java
+package first.robot;
+
+import yaece.util.InitWallTimeWatchdog;
+
+public final class Startup {
+  public static boolean run() {
+    InitWallTimeWatchdog watchdog = new InitWallTimeWatchdog(500.0);
+    watchdog.markPhase("load season");
+    return watchdog.isOverBudget();
+  }
+}
+```

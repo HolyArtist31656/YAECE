@@ -37,7 +37,8 @@ public record TrackedRobot(
 
   /**
    * Returns the expanded 1-sigma position uncertainty radius (meters) at lookahead {@code dtSec},
-   * accounting for human driver acceleration uncertainty (~3.0 m/s^2).
+   * growing by {@code 0.35 * dt + 0.45 * dt^2} for a moving robot and half as much for a stationary
+   * one.
    */
   public double predictUncertaintyRadiusAt(double dtSec) {
     double dt = Math.max(0.0, dtSec);

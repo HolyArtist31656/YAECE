@@ -47,17 +47,17 @@ public final class YaeceDataLogSink {
 
   /** Appends one 50 Hz tactical snapshot directly to the underlying WPILib {@link DataLog}. */
   public void logTick(
-      WorldSnapshot world, TacticalRecommendation rec, RobotHealthState health, long timestampUs) {
+      WorldSnapshot world, TacticalRecommendation rec, RobotHealthState health, long timestampNs) {
     Objects.requireNonNull(world, "world must not be null");
     Objects.requireNonNull(rec, "rec must not be null");
     RobotHealthState h = health == null ? RobotHealthState.NOMINAL : health;
-    egoPoseEntry.append(world.egoPose3d(), timestampUs);
-    targetPoseEntry.append(rec.targetPose3d(), timestampUs);
-    intentEntry.append(rec.intent().name(), timestampUs);
-    targetIdEntry.append(rec.targetId(), timestampUs);
-    utilityEntry.append(rec.utilityScore(), timestampUs);
-    odometryConfidenceEntry.append(h.odometryConfidence(), timestampUs);
-    throttleFactorEntry.append(h.maxSpeedThrottleFactor(), timestampUs);
-    pinBackoffEntry.append(world.anyPinBackoffRequired(), timestampUs);
+    egoPoseEntry.append(world.egoPose3d(), timestampNs);
+    targetPoseEntry.append(rec.targetPose3d(), timestampNs);
+    intentEntry.append(rec.intent().name(), timestampNs);
+    targetIdEntry.append(rec.targetId(), timestampNs);
+    utilityEntry.append(rec.utilityScore(), timestampNs);
+    odometryConfidenceEntry.append(h.odometryConfidence(), timestampNs);
+    throttleFactorEntry.append(h.maxSpeedThrottleFactor(), timestampNs);
+    pinBackoffEntry.append(world.anyPinBackoffRequired(), timestampNs);
   }
 }

@@ -1,39 +1,59 @@
-# `yaece.json`
+---
+description: "A small built-in JSON reader with helpers that check each value's type."
+icon: brackets-curly
+---
 
-Public API types in `yaece.json` (2 types).
+# yaece.json
 
-## `JsonParseException` (`class`)
+YAECE reads its JSON files with this package, so it needs no extra library. The main use is [`SeasonConfig`](yaece-season.md#seasonconfig). It reads JSON but does not write it.
 
-Unchecked exception thrown when `MinimalJson` encounters malformed JSON syntax or a missing or mistyped field.
+* [`MinimalJson`](#minimaljson): Reads JSON text and gets typed values.
+* [`JsonParseException`](#jsonparseexception): Thrown for bad JSON or a bad value.
 
-**Key constructors and methods:**
+## MinimalJson
 
-- `JsonParseException(String message, int line, int column)`
-- `JsonParseException(String message)`
-- `int getLine()`
-- `int getColumn()`
+### Read text
 
-## `MinimalJson` (`class`)
+* **`parse(json)`**: Reads any JSON value.
+* **`parseObject(json)`**: Same, but the top level must be an object `{ }`.
 
-Zero-dependency, strict RFC 8259 JSON parser and typed accessor utility for YAECE. Designed to avoid third-party runtime JARs (such as Jackson or Gson) on the 2 GB SystemCore.
+Objects become a `Map` and arrays become a `List`. Both are read-only. Whole numbers become `Long`, and decimals or very large numbers become `Double`.
 
-**Key constructors and methods:**
+The reader is strict. Comments, trailing commas, leading zeros and extra text all throw. Very deep nesting (past 64 levels) throws too. If a key repeats, the last value wins.
 
-- `Object parse(String json)`
-- `Map<String, Object> parseObject(String json)`
-- `Map<String, Object> requireObject( Map<String, Object> obj, String key, String context)`
-- `Map<String, Object> optionalObject( Map<String, Object> obj, String key, String context)`
-- `List<Object> requireArray(Map<String, Object> obj, String key, String context)`
-- `List<Object> optionalArray(Map<String, Object> obj, String key, String context)`
-- `List<String> optionalStringList( Map<String, Object> obj, String key, String context)`
-- `String requireString(Map<String, Object> obj, String key, String context)`
-- `String optionalString( Map<String, Object> obj, String key, String defaultValue, String context)`
-- `double requireDouble(Map<String, Object> obj, String key, String context)`
-- `double optionalDouble( Map<String, Object> obj, String key, double defaultValue, String context)`
-- `int requireInt(Map<String, Object> obj, String key, String context)`
-- `int optionalInt( Map<String, Object> obj, String key, int defaultValue, String context)`
-- `boolean requireBoolean(Map<String, Object> obj, String key, String context)`
-- `boolean optionalBoolean( Map<String, Object> obj, String key, boolean defaultValue, String context)`
-- `double asFiniteDouble(Object val, String path)`
-- `double[] requireDoubleArray( Map<String, Object> obj, String key, int expectedLength, String context)`
-- `Map<String, Object> asObject(Object val, String path)`
+### Get required values
+
+Here `obj` is a map, `key` is the field name, and `context` is a label used in error messages. A missing or `null` value throws.
+
+* **`requireObject(obj, key, context)`**: A nested object.
+* **`requireArray(obj, key, context)`**: A list.
+* **`requireString(obj, key, context)`**: Text that is not blank.
+* **`requireDouble(obj, key, context)`**: A finite number.
+* **`requireInt(obj, key, context)`**: A whole number that fits in an `int`. `2.0` is accepted.
+* **`requireBoolean(obj, key, context)`**: `true` or `false`.
+* **`requireDoubleArray(obj, key, expectedLength, context)`**: Exactly that many numbers.
+
+### Get optional values
+
+A missing or `null` value gives the fallback. A value of the wrong type still throws.
+
+* **`optionalObject(obj, key, context)`**: An object, or `null`.
+* **`optionalArray(obj, key, context)`**: A list, or an empty list.
+* **`optionalStringList(obj, key, context)`**: A list of non-blank strings, or empty.
+* **`optionalString(obj, key, defaultValue, context)`**: Text, which may be blank.
+* **`optionalDouble(obj, key, defaultValue, context)`**: A number.
+* **`optionalInt(obj, key, defaultValue, context)`**: A whole number.
+* **`optionalBoolean(obj, key, defaultValue, context)`**: A boolean.
+
+### Check list items
+
+* **`asFiniteDouble(val, path)`**: Turns an item into a finite number, or throws.
+* **`asObject(val, path)`**: Turns an item into an object, or throws.
+
+## JsonParseException
+
+A `RuntimeException`.
+
+* **`new JsonParseException(message, line, column)`**: An error at a place in the text. The place is added to the message when `line` is above 0.
+* **`new JsonParseException(message)`**: An error with no place.
+* **`getLine()`**, **`getColumn()`**: Where it failed, counted from 1, or `-1`.

@@ -19,7 +19,7 @@ import yaece.season.PinRuleSpec;
  * ft separation pause, and 3.2 s cooldown hold reset) per tracked opponent.
  *
  * <p>If ego re-enters inside 1.83 m before the cooldown completes, the pin count resumes from its
- * paused value rather than resetting—matching referee rule semantics exactly.
+ * paused value rather than resetting, matching referee rule semantics exactly.
  */
 public final class PinGuardTracker {
   private static final double CONTACT_MARGIN_METERS = 0.22;

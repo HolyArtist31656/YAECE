@@ -27,8 +27,9 @@ public final class TopologicalPassingCommitment {
   /**
    * Creates a topological passing commitment filter.
    *
-   * @param hysteresisRatio Fractional cost advantage required to flip passing sides (e.g., {@code
-   *     0.25} requires a 25% lower cost to flip).
+   * @param hysteresisRatio Cost margin required to flip passing sides. The current side must
+   *     cost more than {@code (1 + hysteresisRatio)} times the other side (e.g., {@code 0.25} flips
+   *     when the other side is more than 20% cheaper).
    * @param minDwellSeconds Minimum time in seconds to hold a committed side before flipping (e.g.,
    *     {@code 0.40 s}).
    */

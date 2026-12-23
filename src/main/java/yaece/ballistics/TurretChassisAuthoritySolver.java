@@ -18,8 +18,8 @@ import org.wpilib.math.geometry.Translation2d;
  *       into the target-line frame using {@code -phi} so tangential velocity {@code v_perp} has the
  *       exact sign off-axis.
  *   <li><b>{@code 1/d^2} close-range amplification mitigation:</b> splits angular tracking
- *       authority with the swerve chassis via {@code omega_chassis = clamp(-v_perp / max(d, d_min),
- *       -omega_max, +omega_max)}, adds turret muzzle tangential velocity {@code omega_turret x
+ *       authority with the swerve chassis via {@code omega_chassis = clamp(-share * v_perp /
+ *       max(d, d_min), -omega_max, +omega_max)}, adds turret muzzle tangential velocity {@code omega_turret x
  *       r_muzzle}, and includes translational-acceleration feedforward.
  * </ul>
  */

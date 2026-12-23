@@ -1,187 +1,379 @@
-# `yaece.season`
+---
+description: "Load one season's field, game pieces, scoring and rules from a JSON file."
+icon: calendar
+---
 
-Public API types in `yaece.season` (22 types).
+# yaece.season
+
+These types describe one FRC game: the field, the pieces, the scoring and the rules. To learn the ideas, read [Season files and field areas](../../documentation/understanding/season-config-and-composite-zones.md).
 
-## `AllianceSide` (`enum`)
+* [`SeasonConfig`](#seasonconfig): The whole season, loaded and checked.
+* [`SeasonConfigException`](#seasonconfigexception): Thrown when a season is bad.
+* [`GamePieceSpec`](#gamepiecespec): One kind of game piece.
+* [`GamePieceSymmetry`](#gamepiecesymmetry): The shape class of a piece.
+* [`ScoringSiteSpec`](#scoringsitespec): One place to score.
+* [`ScoringObjectiveSpec`](#scoringobjectivespec): A bonus or Ranking Point goal.
+* [`ObjectiveRewardType`](#objectiverewardtype): What a goal pays.
+* [`ObjectiveAggregationMode`](#objectiveaggregationmode): How a goal counts pieces.
+* [`ScoringIntervalSpec`](#scoringintervalspec): A timed scoring window.
+* [`MatchPeriod`](#matchperiod): Auto or teleop.
+* [`StaticObstacleSpec`](#staticobstaclespec): A fixed field structure.
+* [`RestrictedZoneSpec`](#restrictedzonespec): A keep-out or protected area.
+* [`ZoneRuleType`](#zoneruletype): How strict a zone is.
+* [`PinRuleSpec`](#pinrulespec): Pinning rule timings.
+* [`DefenseConfigSpec`](#defenseconfigspec): Defense defaults.
+* [`DefenseZoneSpec`](#defensezonespec): An area to guard.
+* [`DefenseStrategyMode`](#defensestrategymode): The defense styles.
+* [`AllianceSide`](#allianceside): Blue or red.
+* [`FieldMirrorMode`](#fieldmirrormode): How blue maps to red.
+* [`FieldMirroring`](#fieldmirroring): The mirroring math.
+* [`FieldType`](#fieldtype): Welded or AndyMark field size.
+* [`CompositeZone`](#compositezone): Areas you can combine.
 
-Alliance side on an FRC playing field.
+## SeasonConfig
 
-**Key constructors and methods:**
+A checked, read-only description of one season. Write all field coordinates for the **blue** alliance. YAECE mirrors them for red.
 
-- `AllianceSide opposite()`
+```java
+package first.robot;
 
-## `CompositeZone` (`class`)
+import yaece.season.SeasonConfig;
 
-Set-theoretic 2D field zone supporting boolean composition (`union`, `intersect`, `subtract`, `complement`) over polygon regions without external geometry libraries.
+public final class Season {
+  public static final SeasonConfig CONFIG =
+      SeasonConfig.fromClasspathResource("/yaece/seasons/season_2026_rebuilt.json");
+}
+```
 
-**Key constructors and methods:**
+### Load a season
 
-- `CompositeZone ofPolygon(List<Translation2d> polygon)`
-- `CompositeZone ofRect(double minX, double minY, double maxX, double maxY)`
-- `boolean contains(Translation2d point)`
-- `CompositeZone union(CompositeZone other)`
-- `CompositeZone intersect(CompositeZone other)`
-- `CompositeZone subtract(CompositeZone other)`
-- `CompositeZone complement()`
+* **`fromJsonString(json)`**: Reads JSON text.
+* **`fromFile(path)`**: Reads a UTF-8 file.
+* **`fromClasspathResource(resourcePath)`**: Reads a file packed inside a JAR. Start the path with `/`.
+* **`new SeasonConfig(schemaVersion, seasonName, fieldLengthMeters, fieldWidthMeters, mirrorMode, maxTotalHeldGamePieces, matchDurationSeconds, gamePieces, scoringSites, staticObstacles, pinRules, restrictedZones, scoringObjectives, defenseDefaults, scoringIntervals)`**: Builds one in Java. A `null` list becomes empty. `null` rules become the defaults.
 
-## `DefenseConfigSpec` (`record`)
+Bad input throws `SeasonConfigException`. A missing file or resource does too. A `null` path throws `NullPointerException`.
 
-Season-level defaults for defensive strategy selection and score-adaptive switching.
+### JSON top level
 
-## `DefenseStrategyMode` (`enum`)
+Keys are case-sensitive. Unknown keys are ignored without a warning, so check your spelling. A key set to `null` counts as missing.
 
-Defensive targeting strategy selectable by the driver or automated by YAECE.
+**Required**
 
-## `DefenseZoneSpec` (`record`)
+* `schemaVersion`: Must be `1`.
+* `seasonName`: Text that is not blank.
+* `fieldLengthMeters`, `fieldWidthMeters`: Field size, above 0.
+* `mirrorMode`: `ROTATIONAL_180`, `REFLECTION_X` or `NONE`.
+* `maxTotalHeldGamePieces`: Whole number, at least 1.
+* `gamePieces`: At least one piece.
 
-Named defensive patrol/blocking corridor (standard Blue-origin coordinates).
+**Optional**
 
-**Key constructors and methods:**
+* `matchDurationSeconds`: Default `150.0`.
+* `scoringSites`, `staticObstacles`, `restrictedZones`, `scoringObjectives`, `scoringIntervals`: Lists, empty by default.
+* `pinRules`, `defenseDefaults`: Objects with defaults.
 
-- `Pose2d anchorPoseFor( AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirrorMode mode)`
+### JSON game piece
 
-## `FieldMirrorMode` (`enum`)
+* Required: `id`, `visionClassId`, `restHeightMeters`, `symmetry`, `maxHeldSimultaneously`.
+* Required: `dimensionsMeters` as `[length, width, height]`.
+* `requireOrientationForIntake`: Default `false`.
+* `maxIntakeYawErrorDeg`: Default `180.0` deg.
+* `maxIntakeTiltErrorDeg`: Default `45.0` deg.
 
-Defines how standard Blue-alliance field coordinates map onto Red-alliance coordinates.
+### JSON scoring site
 
-## `FieldMirroring` (`class`)
+Angles in these arrays are in **radians**.
 
-Pure mathematical utility for mirroring standard Blue-origin WPILib geometry to Red.
+* Required: `id`.
+* Required: `pose3d` as `[x, y, z, roll, pitch, yaw]`.
+* Required: `approachOffsetMeters`, also six numbers. It is measured from the site's own position and heading.
+* Required: `acceptedPieces`, a list of piece ids that is not empty.
+* Required: `stagingHoldPose2d` as `[x, y, heading]`. This is where to wait.
+* Points: give `autoPoints` and `teleopPoints`. A `points` value fills in a missing one. Do not set either to `null`.
+* `siteCapacity`: Default `-1`, which means no limit.
+* `tags`: Text labels, empty by default.
+* `dynamicAvailabilityKey`: Default `""`. A name your code uses to switch the site on or off.
 
-**Key constructors and methods:**
+### JSON obstacles, zones and pin rules
 
-- `Translation2d mirror( Translation2d blue, AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, F...`
-- `Translation3d mirror( Translation3d blue, AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, F...`
-- `Rotation2d mirror(Rotation2d blue, AllianceSide alliance, FieldMirrorMode mode)`
-- `Rotation3d mirror(Rotation3d blue, AllianceSide alliance, FieldMirrorMode mode)`
-- `Pose2d mirror( Pose2d blue, AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirrorMode...`
-- `Pose3d mirror( Pose3d blue, AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirrorMode...`
-- `List<Translation2d> mirrorPolygon( List<Translation2d> blueVertices, AllianceSide alliance, double fieldLengthMeters,...`
-- `boolean polygonContainsPoint(List<Translation2d> polygon, Translation2d point)`
+A `polygon2d` is a list of `[x, y]` pairs in meters. It needs at least three.
 
-## `FieldType` (`enum`)
+**Each obstacle**
 
-Official FRC field perimeter manufacturing variant, capturing the dimensional delta between welded (chassis-perimeter) and AndyMark competition fields.
+* Required: `id`, `polygon2d`.
+* `heightMeters`: Default `2.0`.
+* `blocksVision`, `blocksChassis`: Default `true`.
 
-**Key constructors and methods:**
+**Each restricted zone**
 
-- `double nominalLengthMeters()`
-- `double nominalWidthMeters()`
+* Required: `id`, `ruleType`, `polygon2d`.
+* `activeInAuto`, `activeInTeleop`: Default `true`.
+* `activeWhenMatchTimeRemainingSecLessOrEqual`: Default `-1.0`, which means no time limit.
+* `safetyBufferMeters`: Default `0.45`.
 
-## `GamePieceSpec` (`record`)
+**`pinRules`**
 
-Immutable physical, perception, and inventory specification for one FRC game-piece type.
+* `maxPinSeconds` (`3.0`), `backoffTriggerSeconds` (`2.2`).
+* `separationDistanceMeters` (`1.83`), `cooldownHoldSeconds` (`3.2`).
 
-**Key constructors and methods:**
+If you lower `maxPinSeconds` to 2.2 or less, lower `backoffTriggerSeconds` too.
 
-- `double boundingRadiusXyMeters()`
+### JSON objectives, intervals and defense
 
-## `GamePieceSymmetry` (`enum`)
+**Each scoring objective**
 
-Rotational symmetry class of an FRC game piece.
+* Required: `id`, `rewardType`, `rewardValue`, `aggregationMode`, `targetCount`.
+* `matchingSiteIds`, `matchingSiteTags`, `matchingPieceIds`: Empty by default.
 
-## `MatchPeriod` (`enum`)
+**Each scoring interval**
 
-Match period used for period-dependent scoring values and restricted-zone activation.
+* Required: `id`, `startElapsedSec`, `endElapsedSec`.
+* `matchingSiteIds`, `matchingSiteTags`: Empty by default.
+* `active` (`true`), `pointMultiplier` (`1.0`), `flatBonusPoints` (`0.0`).
 
-## `ObjectiveAggregationMode` (`enum`)
+**`defenseDefaults`**
 
-How scored pieces accumulate toward a `ScoringObjectiveSpec#targetCount()`.
+* `defaultPreferredMode`: `HIGHEST_THREAT` (default) or `ZONE_DEFENSE`.
+* `zoneDefenseLeadMarginPoints`: Default `12.0`.
+* `highestThreatTrailMarginPoints`: Default `6.0`.
+* `defenseZones`: Each needs `id`, `polygon2d` and `anchorPose2d` as `[x, y, heading]` in radians. `priorityWeight` defaults to `1.0`.
 
-## `ObjectiveRewardType` (`enum`)
+### Checks after loading
 
-Type of reward unlocked by completing a `ScoringObjectiveSpec`.
+All problems found by these checks are reported together.
 
-## `PinRuleSpec` (`record`)
+* Ids must be unique for pieces, sites, obstacles, restricted zones and objectives.
+* `visionClassId` values must be unique.
+* No piece may allow more held than `maxTotalHeldGamePieces`.
+* Sites and objectives may only name pieces that exist. Objectives may only name sites that exist.
+* A site may be up to 0.5 m outside the field. Its staging spot must be inside.
 
-Season-configurable FRC pinning rule parameters. Defaults match current evergreen FRC rules (G425 / G418): 3.0 s maximum pin duration, 2.2 s proactive backoff trigger, 6 ft (~1.83 m) separation threshold, and 3.2 s cooldown hold to ensure a clean referee...
+Defense zone ids and interval ids are **not** checked for duplicates. Site ids and tags inside intervals are not checked either.
 
-## `RestrictedZoneSpec` (`record`)
+### Ask it questions
 
-Immutable restricted or protected field zone (standard Blue-origin polygon) with optional match period and endgame time-window activation.
+* **`findGamePiece(id)`**, **`findScoringSite(id)`**, **`findStaticObstacle(id)`**, **`findRestrictedZone(id)`**, **`findScoringObjective(id)`**: Return an `Optional`, empty when not found.
+* **`findGamePieceByVisionClass(visionClassId)`**: Finds the piece your camera class number means.
+* **`scoringSitesForPiece(pieceId)`**: All sites that accept the piece.
+* **`nominalTeleopPointsForPiece(pieceId)`**: Average teleop points over those sites, or 0.
+* **`isWithinFieldBounds(point, marginMeters)`**: `true` if the point is on the field, plus a margin.
 
-**Key constructors and methods:**
+### Get red or blue positions
 
-- `boolean isActive(MatchPeriod period, double matchTimeRemainingSec)`
-- `List<Translation2d> verticesFor( AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirro...`
-- `boolean containsPoint( Translation2d point, AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters,...`
+* **`resolveSitePose(site, alliance)`**: The scoring target.
+* **`resolveSiteApproachPose(site, alliance)`**: The target plus its approach offset.
+* **`resolveSiteStagingPose(site, alliance)`**: The waiting spot.
+* **`resolvedObstaclePolygon(obs, alliance)`**: Mirrored corners of an obstacle.
+* **`resolvedZonePolygon(zone, alliance)`**: Mirrored corners of a restricted zone.
+* **`resolvedDefenseZonePolygon(dz, alliance)`**: Mirrored corners of a defense zone.
 
-## `ScoringIntervalSpec` (`record`)
+The three polygon methods use saved copies, looked up by id.
 
-Optional, game-agnostic clock-based scoring interval defined in a season JSON file (e.g., Endgame double-point windows, timed bonus periods, or fixed shift schedules). Seasons without fixed timed multipliers simply omit `scoringIntervals` from their JSON.
+**Getters:** `schemaVersion()`, `seasonName()`, `fieldLengthMeters()`, `fieldWidthMeters()`, `mirrorMode()`, `maxTotalHeldGamePieces()`, `matchDurationSeconds()`, `gamePieces()`, `scoringSites()`, `staticObstacles()`, `pinRules()`, `restrictedZones()`, `scoringObjectives()`, `defenseDefaults()`, `scoringIntervals()`.
 
-**Key constructors and methods:**
+**Constant:** `SUPPORTED_SCHEMA_VERSION` is `1`.
 
-- `boolean isActiveAt(double elapsedMatchSec)`
-- `boolean matchesSite(ScoringSiteSpec site)`
+## SeasonConfigException
 
-## `ScoringObjectiveSpec` (`record`)
+A `RuntimeException` for a season that cannot load.
 
-Immutable threshold or linked scoring objective (bonus match points or Ranking Point) defined in a season JSON file.
+* **`new SeasonConfigException(message)`**: One problem.
+* **`new SeasonConfigException(message, cause)`**: One problem with the original error.
+* **`new SeasonConfigException(violations)`**: A list of problems, joined into one message.
+* **`getViolations()`**: The list of problems.
 
-**Key constructors and methods:**
+## GamePieceSpec
 
-- `boolean matches(ScoringSiteSpec site, String pieceId)`
+A record for one kind of piece. Bad values throw `IllegalArgumentException`.
 
-## `ScoringSiteSpec` (`record`)
+* **`id`** (`String`): Name, not blank.
+* **`visionClassId`** (`int`): The camera's class number, 0 or more.
+* **`lengthMeters`**, **`widthMeters`**, **`heightMeters`** (`double`): Size, above 0.
+* **`restHeightMeters`** (`double`): Resting height above the floor, 0 or more.
+* **`symmetry`** (`GamePieceSymmetry`): Shape class.
+* **`maxHeldSimultaneously`** (`int`): How many your robot may hold, at least 1.
+* **`requireOrientationForIntake`** (`boolean`): Whether the angle matters for pickup.
+* **`maxIntakeYawErrorDeg`** (`double`): Allowed turn error, 0 to 180 deg.
+* **`maxIntakeTiltErrorDeg`** (`double`): Allowed tilt error, 0 to 180 deg.
+* **`boundingRadiusXyMeters()`**: Half the diagonal of length by width.
 
-Immutable definition of a field scoring target (Blue-origin standard frame) with separate Auto and Teleop point values and objective tags.
+## GamePieceSymmetry
 
-**Key constructors and methods:**
+* `SPHERICAL`: A ball.
+* `AXIAL_CYLINDER`: A tube or cylinder.
+* `PLANAR_RING`: A flat ring.
+* `ASYMMETRIC_6DOF`: No symmetry, so its full 3D angle matters.
 
-- `double pointsFor(MatchPeriod period)`
-- `boolean acceptsPiece(String pieceId)`
-- `boolean hasTag(String tag)`
-- `boolean isUnlimitedCapacity()`
-- `Pose3d poseFor( AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirrorMode mode)`
-- `Pose3d approachPoseFor( AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirrorMode mode)`
-- `Pose2d stagingPoseFor( AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirrorMode mode)`
+## ScoringSiteSpec
 
-## `SeasonConfig` (`class`)
+A record for one scoring target, in blue coordinates.
 
-Immutable, validated root configuration for an FRC season in YAECE. Externalizes field dimensions, alliance symmetry, game-piece 3D geometry and inventory caps, Auto/Teleop scoring site point values, linked bonus/RP objectives, FRC pin rules, restricted...
+* **`id`** (`String`): Name.
+* **`bluePose3d`** (`Pose3d`): Target position and angle.
+* **`approachOffset`** (`Transform3d`): Step from the target to the approach pose.
+* **`acceptedPieceIds`** (`Set<String>`): Pieces it takes, not empty.
+* **`autoPoints`**, **`teleopPoints`** (`double`): Points per piece, 0 or more.
+* **`siteCapacity`** (`int`): At least 1, or `-1` for no limit.
+* **`stagingHoldPose2d`** (`Pose2d`): Waiting spot.
+* **`tags`** (`Set<String>`): Labels.
+* **`dynamicAvailabilityKey`** (`String`): Switch name, `""` if none.
 
-**Key constructors and methods:**
+### Methods
 
-- `SeasonConfig( int schemaVersion, String seasonName, double fieldLengthMeters, double fieldWidthMeters, FieldMirrorMode mirrorMode, int maxTotalHeldGamePieces, double matchDurationSeconds, List<GamePieceSpec> gamePieces, List<ScoringSiteSpec> scoringSites, List<StaticObstacleSpec> staticObstacles, PinRuleSpec pinRules, List<RestrictedZoneSpec> restrictedZones, List<ScoringObjectiveSpec> scoringObjectives, DefenseConfigSpec defenseDefaults, List<ScoringIntervalSpec> scoringIntervals)`
-- `SeasonConfig fromJsonString(String json)`
-- `SeasonConfig fromFile(Path path)`
-- `SeasonConfig fromClasspathResource(String resourcePath)`
-- `int schemaVersion()`
-- `String seasonName()`
-- `double fieldLengthMeters()`
-- `double fieldWidthMeters()`
-- `FieldMirrorMode mirrorMode()`
-- `int maxTotalHeldGamePieces()`
-- `double matchDurationSeconds()`
-- `List<GamePieceSpec> gamePieces()`
-- `List<ScoringSiteSpec> scoringSites()`
-- `List<StaticObstacleSpec> staticObstacles()`
-- `PinRuleSpec pinRules()`
-- `List<RestrictedZoneSpec> restrictedZones()`
-- `List<ScoringObjectiveSpec> scoringObjectives()`
-- `DefenseConfigSpec defenseDefaults()`
+* **`pointsFor(period)`**: Auto or teleop points.
+* **`acceptsPiece(pieceId)`**, **`hasTag(tag)`**: Return `false` for `null`.
+* **`isUnlimitedCapacity()`**: `true` when capacity is `-1`.
+* **`poseFor(alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Mirrored target.
+* **`approachPoseFor(alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Mirrored approach pose.
+* **`stagingPoseFor(alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Mirrored waiting spot.
 
-## `SeasonConfigException` (`class`)
+## ScoringObjectiveSpec
 
-Exception thrown when a YAECE season JSON file fails to load or fails semantic validation.
+A goal such as "score 18 pieces to earn a Ranking Point".
 
-**Key constructors and methods:**
+* **`id`** (`String`): Name.
+* **`rewardType`** (`ObjectiveRewardType`): Points or a Ranking Point.
+* **`rewardValue`** (`double`): Size of the reward, above 0.
+* **`aggregationMode`** (`ObjectiveAggregationMode`): How to count.
+* **`targetCount`** (`int`): Count needed, at least 1.
+* **`matchingSiteIds`**, **`matchingSiteTags`**, **`matchingPieceIds`** (`Set<String>`): Filters.
+* **`matches(site, pieceId)`**: `true` if this score counts. The piece must pass its filter. The site needs a matching id **or** tag. An empty filter allows all.
 
-- `SeasonConfigException(String message)`
-- `SeasonConfigException(String message, Throwable cause)`
-- `SeasonConfigException(List<String> violations)`
-- `List<String> getViolations()`
+## ObjectiveRewardType
 
-## `StaticObstacleSpec` (`record`)
+* `BONUS_MATCH_POINTS`: Extra match points.
+* `RANKING_POINT`: A tournament Ranking Point.
 
-Immutable 2D polygonal field obstacle extruded vertically to `heightMeters`.
+## ObjectiveAggregationMode
 
-**Key constructors and methods:**
+* `TOTAL_COUNT`: All matching pieces added up.
+* `PER_SITE_MINIMUM`: The number of different sites with at least one piece.
+* `SAME_SITE_STREAK`: The most matching pieces at any one site. It does not need to be in a row.
 
-- `List<Translation2d> verticesFor( AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters, FieldMirro...`
-- `boolean containsPoint( Translation2d point, AllianceSide alliance, double fieldLengthMeters, double fieldWidthMeters,...`
+## ScoringIntervalSpec
 
-## `ZoneRuleType` (`enum`)
+A time window that changes scoring. Times are seconds since the match started.
 
-Enforcement semantics for a field restricted or protected zone.
+* **`id`** (`String`): Name.
+* **`startElapsedSec`** (`double`): Start, included, 0 or more.
+* **`endElapsedSec`** (`double`): End, not included, after the start.
+* **`matchingSiteIds`**, **`matchingSiteTags`** (`Set<String>`): Sites affected. Both empty means all.
+* **`active`** (`boolean`): `false` closes the sites.
+* **`pointMultiplier`** (`double`): Multiplies points, 0 or more.
+* **`flatBonusPoints`** (`double`): Added per piece. It may be negative.
+* **`isActiveAt(elapsedMatchSec)`**: `true` inside the window.
+* **`matchesSite(site)`**: `true` if the window affects this site.
+
+## MatchPeriod
+
+* `AUTO`: Autonomous.
+* `TELEOP`: Teleop, including endgame.
+
+## StaticObstacleSpec
+
+A fixed polygon on the floor, with a height.
+
+* **`id`** (`String`): Name.
+* **`blueVertices`** (`List<Translation2d>`): At least three corners.
+* **`heightMeters`** (`double`): Height, above 0.
+* **`blocksVision`**, **`blocksChassis`** (`boolean`): What it gets in the way of.
+* **`verticesFor(alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Mirrored corners.
+* **`containsPoint(point, alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Point-inside test.
+
+## RestrictedZoneSpec
+
+A field area with a rule.
+
+* **`id`** (`String`): Name.
+* **`ruleType`** (`ZoneRuleType`): The rule.
+* **`blueVertices`** (`List<Translation2d>`): At least three corners.
+* **`activeInAuto`**, **`activeInTeleop`** (`boolean`): When it applies.
+* **`activeWhenMatchTimeRemainingSecLessOrEqual`** (`double`): Seconds left when it turns on. 0 or less means always.
+* **`safetyBufferMeters`** (`double`): Extra clearance, 0 or more.
+* **`isActive(period, matchTimeRemainingSec)`**: Checks the period and the time left.
+* **`verticesFor(alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Mirrored corners.
+* **`containsPoint(point, alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Point-inside test. It does **not** add the buffer.
+
+## ZoneRuleType
+
+* `HARD_NO_ENTRY`: Your bumpers may never enter.
+* `NO_OPPONENT_CONTACT`: Do not touch an opponent who is in the zone.
+* `SOFT_AVOIDANCE`: Legal to cross. The pathfinder and lane checker do not block it.
+
+## PinRuleSpec
+
+Timings used to stop before a pinning foul. Values must be above 0.
+
+* **`maxPinSeconds`** (`double`, default `3.0`): Longest allowed pin.
+* **`backoffTriggerSeconds`** (`double`, default `2.2`): When to back off. It must be under the maximum.
+* **`separationDistanceMeters`** (`double`, default `1.83`): How far to get away.
+* **`cooldownHoldSeconds`** (`double`, default `3.2`): How long to stay away.
+* **`FRC_DEFAULT`**: These four defaults. Check them against this year's game manual.
+
+## DefenseConfigSpec
+
+* **`defaultPreferredMode`** (`DefenseStrategyMode`, default `HIGHEST_THREAT`): Fallback style. `AUTO_ADAPTIVE` throws.
+* **`zoneDefenseLeadMarginPoints`** (`double`, default `12.0`): Lead that switches to zone defense.
+* **`highestThreatTrailMarginPoints`** (`double`, default `6.0`): Deficit that switches to chasing the top threat.
+* **`defenseZones`** (`List<DefenseZoneSpec>`, default empty): Areas to guard.
+* **`DEFAULT`**: The defaults above.
+
+Both margins must be 0 or more.
+
+## DefenseZoneSpec
+
+* **`id`** (`String`): Name.
+* **`blueVertices`** (`List<Translation2d>`): At least three corners.
+* **`blueAnchorPose2d`** (`Pose2d`): Where your defender waits.
+* **`priorityWeight`** (`double`): Importance, above 0.
+* **`anchorPoseFor(alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Mirrored waiting pose.
+
+## DefenseStrategyMode
+
+* `HIGHEST_THREAT`: Chase the most dangerous opponent.
+* `ZONE_DEFENSE`: Guard your listed areas.
+* `AUTO_ADAPTIVE`: Choose from the score. See [`DefenseModeResolver`](yaece-ledger.md#defensemoderesolver).
+
+## AllianceSide
+
+* `BLUE`: The side your coordinates are written for.
+* `RED`: The mirrored side.
+* **`opposite()`**: The other side.
+
+## FieldMirrorMode
+
+* `ROTATIONAL_180`: The field is turned half a circle.
+* `REFLECTION_X`: The field is flipped across its middle line in X.
+* `NONE`: No change.
+
+## FieldMirroring
+
+Static methods that move blue geometry to red. For `BLUE` or `NONE`, the input comes back unchanged.
+
+* **`mirror(blue, alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: For a `Translation2d`, `Translation3d`, `Pose2d` or `Pose3d`.
+* **`mirror(blue, alliance, mode)`**: For a `Rotation2d` or `Rotation3d`, which need no field size.
+* **`mirrorPolygon(blueVertices, alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: Mirrors every corner.
+* **`polygonContainsPoint(polygon, point)`**: Counts edge crossings to test if a point is inside. Do not rely on the result exactly on an edge.
+
+## FieldType
+
+Nominal sizes of the two field builds. `SeasonConfig` does not read this type. Copy the numbers into your JSON yourself.
+
+* `WELDED`: 16.540 m by 8.070 m.
+* `ANDYMARK`: 16.513 m by 8.043 m.
+* **`nominalLengthMeters()`**, **`nominalWidthMeters()`**: The two sizes.
+
+## CompositeZone
+
+An area you can combine with other areas. You build it in Java. It is not loaded from the season JSON, and it is not mirrored for you.
+
+* **`ofPolygon(polygon)`**: From corner points. With fewer than three points, nothing is inside.
+* **`ofRect(minX, minY, maxX, maxY)`**: A rectangle. Edges count as inside, and swapped limits are fixed.
+* **`contains(point)`**: `true` if inside.
+* **`union(other)`**: Inside either one.
+* **`intersect(other)`**: Inside both.
+* **`subtract(other)`**: Inside this one but not the other.
+* **`complement()`**: Everything outside, including off the field.
+
+A `null` argument throws `NullPointerException`.

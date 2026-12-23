@@ -7,7 +7,7 @@ package yaece.bridges;
 public enum TelemetryVerbosity {
   /** Publishes nothing (zero NT4 overhead). */
   OFF,
-  /** Publishes only active intent, target ID, recommended pose, and pin-backoff alert. */
+  /** Publishes the recommendation (intent, target, pose, reason, score) and the pin-backoff alert. */
   COMPETITION_MINIMAL,
   /** Publishes full 3D {@code Pose3d[]} Struct arrays for AdvantageScope / YACSim visualization. */
   FULL_ADVANTAGESCOPE

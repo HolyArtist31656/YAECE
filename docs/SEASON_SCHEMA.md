@@ -1,22 +1,167 @@
-# YAECE Season Import JSON Schema (v1)
+# Season file format
 
-YAECE is completely game-agnostic. Each FRC season is described by one UTF-8 JSON file loaded via `SeasonConfig.fromFile(Path)` or `SeasonConfig.fromClasspathResource(String)`. All tactical blocks (`pinRules`, `restrictedZones`, `scoringObjectives`, `defenseDefaults`, `fieldType`, `compositeZones`, `ballisticTables`) are optional and default to modern FRC standards.
+A season file describes one FRC game: the field, the game pieces, the goals and the rules. YAECE reads it at the start, so a new game needs a new file and no new Java code.
 
-## Top-Level Fields
+Two finished files come with YAECE. Copy one of them as a start:
 
-* **`schemaVersion`** - Type: `int`; Required: Yes; Description: Must be `1`.
-* **`seasonName`** - Type: `string`; Required: Yes; Description: Season identifier (e.g., `"FRC_2027"`).
-* **`fieldType`** - Type: `string`; Required: No; Description: Optional (`v2027.5.0-alpha1`): `"WELDED"` or `"ANDYMARK"` perimeter variant (`yaece.season.FieldType`).
-* **`fieldLengthMeters` / `fieldWidthMeters`** - Type: `double`; Required: Yes; Description: Full field dimensions in meters (`> 0`).
-* **`mirrorMode`** - Type: `string`; Required: Yes; Description: `"ROTATIONAL_180"`, `"REFLECTION_X"`, or `"NONE"`.
-* **`maxTotalHeldGamePieces`** - Type: `int`; Required: Yes; Description: Max total game pieces held simultaneously (`>= 1`).
-* **`matchDurationSeconds`** - Type: `double`; Required: No; Description: Total match duration in seconds (default `150.0`; `160.0` for 2026 REBUILT).
-* **`gamePieces`** - Type: `array`; Required: Yes; Description: Non-empty game-piece 3D specs & per-piece capacity limits.
-* **`scoringSites`** - Type: `array`; Required: No; Description: Standard Blue scoring sites with `autoPoints`/`teleopPoints` (or legacy `points`), `tags`, `stagingHoldPose2d`, and optional SOTM fields (`shootOnTheMoveCapable`, `maxScoringRangeMeters`).
-* **`staticObstacles`** - Type: `array`; Required: No; Description: 2D polygonal field structures (`blocksVision`, `blocksChassis`) consumed by `FieldPathfinder`.
-* **`pinRules`** - Type: `object`; Required: No; Description: FRC pinning thresholds (`maxPinSeconds: 3.0`, `backoffTriggerSeconds: 2.2`, `separationDistanceMeters: 1.83`, `cooldownHoldSeconds: 3.2`).
-* **`restrictedZones`** - Type: `array`; Required: No; Description: `HARD_NO_ENTRY`, `NO_OPPONENT_CONTACT`, or `SOFT_AVOIDANCE` polygons with optional `activeInAuto`, `activeInTeleop`, and `activeWhenMatchTimeRemainingSecLessOrEqual`.
-* **`compositeZones`** - Type: `array`; Required: No; Description: Optional (`v2027.5.0-alpha1`): Set-theoretic `CompositeZone` definitions (`UNION`, `INTERSECTION`, `DIFFERENCE`, `COMPLEMENT`).
-* **`ballisticTables`** - Type: `object`; Required: No; Description: Optional (`v2027.5.0-alpha1`): Distance-indexed `BallisticTable` (`BallisticShotParams`: flywheel RPS, hood angle, TOF, heading tolerance) per scoring site.
-* **`scoringObjectives`** - Type: `array`; Required: No; Description: Linked `BONUS_MATCH_POINTS` or `RANKING_POINT` thresholds (`TOTAL_COUNT`, `PER_SITE_MINIMUM`, or `SAME_SITE_STREAK`).
-* **`defenseDefaults`** - Type: `object`; Required: No; Description: `defaultPreferredMode` (`HIGHEST_THREAT` or `ZONE_DEFENSE`), lead/trail score margins for `AUTO_ADAPTIVE`, and named `defenseZones`.
+* [`sample_2027_template.json`](../src/main/resources/yaece/seasons/sample_2027_template.json): A made-up game that uses most settings.
+* [`season_2026_rebuilt.json`](../src/main/resources/yaece/seasons/season_2026_rebuilt.json): The 2026 game.
+
+## A small file
+
+```json
+{
+  "schemaVersion": 1,
+  "seasonName": "MY_GAME",
+  "fieldLengthMeters": 16.54,
+  "fieldWidthMeters": 8.07,
+  "mirrorMode": "ROTATIONAL_180",
+  "maxTotalHeldGamePieces": 1,
+  "gamePieces": [
+    {
+      "id": "ball",
+      "visionClassId": 0,
+      "dimensionsMeters": [0.24, 0.24, 0.24],
+      "restHeightMeters": 0.12,
+      "symmetry": "SPHERICAL",
+      "maxHeldSimultaneously": 1
+    }
+  ],
+  "scoringSites": [
+    {
+      "id": "goal",
+      "pose3d": [0.5, 4.0, 2.0, 0.0, 0.0, 0.0],
+      "approachOffsetMeters": [2.0, 0.0, -2.0, 0.0, 0.0, 3.14159],
+      "acceptedPieces": ["ball"],
+      "autoPoints": 4.0,
+      "teleopPoints": 2.0,
+      "stagingHoldPose2d": [4.0, 4.0, 3.14159]
+    }
+  ]
+}
+```
+
+Load it from the deploy folder of your robot project:
+
+```java
+SeasonConfig season =
+    SeasonConfig.fromFile(
+        Filesystem.getDeployDirectory().toPath().resolve("yaece/my_game.json"));
+```
+
+If something is wrong, `fromFile` throws a `SeasonConfigException`. Its message lists the problems.
+
+## Rules for all values
+
+* Lengths are in meters, times in seconds. Angles are in **radians**, except names that end with `Deg`.
+* Positions are for the **Blue** alliance. YAECE computes the Red positions.
+* A pose has six numbers: x, y, z, roll, pitch, yaw. A 2D pose has three: x, y, heading.
+* A `polygon2d` is a list of at least three `[x, y]` corners.
+* YAECE **ignores** names that it does not know. Check your spelling.
+
+## Top level
+
+Required:
+
+* **`schemaVersion`**: Always `1`.
+* **`seasonName`**: Any name.
+* **`fieldLengthMeters`**, **`fieldWidthMeters`**: Size of the field.
+* **`mirrorMode`**: How the Red side is made. `ROTATIONAL_180` turns the field, `REFLECTION_X` mirrors it, `NONE` changes nothing.
+* **`maxTotalHeldGamePieces`**: How many pieces the robot may hold.
+* **`gamePieces`**: At least one piece.
+
+Optional:
+
+* **`matchDurationSeconds`**: Default `150.0`.
+* **`scoringSites`**, **`staticObstacles`**, **`restrictedZones`**, **`scoringObjectives`**, **`scoringIntervals`**: Lists. Default: empty.
+* **`pinRules`**, **`defenseDefaults`**: Default: the values below.
+
+## `gamePieces`
+
+Required:
+
+* **`id`**: Name of the piece.
+* **`visionClassId`**: The number that your camera uses for it. Each piece needs its own.
+* **`dimensionsMeters`**: Length, width and height.
+* **`restHeightMeters`**: Height of its center when it lies on the floor.
+* **`symmetry`**: `SPHERICAL`, `AXIAL_CYLINDER`, `PLANAR_RING` or `ASYMMETRIC_6DOF`.
+* **`maxHeldSimultaneously`**: How many the robot may hold.
+
+Optional:
+
+* **`requireOrientationForIntake`**: Default `false`.
+* **`maxIntakeYawErrorDeg`**: Default `180.0`.
+* **`maxIntakeTiltErrorDeg`**: Default `45.0`.
+
+## `scoringSites`
+
+Required:
+
+* **`id`**: Name of the goal.
+* **`pose3d`**: Where the goal is.
+* **`approachOffsetMeters`**: From the goal to the place where the robot scores. Six numbers, as in a pose.
+* **`acceptedPieces`**: List of piece names.
+* **`autoPoints`** and **`teleopPoints`**, or **`points`** for both.
+* **`stagingHoldPose2d`**: Where the robot waits if the goal is closed.
+
+Optional:
+
+* **`siteCapacity`**: How many pieces fit. Default `-1`, which means no limit.
+* **`tags`**: Names for groups of goals.
+* **`dynamicAvailabilityKey`**: A name for a goal that opens and closes. Your code calls `engine.setDynamicKeyActive(name, open)`.
+
+## `staticObstacles`
+
+* **`id`** and **`polygon2d`**: Required.
+* **`heightMeters`**: Default `2.0`.
+* **`blocksChassis`**: Default `true`. The path planner drives around it.
+* **`blocksVision`**: Default `true`. YAECE stores it, but does not use it yet.
+
+## `restrictedZones`
+
+* **`id`** and **`polygon2d`**: Required.
+* **`ruleType`**: Required. `HARD_NO_ENTRY` makes the path planner try to route around the zone. It does not guarantee that the robot stays out. If the planner finds no way around, it returns a straight line to the goal, and that line can cross the zone. `NO_OPPONENT_CONTACT` means that you may not touch opponents there. `SOFT_AVOIDANCE` is only a note for your own code.
+* **`activeInAuto`**, **`activeInTeleop`**: Default `true`.
+* **`activeWhenMatchTimeRemainingSecLessOrEqual`**: Seconds left when the zone starts. Default `-1.0`, which means always.
+* **`safetyBufferMeters`**: Extra distance. Default `0.45`.
+
+## `pinRules`
+
+* **`maxPinSeconds`**: Default `3.0`.
+* **`backoffTriggerSeconds`**: Default `2.2`. It has to be smaller than `maxPinSeconds`.
+* **`separationDistanceMeters`**: Default `1.83`.
+* **`cooldownHoldSeconds`**: Default `3.2`.
+
+Compare them with the game manual every year.
+
+## `scoringObjectives`
+
+Goals that need several pieces, for example for a Ranking Point.
+
+* **`id`**: Required.
+* **`rewardType`**: Required. `BONUS_MATCH_POINTS` or `RANKING_POINT`.
+* **`rewardValue`**: Required. How many points.
+* **`aggregationMode`**: Required. `TOTAL_COUNT` counts all pieces, `PER_SITE_MINIMUM` counts goals with at least one piece, and `SAME_SITE_STREAK` counts the most pieces in one goal.
+* **`targetCount`**: Required. The count to reach.
+* **`matchingSiteIds`**, **`matchingSiteTags`**, **`matchingPieceIds`**: What counts. Default: everything.
+
+## `scoringIntervals`
+
+Parts of the match in which goals are closed or worth more. Times count from the start of the match.
+
+* **`id`**, **`startElapsedSec`**, **`endElapsedSec`**: Required.
+* **`matchingSiteIds`**, **`matchingSiteTags`**: Default: all goals.
+* **`active`**: Default `true`. `false` closes the goals.
+* **`pointMultiplier`**: Default `1.0`.
+* **`flatBonusPoints`**: Extra points per piece. Default `0.0`.
+
+## `defenseDefaults`
+
+* **`defaultPreferredMode`**: `HIGHEST_THREAT` (default) or `ZONE_DEFENSE`.
+* **`zoneDefenseLeadMarginPoints`**: Default `12.0`.
+* **`highestThreatTrailMarginPoints`**: Default `6.0`.
+* **`defenseZones`**: Places to guard. Each needs `id`, `polygon2d` and `anchorPose2d`, the place to wait. `priorityWeight` has the default `1.0`.
+
+## Not part of the file
+
+These names were in older versions of this page, but YAECE has never read them: `fieldType`, `compositeZones`, `ballisticTables`, `shootOnTheMoveCapable` and `maxScoringRangeMeters`. The classes `CompositeZone` and `BallisticTable` exist. You create them in Java.

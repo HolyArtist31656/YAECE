@@ -1,49 +1,143 @@
-# How do I combine CBF safety filtering, passing commitment, and turret-chassis authority?
+---
+description: Slow down near other robots, pass them on one side, and aim a turret.
+icon: car-burst
+---
 
-Use this guide to enforce zero-solver Control Barrier Function (CBF) obstacle avoidance, eliminate hallway passing oscillation, and share angular velocity between a turret and swerve chassis during Shoot-on-the-Move.
+# How do I avoid robots and aim a turret while driving?
 
-## Before you start
-
-This guide assumes you already have YAECE tactical outputs running (see [How do I gate shots on the move after a bump?](gate-shots-on-the-move.md)).
-
-## Wire CBF safety, passing hysteresis, and turret sharing
+This page has three tools. You can use each one alone. All positions and speeds are **field-relative**: x points away from the Blue wall, y points left.
 
 {% stepper %}
 {% step %}
-### Filter velocity commands with `CbfSafetyFilter` and `TopologicalPassingCommitment`
+### Limit the speed near obstacles
 
-`CbfSafetyFilter` runs up to 16 alternating projections with Nash (50/50 vs. allies) and Stackelberg (100% ego vs. opponents) responsibility weights, clamping speed before checking fail-closed pinch safety (`h < 0`). Pair it with `TopologicalPassingCommitment` (COMPASS `(1 + h)` hysteresis + minimum dwell time) so two robots never oscillate left-right in a lane.
+`CbfSafetyFilter` takes the velocity you want and returns one that does not drive into anything. CBF stands for **control barrier function**: the closer the obstacle, the slower you may approach it.
 
 ```java
-// Fragment: apply CBF safety filter on SystemCore (package first.robot.control)
+import java.util.List;
+import org.wpilib.math.geometry.Translation2d;
 import yaece.control.CbfSafetyFilter;
-import yaece.control.TopologicalPassingCommitment;
+import yaece.control.CbfSafetyFilter.AgentRole;
+import yaece.control.CbfSafetyFilter.BarrierObstacle;
+import yaece.control.CbfSafetyFilter.FilterResult;
 
-CbfSafetyFilter cbf = new CbfSafetyFilter();
-TopologicalPassingCommitment commitment = new TopologicalPassingCommitment();
+CbfSafetyFilter filter =
+    new CbfSafetyFilter(
+        1.0, // larger brakes later
+        4.5); // top speed in m/s
+
+FilterResult safe =
+    filter.filter(
+        new Translation2d(3.0, 4.0), // where the robot is
+        new Translation2d(3.0, 0.0), // velocity you want, in m/s
+        List.of(
+            new BarrierObstacle(
+                "opponent 1",
+                new Translation2d(4.5, 4.0), // where it is
+                new Translation2d(0.0, 0.0), // its velocity
+                1.0, // both radii plus some space, in meters
+                AgentRole.OPPONENT)));
+Translation2d drive = safe.safeVelocityMps();
 ```
 
-**Check it:** Run a doorway test between two obstacles spaced `0.7 m` apart and confirm `cbf.filter(...)` traverses smoothly without stalling or oscillating.
+**Check it:** The robot wants 3.0 m/s. The obstacle is 0.5 m away from touching, so `drive` is `(0.5, 0.0)`.
+
+**If it does not work:**
+
+* **The robot stops completely**: No safe velocity exists, for example between two robots. This is on purpose.
+* **The robot does not slow down**: The position of the obstacle is not a number (`NaN`). The filter skips such obstacles.
 {% endstep %}
 
 {% step %}
-### Share angular velocity between turret and chassis with `TurretChassisAuthoritySolver`
+### Pass on one side
 
-Near the target, turret angular velocity demand scales as `-v_perp / d` (and pose sensitivity as `1 / d^2`). `TurretChassisAuthoritySolver` uses horizontal floor distance `d`, `rotateBy(-phi)` velocity alignment, exact 2-offset rigid-body kinematics (`omega_turret x r_muzzle`), and chassis rotation assist so the turret never hits its hardstop mid-shot.
+Two robots that meet head-on can both step left, then right, and never pass. `TopologicalPassingCommitment` picks a side and keeps it:
 
 ```java
-// Fragment: compute turret + chassis authority split
-import yaece.ballistics.TurretChassisAuthoritySolver;
+import yaece.control.TopologicalPassingCommitment;
+import yaece.control.TopologicalPassingCommitment.PassingSide;
 
-// Call TurretChassisAuthoritySolver.solve(...) with robot pose, chassis velocities,
-// turret mount offset, muzzle offset, and target field translation.
+TopologicalPassingCommitment passing =
+    new TopologicalPassingCommitment(
+        0.25, // the old side must cost over 25% more before it switches
+        0.5); // shortest time on one side, in seconds
+
+PassingSide side =
+    passing.update(
+        now,
+        new Translation2d(0.0, 0.0), // robot
+        new Translation2d(5.0, 0.0), // goal
+        new Translation2d(2.0, 0.0), // obstacle
+        1.0, // cost of the left way, for example its length
+        1.1); // cost of the right way
 ```
 
-**Check it:** Verify that strafing past a target at `1.5 m` splits angular rate cleanly into chassis `omega` assist when turret slew approaches its limit, and rejects non-finite inputs safely.
+**Check it:** This returns `LEFT`. If the right way later costs a little less, it stays `LEFT`.
+
+**If it does not work:** If the side is `NONE`, the obstacle is beside or behind the robot.
+{% endstep %}
+
+{% step %}
+### Share the turn with a turret
+
+If you drive past the goal, the turret has to turn to keep its aim. `TurretChassisAuthoritySolver` computes the aim and splits the turn between turret and chassis:
+
+```java
+import yaece.ballistics.TurretChassisAuthoritySolver;
+import yaece.ballistics.TurretChassisAuthoritySolver.AuthoritySolution;
+import yaece.ballistics.TurretChassisAuthoritySolver.HardstopAssistConfig;
+
+TurretChassisAuthoritySolver turret =
+    new TurretChassisAuthoritySolver(
+        1.25, // closest distance to compute with, in meters
+        2.0, // fastest chassis turn in rad/s
+        0.5); // share of the chassis, from 0 to 1
+
+AuthoritySolution aim =
+    turret.solve(
+        new Translation2d(3.0, 4.0), // robot position
+        new Translation2d(0.0, 1.5), // robot velocity
+        new Translation2d(0.0, 0.0), // robot acceleration
+        0.0, // chassis turn speed in rad/s
+        new Translation2d(0.0, 0.0), // from robot center to muzzle
+        0.0, // turret turn speed in rad/s
+        new Translation2d(6.0, 4.0), // goal position
+        0.6); // flight time in seconds
+```
+
+* **`fieldAimYawRad()`**: The direction to shoot.
+* **`turretOmegaFeedforwardRadPerSec()`**: How fast the turret should turn.
+* **`chassisOmegaFeedforwardRadPerSec()`**: How fast the chassis should turn.
+
+No turret? Use `1.0` as the share, and the chassis does all of the turning.
+
+**Check it:** The robot drives left at 1.5 m/s with the goal 3 m ahead. The aim is 17 degrees to the right, and each part turns at -0.25 rad/s.
+
+**If it does not work:**
+
+* **The aim leads to the wrong side**: The velocity is robot-relative. It has to be field-relative.
+* **The result is `NaN`**: A position or the velocity was `NaN`. The solver does not check those.
+{% endstep %}
+
+{% step %}
+### Keep the turret away from its end stop
+
+A turret with cables cannot turn forever. This adds chassis rotation before the turret reaches its limit:
+
+```java
+HardstopAssistConfig limits =
+    HardstopAssistConfig.withLimits(Math.toRadians(-180.0), Math.toRadians(180.0));
+AuthoritySolution helped = turret.applyHardstopAssist(aim, turretAngleRad, limits);
+```
+
+The help starts 60 degrees before the limit and gets stronger from there.
+
+**Check it:** At 90 degrees nothing changes. At 170 degrees the chassis turns left at 1.5 rad/s, and the turret turns back at 2.0 rad/s.
+
+**If it does not work:** If the chassis turns the wrong way, the turret angle has the wrong sign. Left is positive.
 {% endstep %}
 {% endstepper %}
 
-## If it did not work
+## Use a filter from another library
 
-- **Robot stops inside a tight 2-obstacle pinch:** That is intentional fail-closed behavior when `h < 0` and no safe velocity satisfies both barriers simultaneously; widen obstacle clearance or let `TopologicalPassingCommitment` choose a clean side earlier.
-- **Turret leads in the wrong direction when strafing:** Verify you pass field-relative chassis velocities in WPILib NWU coordinates (positive X forward, positive Y left, positive omega counter-clockwise).
+`CbfSafetyFilter` implements the interface `VelocitySafetyFilter`. If your path library has its own filter, wrap it in the same interface. The rest of your code stays the same. The interface has one method, so a lambda is enough.

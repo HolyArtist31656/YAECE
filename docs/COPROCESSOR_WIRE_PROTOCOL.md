@@ -1,46 +1,108 @@
-# YAECE Coprocessor NT4 Wire Protocol (v1)
+# Coprocessor wire protocol (version 1)
 
-Any external coprocessor (Orange Pi 5 Pro, Jetson Orin Nano Super, OAK-D, RealSense, or USB 3.0 2D/3D LiDAR node) can stream 6-DoF game pieces, LiDAR bumper clusters, and multi-camera bumper bearings directly into YAECE with **zero custom Java code** by calling `engine.enableCoprocessorNtBridge()`.
+A **coprocessor** is a second computer on the robot, often for cameras. This page describes how it sends detections to YAECE over NetworkTables (NT4), the WPILib system for sharing values.
 
-## Protocol Version & Clock Domain Contract
+On the robot you need one line:
 
-* **Protocol Version Topic:** `yaece/perception/protocolVersion` (`int`, published by `Coprocessor6DoFNtBridge` with value `1`). Coprocessors should verify or publish `1` before streaming arrays.
-* **Clock Domain (`timestampSec`):** All `timestampSec` values MUST be expressed in the **WPILib NT4 server / `Timer.getTimestamp()` monotonic clock domain (seconds)** - in `pyntcore`, compute `ntcore._now() * 1e-6` minus capture/pipeline latency (never raw Linux `time.time()` epoch time or unsynchronized coprocessor uptime).
-* **Malformed, Truncated, & Non-Finite Frames:** `CoprocessorWireCodec` validates every element in each stride with `Double.isFinite(...)`. Any record containing `NaN`, `±Infinity`, negative `classId`, or negative `timestampSec` is dropped silently without throwing in `robotPeriodic()`, and any trailing elements shorter than a full stride are ignored.
-
-## NetworkTables 4 Topics (`yaece/perception/*`)
-
-* **`yaece/perception/protocolVersion`** - Type: `int`; Stride: 1; Layout per Element: `1` (wire protocol schema version)
-* **`yaece/perception/pieces6dof`** - Type: `double[]`; Stride: 11; Layout per Element: `[classId, x, y, z, rollRad, pitchRad, yawRad, posConf, orientConf, frameFlag(0=FIELD,1=ROBOT), timestampSec]`
-* **`yaece/perception/lidarClusters`** - Type: `double[]`; Stride: 5; Layout per Element: `[centerXMeters, centerYMeters, widthMeters, confidence, timestampSec]`
-* **`yaece/perception/cameraBearings`** - Type: `double[]`; Stride: 5; Layout per Element: `[bearingRad, affFlag(0=UNKNOWN,1=ALLY,2=OPPONENT), confidence, estRangeMeters, timestampSec]`
-
-## Example Python Coprocessor Publisher (`pyntcore`)
-
-```python
-import ntcore
-
-inst = ntcore.NetworkTableInstance.getDefault()
-inst.startClient4("yaece-vision-node")
-inst.setServerTeam(2181)
-
-table = inst.getTable("yaece/perception")
-ver_pub = table.getIntegerTopic("protocolVersion").publish()
-pieces_pub = table.getDoubleArrayTopic("pieces6dof").publish()
-lidar_pub = table.getDoubleArrayTopic("lidarClusters").publish()
-bearings_pub = table.getDoubleArrayTopic("cameraBearings").publish()
-
-ver_pub.set(1)
-now_sec = ntcore._now() * 1e-6
-
-# Publish one 6-DoF game piece in robot frame (frameFlag=1)
-pieces_pub.set([0, 1.85, -0.30, 0.06, 0.0, 0.0, 0.785, 0.94, 0.90, 1, now_sec])
-# Publish one 2D LiDAR bumper cluster + matching opponent camera bearing
-lidar_pub.set([2.40, 0.20, 0.85, 0.92, now_sec])
-bearings_pub.set([0.08, 2, 0.95, 2.45, now_sec])
+```java
+engine.enableCoprocessorNtBridge();
 ```
 
-## Coprocessor Heartbeat & Clock-Skew Guard (Waypoint C)
+## Topics
 
-- **Heartbeat Topic:** `yaece/perception/heartbeatSeq` (`int`, monotonically incrementing per published frame).
-- **Robot-Side Guard:** Pair `Coprocessor6DoFNtBridge` with `CoprocessorHealthMonitor` (wrapping `CoprocessorLinkWatchdog`) to reject stale frames, future-skewed timestamps, and out-of-order sequence numbers while tracking packet loss ratio in 50 to 250 Hz loops.
+All topics start with `/yaece/perception/`. The arrays are of type `double[]`. One array can hold several detections, one after the other.
+
+**`pieces6dof`**: Game pieces, 11 numbers each:
+
+1. Class number, the `visionClassId` in the season file
+2. x, y, z in meters (3 numbers)
+3. Roll, pitch, yaw in radians (3 numbers)
+4. Confidence of the position, from 0 to 1
+5. Confidence of the rotation, from 0 to 1
+6. Frame: `0` if the position is on the field, `1` if it is relative to the robot
+7. Time in seconds
+
+**`lidarClusters`**: Things that a LiDAR sees, 5 numbers each:
+
+1. x and y in meters, relative to the robot (2 numbers)
+2. Width in meters
+3. Confidence, from 0 to 1
+4. Time in seconds
+
+**`cameraBearings`**: Directions in which a camera sees a robot, 5 numbers each:
+
+1. Direction in radians. Left is positive.
+2. Who it is: `0` unknown, `1` ally, `2` opponent
+3. Confidence, from 0 to 1
+4. Estimated distance in meters, or `0`
+5. Time in seconds
+
+**`protocolVersion`** (`int`): The robot publishes `1`. Stop and show an error if your program expects another number.
+
+**`heartbeatSeq`** (`int`): A number that goes up by one with each frame. The bridge does not read it. See [Watch the link](#watch-the-link).
+
+## Time
+
+This is the most common mistake. Every time has to be:
+
+* on the clock of the **robot**
+* in **seconds**
+* the time when the picture was **taken**
+
+NetworkTables 2027 counts in **nanoseconds**. Add the offset between the two computers, multiply by `1e-9`, and subtract the delay of your camera. Do not use `time.time()`.
+
+`FieldWorldModel` ignores detections that are more than 0.25 s old.
+
+## Python example
+
+This was tested with `pyntcore 2027.0.0a8`. Older versions use other method names.
+
+```python
+import time
+
+import ntcore
+
+TEAM = "9999"  # your team number
+CAMERA_DELAY_SEC = 0.030  # measure this for your camera
+
+tables = ntcore.NetworkTableInstance.get_default()
+tables.set_server_team(TEAM)
+tables.start_client("yaece-vision")
+
+perception = tables.get_table("yaece/perception")
+pieces = perception.get_double_array_topic("pieces6dof").publish()
+heartbeat = perception.get_integer_topic("heartbeatSeq").publish()
+
+frame = 0
+while True:
+    offset = tables.get_server_time_offset()
+    if offset is not None:  # None until the robot is connected
+        taken_at = (ntcore._now() + offset) * 1e-9 - CAMERA_DELAY_SEC
+        # One piece of class 1: 1.85 m in front of the robot and 0.30 m to the right.
+        pieces.set([1, 1.85, -0.30, 0.12, 0.0, 0.0, 0.0, 0.94, 0.0, 1, taken_at])
+        frame += 1
+        heartbeat.set(frame)
+        tables.flush()
+    time.sleep(0.02)
+```
+
+**Check it:** Run the robot code in simulation. Use `tables.set_server("127.0.0.1")` in place of `set_server_team(TEAM)`. The piece appears in `engine.getWorldSnapshot().gamePieces()`.
+
+**If it does not work:**
+
+* **No piece**: The class number is not in your season file, or the piece is outside the field.
+* **The piece comes and goes**: The time is wrong. Print `taken_at` and compare it with `Timer.getTimestamp()` on the robot.
+
+## Bad data
+
+YAECE never crashes on a bad array. It skips a detection if:
+
+* one of its numbers is `NaN` or infinite
+* its class number or time is negative
+* its width is 0 or less
+
+It ignores numbers at the end that do not fill a whole detection.
+
+## Watch the link
+
+The bridge reads the newest array in every tick, also if the coprocessor is gone. To notice that, subscribe to `heartbeatSeq` and pass it to a `CoprocessorHealthMonitor`. [How do I log, replay and connect a coprocessor?](documentation/how-to/replay-datalog-and-coprocessor-wire.md#watch-the-link) has the code.

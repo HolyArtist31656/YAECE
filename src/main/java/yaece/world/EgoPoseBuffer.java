@@ -124,7 +124,7 @@ public final class EgoPoseBuffer {
 
   /**
    * Returns the peak absolute yaw angular velocity (rad/s) observed across consecutive samples
-   * overlapping {@code [startSec, endSec]} (inspired by FRC 254's {@code ±0.3 s} vision rate gate).
+   * overlapping {@code [startSec, endSec]} (inspired by FRC 254's {@code +/-0.3 s} vision rate gate).
    */
   public synchronized double maxAbsYawRateInWindow(double startSec, double endSec) {
     if (size < 2 || endSec < startSec) {

@@ -29,7 +29,7 @@ import yaece.world.WorldSnapshot;
 /**
  * Simplified, strictly sensor-agnostic top-level facade for Yet Another Encounter Control Engine.
  *
- * <p>No specific cameras, LiDAR, or vision libraries are required—feed standardized {@link Pose3d}
+ * <p>No specific cameras, LiDAR, or vision libraries are required. Feed standardized {@link Pose3d}
  * observations from any source, toggle Offense/Defense and Match Points/Ranking Points on the fly,
  * and consume either advisory {@link TacticalRecommendation}s or driver-overridable Commands v3
  * automation.

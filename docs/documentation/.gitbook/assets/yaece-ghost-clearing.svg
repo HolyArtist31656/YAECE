@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="yaece-ghost-clearing-title yaece-ghost-clearing-desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="yaece-ghost-clearing-title">Which remembered balls does YAECE delete?</title>
+  <desc id="yaece-ghost-clearing-desc">Top view of a camera with a 70 degree view and 5 m range. Ball 1 is in clear view but the camera does not see it, so it is deleted after 2 camera frames. Ball 2 is behind another robot, so it is kept. Ball 3 is in the outer 4 degrees of the view, so it is kept.</desc>
+  <defs>
+    <marker id="yaece-ghost-clearing-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="480" fill="#0b0f17"/>
+  <text x="40" y="48" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="start">Which remembered balls are deleted?</text>
+  <path d="M86.3 283.6 L342.5 463 A340 340 0 0 0 342.5 73 L86.3 252.4 A27.2 27.2 0 0 1 86.3 283.6 Z" fill="#111827" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4"/>
+  <path d="M87.3 282 L355.4 443.1 A340 340 0 0 0 355.4 92.9 L87.3 254 A27.2 27.2 0 0 1 87.3 282 Z" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="2"/>
+  <path d="M192.5 334.8 L365.6 424.9 A340 340 0 0 0 403.9 259.2 L208.8 264.3 A144.8 144.8 0 0 1 192.5 334.8 Z" fill="#0b0f17" stroke="#64748b" stroke-width="1"/>
+  <rect x="185.3" y="277.2" width="49" height="49" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="24" y="240" width="56" height="56" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+  <text x="20" y="324" font-size="20" font-weight="600" fill="#f1f5f9" text-anchor="start">You</text>
+  <circle cx="304.3" cy="221.3" r="18" fill="#f59e0b"/>
+  <text x="304.3" y="228.5" font-size="18" font-weight="700" fill="#0b0f17" text-anchor="middle">1</text>
+  <circle cx="342.3" cy="332.2" r="18" fill="#334155"/>
+  <text x="342.3" y="339.4" font-size="18" font-weight="700" fill="#f1f5f9" text-anchor="middle">2</text>
+  <circle cx="297.8" cy="116.2" r="18" fill="#334155"/>
+  <text x="297.8" y="123.4" font-size="18" font-weight="700" fill="#f1f5f9" text-anchor="middle">3</text>
+  <rect x="440" y="80" width="320" height="112" rx="6" fill="#0b0f17"/>
+  <rect x="440" y="80" width="320" height="112" rx="6" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="472" cy="112" r="18" fill="#f59e0b"/>
+  <text x="472" y="119.2" font-size="18" font-weight="700" fill="#0b0f17" text-anchor="middle">1</text>
+  <text x="504" y="120" font-size="24" font-weight="700" fill="#f59e0b" text-anchor="start">Deleted</text>
+  <text x="456" y="152" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">In clear view, but</text>
+  <text x="456" y="178" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">missing in 2 frames</text>
+  <rect x="440" y="208" width="320" height="112" rx="6" fill="#0b0f17"/>
+  <rect x="440" y="208" width="320" height="112" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <circle cx="472" cy="240" r="18" fill="#334155"/>
+  <text x="472" y="247.2" font-size="18" font-weight="700" fill="#f1f5f9" text-anchor="middle">2</text>
+  <text x="504" y="248" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="start">Kept</text>
+  <text x="456" y="280" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">Behind a robot,</text>
+  <text x="456" y="306" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">so it can still be there</text>
+  <rect x="440" y="336" width="320" height="112" rx="6" fill="#0b0f17"/>
+  <rect x="440" y="336" width="320" height="112" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <circle cx="472" cy="368" r="18" fill="#334155"/>
+  <text x="472" y="375.2" font-size="18" font-weight="700" fill="#f1f5f9" text-anchor="middle">3</text>
+  <text x="504" y="376" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="start">Kept</text>
+  <text x="456" y="408" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">In the outer 4 degrees,</text>
+  <text x="456" y="434" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">where cameras miss</text>
+</svg>
