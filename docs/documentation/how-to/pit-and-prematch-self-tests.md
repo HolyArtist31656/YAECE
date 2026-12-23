@@ -1,80 +1,111 @@
-# How do I run disabled pre-match and Test-mode pit actuation self-tests?
+---
+description: Find weak batteries and reversed encoders before you go to the field.
+icon: clipboard-check
+---
 
-Use this guide to catch hardware swaps, inverted encoders, weak batteries, and misaligned autonomous starting poses before a match begins.
+# How do I test the robot before a match?
 
-## Before you start
-
-This guide assumes `yaece-commands3` (or `yaece-core`) is installed (see [Install YAECE](../tutorials/install-yaece.md)). Never actuate mechanisms during disabled `PreMatchSelfTest`; run `PitActuationSelfTest` only in pit Test/Utility mode with clear eyes on the robot.
-
-## Wire both self-test suites
+There are two tests. The **pit test** moves the robot. The **pre-match test** moves nothing, so you can run it on the field while the robot is disabled.
 
 {% stepper %}
 {% step %}
-### Run non-actuating disabled checks with `PreMatchSelfTest`
+### Run the pit test
 
-`PreMatchSelfTest` evaluates `HardwareStampedParams` CANcoder magnet offsets (`0.001 rot`), `CoprocessorLinkWatchdog`, `ShadowPoseComparator` (`> 6 deg` WARN, `> 15 deg` FAIL), battery voltage (`< 11.8 V` FAIL, `< 12.3 V` WARN), auto start-pose alignment (`0.5 m` / `10 deg`), FMS practice-profile lockout, and field-map hash parity.
+{% hint style="danger" %}
+The robot moves. Put it on blocks and keep hands away.
+{% endhint %}
 
-```java
-// Fragment: evaluate pre-match GO/NO-GO in disabledPeriodic() (package first.robot)
-import java.util.Map;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import yaece.bridges.CoprocessorLinkWatchdog;
-import yaece.world.HardwareStampedParams;
-import yaece.world.PreMatchSelfTest;
-import yaece.world.PreMatchSelfTest.Inputs;
-import yaece.world.PreMatchSelfTest.Report;
-import yaece.world.ShadowPoseComparator;
-
-HardwareStampedParams hw =
-    new HardwareStampedParams("comp-2027", Map.of("FL", 0.250, "FR", -0.125), 0.001);
-CoprocessorLinkWatchdog wd = new CoprocessorLinkWatchdog(0.25, 0.20);
-ShadowPoseComparator cmp = new ShadowPoseComparator();
-PreMatchSelfTest preMatch = new PreMatchSelfTest(hw, wd, cmp);
-
-Pose2d start = new Pose2d(2.0, 4.0, new Rotation2d());
-Report report =
-    preMatch.evaluate(
-        new Inputs(
-            12.6,
-            true,
-            false,
-            "rebuilt-2027-hash",
-            "rebuilt-2027-hash",
-            start,
-            start,
-            Map.of("FL", 0.2501, "FR", -0.1250),
-            1.02));
-```
-
-**Check it:** Confirm `report.isGoForMatch()` is `true` when nominal and drops to `false` if battery voltage dips below `11.8 V` or the practice profile is active with FMS connected.
-{% endstep %}
-
-{% step %}
-### Run pit actuation and battery `R_int` checks with `PitActuationSelfTest`
-
-In pit Test/Utility mode, pulse each mechanism briefly at low duty cycle and pass the measured encoder delta, peak current, and a battery load-pulse sample (`R_int = (V_rest - V_load) / I_load`) into `PitActuationSelfTest.evaluate(...)`.
+Write a command for utility mode that moves each mechanism a little and measures it. Then pass in the numbers:
 
 ```java
-// Fragment: evaluate pit actuation and battery internal resistance
 import java.util.List;
 import yaece.world.PitActuationSelfTest;
 import yaece.world.PitActuationSelfTest.BatteryLoadPulse;
 import yaece.world.PitActuationSelfTest.MechanismSample;
 
-var pitReport =
+var pit =
     PitActuationSelfTest.evaluate(
         List.of(
-            new MechanismSample("ShooterFlywheel", 0.25, 12.0, 5.0, 18.0, 40.0),
-            new MechanismSample("HoodPivot", -0.15, -4.2, 2.0, 8.0, 25.0)),
-        new BatteryLoadPulse(12.8, 11.9, 60.0));
+            new MechanismSample(
+                "Flywheel",
+                0.25, // motor output, from -1 to 1
+                12.0, // how far the encoder moved
+                5.0, // smallest movement that is good
+                18.0, // highest current in amps
+                40.0), // current that is too high
+            new MechanismSample("Hood", -0.15, -4.2, 2.0, 8.0, 25.0)),
+        new BatteryLoadPulse(
+            12.8, // volts at rest
+            11.9, // volts under load
+            60.0)); // amps under load
 ```
 
-**Check it:** Confirm `pitReport.isPitReady()` is `true` and `pitReport.batteryInternalResistanceOhms()` reports `0.015` ohms (`<= 0.025` ohm healthy threshold). Invert one encoder sign in a test and confirm `pitReport.overall()` becomes `Severity.FAIL`.
+It computes the internal resistance of the battery. A weak battery has a high one. This example gives 0.015 ohm. Above 0.025 is a warning, and above 0.040 fails.
+
+**Check it:** `pit.isPitReady()` is `true`. Reverse the sign of one encoder value, and it is `false`.
+
+**If it does not work:**
+
+* **The battery fails with `Invalid load pulse data`**: The load has to be more than 1 A.
+* **It passes, but nothing moved**: The list is empty. An empty list passes.
+{% endstep %}
+
+{% step %}
+### Run the pre-match test
+
+This one uses the objects from [How do I notice lost links and wrong settings?](pickup-watchdog-and-hardware-guards.md)
+
+```java
+import yaece.world.PreMatchSelfTest;
+import yaece.world.PreMatchSelfTest.Inputs;
+import yaece.world.PreMatchSelfTest.Report;
+
+PreMatchSelfTest preMatch = new PreMatchSelfTest(chassis, link, cameras);
+Report report =
+    preMatch.evaluate(
+        new Inputs(
+            batteryVolts,
+            fmsAttached, // connected to the field
+            usingPracticeSettings,
+            "field-map-v3", // the field map you expect
+            loadedFieldMap, // the field map on the coprocessor
+            plannedStartPose,
+            robotPose,
+            offsetsReadFromEncoders,
+            now));
+```
+
+It fails if:
+
+* the battery is below 11.8 V (a warning below 12.3 V)
+* the robot is more than 0.5 m or 10 degrees away from its start
+* practice settings are on and the robot is connected to the field
+* an encoder offset is wrong, a camera failed, or the coprocessor is gone
+
+A different field map is only a warning.
+
+**Check it:** Move the robot 1 m away from its start. `report.isGoForMatch()` is `false`.
+
+**If it does not work:** Print `report.items()`. Each item has a name, a level and a detail.
+{% endstep %}
+
+{% step %}
+### Show the result to the drive team
+
+```java
+for (var item : report.items()) {
+  System.out.println(item.severity() + " " + item.name() + ": " + item.detail());
+}
+```
+
+Better: show `report.isGoForMatch()` as a large green or red box on your dashboard.
+
+**Check it:** Every line starts with `PASS`, `WARN` or `FAIL`.
+
+**If it does not work:** If the coprocessor always fails, the watchdog has never received a frame.
 {% endstep %}
 {% endstepper %}
 
-## If it did not work
-
-- **Battery check fails on a fresh battery:** Verify SystemCore's battery voltage sensor against a calibrated multimeter before enabling `< 11.8 V` FAIL lockouts.
-- **Load-pulse `R_int` reports `FAIL` with `Invalid load pulse data`:** Ensure `loadCurrentAmps` is strictly greater than `1.0 A` during the load pulse.
+{% hint style="warning" %}
+Check your inputs. A start pose of `NaN` passes the pre-match test.
+{% endhint %}

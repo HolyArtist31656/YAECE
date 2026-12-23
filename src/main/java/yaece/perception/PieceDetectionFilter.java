@@ -15,9 +15,9 @@ import yaece.season.FieldMirroring;
  * DetectionPIDToPoseCommand}):
  *
  * <ol>
- *   <li>Acquisition debounce ({@code 40 ms} default) before accepting a new detection stream,
+ *   <li>Acquisition debounce ({@code 40 ms} default) before returning a new detection stream,
  *   <li>Optional spatial inclusion polygon filter,
- *   <li>Heading-cone gate ({@code ±60 deg} default) rejecting off-axis / cross-field pieces,
+ *   <li>Heading-cone gate ({@code +/-60 deg} default) rejecting off-axis / cross-field pieces,
  *   <li>Zero-allocation fixed-window moving average ({@code 15} samples default).
  * </ol>
  */

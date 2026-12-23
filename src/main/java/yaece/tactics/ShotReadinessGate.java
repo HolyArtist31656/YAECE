@@ -44,8 +44,9 @@ public final class ShotReadinessGate {
    * @param bumpAccelThresholdG Acceleration shock threshold in g's that latches a post-bump hold
    *     (default 0.5 g).
    * @param postBumpHoldSec Duration in seconds to hold firing after a bump shock (default 0.5 s).
-   * @param autoMaxHoldTimeoutSec Maximum wait duration in autonomous before fail-safe release
-   *     overrides bump/vision holds so auto never deadlocks (default 0.45 s).
+   * @param autoMaxHoldTimeoutSec Maximum wait duration in autonomous before the gate opens anyway
+   *     so auto never deadlocks (default 0.45 s). This overrides the bump and vision holds and also
+   *     the aim, position and speed checks.
    */
   public record DynamicGateConfig(
       double minHeadingToleranceDeg,

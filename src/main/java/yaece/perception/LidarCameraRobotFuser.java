@@ -23,7 +23,7 @@ public final class LidarCameraRobotFuser {
   private final double maxBearingDiffRad;
   private final double maxRangeMeters;
 
-  /** Creates a fuser with standard FRC bumper dimensions (0.40–1.25 m width, 15 deg gate). */
+  /** Creates a fuser with standard FRC bumper dimensions (0.40-1.25 m width, 15 deg gate). */
   public LidarCameraRobotFuser() {
     this(0.40, 1.25, Math.toRadians(15.0), 8.0);
   }

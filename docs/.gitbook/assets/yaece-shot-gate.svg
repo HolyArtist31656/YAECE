@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="yaece-shot-gate-title yaece-shot-gate-desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="yaece-shot-gate-title">Allowed aim error by distance</title>
+  <desc id="yaece-shot-gate-desc">Line chart. Up to 1.5 m from the goal the robot may be off by 10 degrees. From there the limit falls in a straight line to 2 degrees at 6 m, and stays at 2 degrees. Below the line YAECE says shoot. Above the line it says wait.</desc>
+  <defs>
+    <marker id="yaece-shot-gate-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="480" fill="#0b0f17"/>
+  <text x="40" y="48" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="start">How far off may the robot aim?</text>
+  <path d="M104 400 H760" stroke="#64748b" stroke-width="1"/>
+  <text x="92" y="406" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="end">0</text>
+  <path d="M104 346 H760" stroke="#1f2937" stroke-width="1"/>
+  <text x="92" y="352" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="end">2</text>
+  <path d="M104 292 H760" stroke="#1f2937" stroke-width="1"/>
+  <text x="92" y="298" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="end">4</text>
+  <path d="M104 238 H760" stroke="#1f2937" stroke-width="1"/>
+  <text x="92" y="244" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="end">6</text>
+  <path d="M104 184 H760" stroke="#1f2937" stroke-width="1"/>
+  <text x="92" y="190" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="end">8</text>
+  <path d="M104 130 H760" stroke="#1f2937" stroke-width="1"/>
+  <text x="92" y="136" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="end">10</text>
+  <text x="104" y="426" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="middle">0</text>
+  <text x="268" y="426" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="middle">2</text>
+  <text x="432" y="426" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="middle">4</text>
+  <text x="596" y="426" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="middle">6</text>
+  <text x="760" y="426" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="middle">8</text>
+  <text x="432" y="460" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="middle">Distance to the goal (m)</text>
+  <text x="40" y="80" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">Aim error (degrees)</text>
+  <path d="M104 130 L227 130 L596 346 L760 346 L760 400 L104 400 Z" fill="#f59e0b" fill-opacity="0.14"/>
+  <path d="M104 130 L227 130 L596 346 L760 346" fill="none" stroke="#f59e0b" stroke-width="3"/>
+  <circle cx="227" cy="130" r="7" fill="#f59e0b" stroke="#0b0f17" stroke-width="2"/>
+  <circle cx="596" cy="346" r="7" fill="#f59e0b" stroke="#0b0f17" stroke-width="2"/>
+  <text x="243" y="120" font-size="20" font-weight="600" fill="#f1f5f9" text-anchor="start">10 degrees up to 1.5 m</text>
+  <text x="760" y="310" font-size="20" font-weight="600" fill="#f1f5f9" text-anchor="end">2 degrees from 6 m</text>
+  <text x="227" y="292" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="middle">Shoot</text>
+  <text x="555" y="211" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="middle">Wait</text>
+</svg>

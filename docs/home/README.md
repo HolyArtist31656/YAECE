@@ -1,27 +1,39 @@
 ---
-description: >-
-  Yet Another Encounter & Control Engine (YAECE): 6-DoF world modeling with FOV ghost-piece clearing,
-  distance-scaled post-bump shot gating, and 3v3 scouting-driven defense arbitration for FRC 2027.
-layout:
-  width: wide
-  title:
-    visible: false
-  description:
-    visible: false
-  tableOfContents:
-    visible: false
-  outline:
-    visible: false
-  pagination:
-    visible: false
+description: Help your robot decide what to do next in a match.
+icon: house
 ---
 
-# Yet Another Encounter & Control Engine (YAECE)
+# YAECE
 
-<h2 align="center"><mark style="color:$primary;">Yet Another Encounter &amp; Control Engine (YAECE)</mark></h2>
+**Yet Another Encounter Control Engine.** Help your robot decide what to do next in a match.
 
-<p align="center">Give your FRC 2027 robot match-level awareness: track every game piece and robot on the field, clear ghost detections automatically, hold shots when bumped by defense, and intercept high-threat opponents without blocking your own allies.</p>
+YAECE is an open-source Java library for FRC teams on WPILib 2027. Your code tells it what the robot and its cameras see. It remembers the field, tells you when to shoot, and picks the next target. Your code still does the driving and the shooting.
 
-<figure><img src=".gitbook/assets/yaece-tactical-loop-architecture.png" alt="YAECE Tactical World-Model and Decision Architecture"><figcaption><p>YAECE fuses vision, scouting priors, and IMU bumps into deterministic, AdvantageKit-replayable decisions, with zero hard dependencies on YAMS or YAPL.</p></figcaption></figure>
+<figure><img src=".gitbook/assets/yaece-tactical-loop.svg" alt="Four boxes in a loop. One, your sensors: robot position, pieces, other robots. Two, the world model remembers the field. Three, decisions: what should we do next, can we shoot now. Four, your commands drive, collect, shoot or defend."><figcaption><p>What happens in every robot loop.</p></figcaption></figure>
 
-<table data-card-size="large" data-view="cards"><thead><tr><th></th><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th><th data-hidden data-card-cover data-type="image">Cover image</th></tr></thead><tbody><tr><td><i class="fa-brain">:brain:</i></td><td><strong>Start Your First Tactical Loop</strong></td><td>Build a 6-DoF world model, clear ghost pieces, gate shots after bumps, and add 3v3 scouting in four guided steps.</td><td><a href="../documentation/tutorials/first-tactical-loop/README.md">First Tactical Loop Tutorial</a></td><td><a href=".gitbook/assets/yaece-fov-negative-clearing.png">yaece-fov-negative-clearing.png</a></td></tr><tr><td><i class="fa-bullseye">:bullseye:</i></td><td><strong>How-To Guides</strong></td><td>Hands-on recipes for FOV negative clearing, distance-scaled shoot-on-the-move gating, 3v3 defense, and safe Commands v3 wiring.</td><td><a href="../documentation/how-to/gate-shots-on-the-move.md">How-To Guides</a></td><td><a href=".gitbook/assets/yaece-dynamic-shot-gate.png">yaece-dynamic-shot-gate.png</a></td></tr><tr><td><i class="fa-chess">:chess:</i></td><td><strong>Understand the Tactics</strong></td><td>Visual deep dives into occlusion shadows, post-bump shot holds, bumper-inflated choke points, and ally keep-out corridors.</td><td><a href="../documentation/understanding/fov-negative-clearing-and-occlusion.md">Understanding YAECE</a></td><td><a href=".gitbook/assets/yaece-scouting-defense-corridors.png">yaece-scouting-defense-corridors.png</a></td></tr><tr><td><i class="fa-code">:code:</i></td><td><strong>API &amp; Telemetry Reference</strong></td><td>Package map, default gate thresholds, NT4 topics, and troubleshooting checklist.</td><td><a href="../api-reference/README.md">API Reference</a></td><td><a href=".gitbook/assets/yaece-tactical-loop-architecture.png">yaece-tactical-loop-architecture.png</a></td></tr></tbody></table>
+## Why YAECE?
+
+* **No ghost pieces**: When a camera looks at a spot and the piece is gone, YAECE forgets it.
+* **Fewer missed shots**: The shot gate waits after a hit and checks the aim.
+* **Better targets**: It skips pieces that another robot will reach first.
+* **Smarter defense**: It uses your scouting data to choose who to block.
+* **Any robot, any camera**: It needs only WPILib.
+* **Testable at home**: The same inputs give the same decisions.
+
+## Start here
+
+* [Install YAECE](../documentation/tutorials/install-yaece.md): Add it to a robot project.
+* [Your first tactical loop](../documentation/tutorials/first-tactical-loop/README.md): Build a simulated robot that remembers, shoots and defends.
+* [Documentation](../documentation/README.md): Tutorials, how-to guides and explanations.
+* [API reference](../api-reference/README.md): Every class and method.
+* [Changelog](../changelog/README.md): What is new.
+
+{% hint style="warning" %}
+YAECE is an alpha version for WPILib 2027 alpha 8. Names can still change. Test it in simulation and on a practice field before you use it in a match.
+{% endhint %}
+
+## Get help or take part
+
+Ask questions and report bugs on [GitHub](https://github.com/HolyArtist31656/YAECE/issues). To change YAECE itself, read [Contributing to YAECE](https://github.com/HolyArtist31656/YAECE/blob/main/CONTRIBUTING.md).
+
+YAECE belongs to [Yet Another Software Suite](https://github.com/Yet-Another-Software-Suite), like the mechanism library YAMS. Its license is LGPL-3.0-or-later.

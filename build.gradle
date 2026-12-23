@@ -102,8 +102,8 @@ publishing {
         url = "https://github.com/${githubOwner}/${githubRepo}"
         licenses {
           license {
-            name = 'MIT License'
-            url = 'https://opensource.org/licenses/MIT'
+            name = 'LGPL-3.0-or-later'
+            url = 'https://www.gnu.org/licenses/lgpl-3.0.html'
           }
         }
       }
@@ -112,7 +112,9 @@ publishing {
   repositories {
     maven {
       name = 'Pages'
-      url = layout.buildDirectory.dir('pages/maven/releases')
+      // Not inside build/pages: on a clean build, the first run of stagePagesSite (a Copy task)
+      // deletes files it finds in its own output folder, which removed the published artifacts.
+      url = layout.buildDirectory.dir('pages-maven/releases')
     }
   }
 }
@@ -136,7 +138,7 @@ tasks.register('generateVendordepJson') {
   "jsonUrl": "${pagesBaseUrl}/vendordeps/yaece_commands3.json",
   "javaDependencies": [
     {
-      "groupId": "${group}",
+      "groupId": "${project.group}",
       "artifactId": "${artifactIdName}",
       "version": "${version}"
     }
@@ -155,6 +157,9 @@ tasks.register('stagePagesSite', Copy) {
   description = 'Stages Maven releases, Javadoc, and vendordep JSON into build/pages for GitHub Pages deployment.'
   dependsOn 'publishAllPublicationsToPagesRepository', 'javadoc', 'generateVendordepJson'
   into layout.buildDirectory.dir('pages')
+  from(layout.buildDirectory.dir('pages-maven/releases')) {
+    into 'maven/releases'
+  }
   from(layout.buildDirectory.dir('docs/javadoc')) {
     into 'javadoc'
   }

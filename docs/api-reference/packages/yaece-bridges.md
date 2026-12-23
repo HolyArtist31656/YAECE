@@ -1,94 +1,233 @@
-# `yaece.bridges`
+---
+description: "Connects YAECE to coprocessors, cameras, swerve drives, simulators and dashboards."
+icon: bridge
+---
 
-Public API types in `yaece.bridges` (9 types).
+# yaece.bridges
 
-## `AdvantageScopeTelemetryBridge` (`class`)
+A bridge moves data between YAECE and something else. **NT4** is NetworkTables, WPILib's way to share data over the network.
 
-Publishes live 3D `Pose3d` Struct arrays and tactical state under `yaece/telemetry/*` for AdvantageScope 3D Field visualization and YACSim desktop verification.
+Guides: [How do I log, replay and connect a coprocessor?](../../documentation/how-to/replay-datalog-and-coprocessor-wire.md), [How do I run YAECE decisions as commands?](../../documentation/how-to/wire-commands-v3-safely.md)
 
-**Key constructors and methods:**
+* [`Coprocessor6DoFNtBridge`](#coprocessor6dofntbridge): Reads detections from NT4.
+* [`CoprocessorWireCodec`](#coprocessorwirecodec): Packs detections into number arrays.
+* [`CoprocessorLinkWatchdog`](#coprocessorlinkwatchdog): Watches for lost packets.
+* [`CoprocessorHealthMonitor`](#coprocessorhealthmonitor): Also rejects old frames.
+* [`AdvantageScopeTelemetryBridge`](#advantagescopetelemetrybridge): Publishes results for viewing.
+* [`TelemetryVerbosity`](#telemetryverbosity): How much to publish.
+* [`YallTargetBridge`](#yalltargetbridge): Converts YALL camera angles.
+* [`QuestNavAdapter`](#questnavadapter): Converts a Quest headset pose.
+* [`YamsSwerveHooks`](#yamsswervehooks): Connects your swerve drive.
+* [`YacSim3dBridge`](#yacsim3dbridge): Runs YAECE from a simulator.
 
-- `AdvantageScopeTelemetryBridge(TelemetryVerbosity verbosity)`
-- `AdvantageScopeTelemetryBridge( NetworkTableInstance nt, String tablePath, TelemetryVerbosity verbosity)`
-- `void setVerbosity(TelemetryVerbosity verbosity)`
-- `void publish(WorldSnapshot world, TacticalRecommendation rec)`
-- `void close()`
+## Coprocessor6DoFNtBridge
 
-## `Coprocessor6DoFNtBridge` (`class`)
+A **coprocessor** is a second computer, often for vision. This class reads its NT4 data and feeds `YaeceEngine`.
 
-Subscribes to standardized coprocessor NT4 topics under `yaece/perception/*`, publishes `protocolVersion = 1`, fuses 2D LiDAR clusters with multi-camera bumper bearings, and feeds both 6-DoF game pieces and robot observations directly into `YaeceEngine`.
+* **`new Coprocessor6DoFNtBridge()`**: Default NT instance, table `yaece/perception`, default fuser.
+* **`new Coprocessor6DoFNtBridge(nt, tablePath, robotFuser)`**: Your own choices. Null `nt` or `robotFuser` throws.
+* **`getProtocolVersion()`**: Returns 1.
+* **`pollInto(engine)`**: Reads the latest arrays, combines LiDAR with bearings and feeds the engine.
+* **`close()`**: Closes the topics.
 
-**Key constructors and methods:**
+`engine.enableCoprocessorNtBridge()` creates one. The engine then polls it in every `updateAndEvaluate`.
 
-- `Coprocessor6DoFNtBridge()`
-- `Coprocessor6DoFNtBridge( NetworkTableInstance nt, String tablePath, LidarCameraRobotFuser robotFuser)`
-- `int getProtocolVersion()`
-- `void pollInto(YaeceEngine engine)`
-- `void close()`
+**Topics**
 
-## `CoprocessorLinkWatchdog` (`class`)
+* **`yaece/perception/protocolVersion`** (`int`): Published by the robot, value 1.
+* **`yaece/perception/pieces6dof`** (`double[]`): Read by the robot.
+* **`yaece/perception/lidarClusters`** (`double[]`): Read by the robot.
+* **`yaece/perception/cameraBearings`** (`double[]`): Read by the robot.
 
-FRC 6328 Project Idun-inspired coprocessor link watchdog tracking monotonic `seqnum` packet loss, out-of-order frames, and comms timeout fail-safe transitions.
+The bridge does not check the coprocessor's version or watch the link. Each poll reads the latest value, even if it has not changed. `FieldWorldModel` drops data more than 0.25 s old.
 
-**Key constructors and methods:**
+## CoprocessorWireCodec
 
-- `CoprocessorLinkWatchdog(double timeoutSeconds, double degradedLossThreshold)`
-- `boolean recordPacket(long seqnum, double nowSec)`
-- `double getPacketLossRatio()`
-- `LinkState evaluate(double nowSec)`
-- `long getDroppedCount()`
+Turns detections into flat `double[]` arrays and back. A **stride** is the number of values for one item.
 
-## `CoprocessorWireCodec` (`class`)
+* **`PROTOCOL_VERSION`**: 1.
+* **`PIECE_STRIDE`**: 11.
+* **`LIDAR_STRIDE`**: 5.
+* **`BEARING_STRIDE`**: 5.
 
-Pure-Java flat `double[]` wire codec (Protocol v{@value #PROTOCOL_VERSION}) for streaming 6-DoF game pieces, 2D LiDAR clusters, and multi-camera bumper bearings over NetworkTables 4. All decoded strides reject non-finite (`NaN` / `Infinity`) elements and...
+**Piece layout, in order**
 
-**Key constructors and methods:**
+* Class ID, then x, y, z in meters.
+* Roll, pitch, yaw in radians.
+* Position confidence, then rotation confidence.
+* Frame: 0 is field, 1 is robot.
+* Time in seconds.
 
-- `double[] encodePieces6DoF(List<GamePieceObservation6DoF> pieces)`
-- `List<GamePieceObservation6DoF> decodePieces6DoF(double[] raw)`
-- `double[] encodeLidarClusters(List<LidarCluster> clusters)`
-- `List<LidarCluster> decodeLidarClusters(double[] raw)`
-- `double[] encodeCameraBearings(List<CameraBumperBearing> bearings)`
-- `List<CameraBumperBearing> decodeCameraBearings(double[] raw)`
+**LiDAR layout:** center x, center y, width, confidence, time in seconds.
 
-## `QuestNavAdapter` (`class`)
+**Bearing layout:** bearing in radians, affiliation, confidence, range in meters, time in seconds. Affiliation is 0 unknown, 1 ally, 2 opponent.
 
-Zero-dependency QuestNav adapter converting Quest headset `Pose3d` frames into robot-center field poses via `robotToQuest.inverse()`, with automatic odometry fallback if QuestNav reports tracking loss.
+**Methods**
 
-**Key constructors and methods:**
+* **`encodePieces6DoF(pieces)`**, **`encodeLidarClusters(clusters)`**, **`encodeCameraBearings(bearings)`**: Make arrays. A null or empty list gives an empty array.
+* **`decodePieces6DoF(raw)`**, **`decodeLidarClusters(raw)`**, **`decodeCameraBearings(raw)`**: Read arrays. A null or short array gives an empty list.
 
-- `QuestNavAdapter(Transform3d robotToQuest, Supplier<Pose3d> odometryFallback)`
-- `Pose3d feedFrame( YaeceEngine engine, Pose3d questPose3d, double dataTimestampSec, boolean isTracking)`
+**Bad data**
 
-## `TelemetryVerbosity` (`enum`)
+* A record with any `NaN` or infinite value is skipped.
+* A negative time is skipped. So is a negative class ID or a width of 0 or less.
+* Extra values at the end are ignored.
+* Confidences are limited to 0 to 1. A negative range becomes 0.
+* A rotation confidence above 0.05 marks the rotation as measured.
 
-Controls NetworkTables 4 telemetry volume published by `AdvantageScopeTelemetryBridge`.
+### Which clock to use
 
-## `YacSim3dBridge` (`class`)
+Times must be **seconds on the robot's clock**, the one `Timer.getTimestamp()` uses. NetworkTables counts in **nanoseconds** in WPILib 2027 alpha 8. Multiply an NT time by `1e-9` to get seconds. Then subtract your camera delay.
 
-Zero-dependency 3D CAD simulation bridge connecting external physics simulators (such as YACSim) to `YaeceEngine`, `PolarAutoAlignController`, `ShootOnTheMoveSolver`, and `YaeceInputRecorder` without requiring any simulator JAR on the runtime classpath.
+## CoprocessorLinkWatchdog
 
-**Key constructors and methods:**
+Each packet carries a **sequence number** that goes up by one. Gaps mean lost packets.
 
-- `YacSim3dBridge(YaeceEngine engine)`
-- `YacSim3dBridge( YaeceEngine engine, PolarAutoAlignController alignController, ShootOnTheMoveSolver sotmSolver, YaeceInputRecorder recorder)`
-- `YacSimTickOutput step(YacSimTickInput input)`
+* **`new CoprocessorLinkWatchdog(timeoutSeconds, degradedLossThreshold)`**: Timeout must be positive. The loss limit must be between 0 and 1.
+* **`recordPacket(seqnum, nowSec)`**: `false` for a repeat, an old number, a negative number or a bad time.
+* **`getPacketLossRatio()`**: Lost divided by total, since the start.
+* **`evaluate(nowSec)`**: Returns a `LinkState`.
+* **`getDroppedCount()`**: Lost packets.
 
-## `YallTargetBridge` (`class`)
+If the coprocessor restarts and counts from 0 again, packets are rejected. They stay rejected until the number passes the old one. Create a new watchdog after a restart.
 
-Zero-dependency bridge converting vendor-neutral `YALL` (`yall.results.VisionTarget`) normalized target angles into tilt-compensated floor `GamePieceObservation6DoF` records or robot-frame `CameraBumperBearing` detections for LiDAR fusion. Follows YALL's...
+### LinkState
 
-**Key constructors and methods:**
+* **`HEALTHY`**: Fresh packets and low loss.
+* **`DEGRADED`**: Loss is at or above the limit.
+* **`LOCAL_FAILSAFE`**: No packet yet, too long since the last one, or a bad time.
 
-- `YallTargetBridge(SeasonConfig season, Transform3d robotToCamera)`
-- `Optional<GamePieceObservation6DoF> toFloorGamePiece( int detectedClassId, double targetYawRightDeg, double targetPitc...`
-- `CameraBumperBearing toRobotBumperBearing( double targetYawRightDeg, RobotAffiliation affiliation, double confidence, ...`
+## CoprocessorHealthMonitor
 
-## `YamsSwerveHooks` (`class`)
+Adds a frame age check on top of the watchdog. You call it yourself. Times are in seconds.
 
-Simplified builder wiring YAMS/YAGSL `SwerveDrive.driveToPose(Pose2d)` and continuous `Supplier<Pose2d>` tracking commands into `YaeceExecutionHooks` and `YaeceCommandFactory`.
+* **`new CoprocessorHealthMonitor(watchdog, maxFrameAgeSec, maxFutureSkewSec)`**: Max age must be positive. Future allowance must be 0 or more.
+* **`evaluateFrame(seqnum, frameTimestampSec, nowSec)`**: Returns a `HealthSnapshot`. It rejects bad times, old frames, future frames and repeats.
+* **`pollWithoutFrame(nowSec)`**: Status when no frame came this loop.
+* **`getAcceptedFrames()`**, **`getRejectedFrames()`**: Counters.
 
-**Key constructors and methods:**
+No YAECE class reads a sequence number from NT4. You must read it, for example from `yaece/perception/heartbeatSeq`, and pass it in.
 
-- `YaeceExecutionHooks create( Function<Pose2d, Command> driveToPose, Function<TacticalRecommendation, Command> scoreSeq...`
-- `Command createContinuous( YaeceEngine engine, Function<Supplier<Pose2d>, Command> continuousDriveToPose, Supplier<Com...`
+Pass a real robot time. With a `NaN` or negative `nowSec`, `linkState` can read `HEALTHY`. Check `frameAccepted` too.
+
+### HealthSnapshot
+
+* **`linkState`** (`CoprocessorLinkWatchdog.LinkState`): Link state.
+* **`packetLossRatio`** (`double`): 0 to 1.
+* **`droppedCount`** (`long`): Lost packets.
+* **`clockSkewSec`** (`double`): Frame age: now minus frame time. Positive means older.
+* **`frameAccepted`** (`boolean`): Use this frame or not.
+* **`rejectionReason`** (`String`): Empty when accepted.
+
+Creating one with bad values throws.
+
+## AdvantageScopeTelemetryBridge
+
+Publishes the field and the current recommendation. AdvantageScope can show the poses in 3D.
+
+* **`new AdvantageScopeTelemetryBridge(verbosity)`**: Default NT instance, table `yaece/telemetry`.
+* **`new AdvantageScopeTelemetryBridge(nt, tablePath, verbosity)`**: Your own table. Null `nt` or `verbosity` throws.
+* **`setVerbosity(verbosity)`**: Changes the level.
+* **`publish(world, rec)`**: Takes a `WorldSnapshot` and a `TacticalRecommendation`.
+* **`close()`**: Closes the topics.
+
+`engine.enableAdvantageScopeTelemetry(verbosity)` creates one and publishes for you.
+
+**Minimal and full topics** under `yaece/telemetry/`
+
+* **`activeIntent`** (`string`)
+* **`activeTargetId`** (`string`)
+* **`activeDefenseStrategy`** (`string`): `"NONE"` if there is none.
+* **`reason`** (`string`)
+* **`utilityScore`** (`double`)
+* **`pinBackoffRequired`** (`boolean`)
+* **`recommendedTarget`** (`struct:Pose3d`)
+
+**Full only**
+
+* **`egoPose`** (`struct:Pose3d`)
+* **`gamePieces`** (`struct:Pose3d[]`)
+* **`opponents`** (`struct:Pose3d[]`)
+* **`allies`** (`struct:Pose3d[]`)
+
+Robots with unknown affiliation are not published.
+
+## TelemetryVerbosity
+
+* **`OFF`**: Sends no values.
+* **`COMPETITION_MINIMAL`**: The minimal topics.
+* **`FULL_ADVANTAGESCOPE`**: Everything.
+
+## YallTargetBridge
+
+Turns YALL-style camera angles into YAECE observations. YALL angles are in deg, with **yaw positive to the right** and pitch positive up.
+
+* **`new YallTargetBridge(season, robotToCamera)`**: One bridge per camera. Null arguments throw.
+* **`toFloorGamePiece(detectedClassId, targetYawRightDeg, targetPitchUpDeg, confidence, egoPose3d, captureTimestampSec)`**: Returns a field observation. It is empty for an unknown class or a ray that misses.
+* **`toRobotBumperBearing(targetYawRightDeg, affiliation, confidence, optionalEstimatedRangeMeters, captureTimestampSec)`**: Returns a `CameraBumperBearing`. Use a range of 0 if unknown.
+
+Non-finite numbers throw. So do negative times. The capture time is in seconds.
+
+The bearing adds only the camera's yaw. It ignores the camera's offset and tilt.
+
+## QuestNavAdapter
+
+A Quest headset can report your position. This class converts the headset pose to the robot center.
+
+* **`new QuestNavAdapter(robotToQuest, odometryFallback)`**: The mount position, and a supplier of your odometry pose.
+* **`feedFrame(engine, questPose3d, dataTimestampSec, isTracking)`**: Sends the pose to the engine and returns it.
+
+If `isTracking` is false or the pose is null, it uses odometry. The time is in seconds. A negative or non-finite time throws.
+
+## YamsSwerveHooks
+
+Builds the callbacks used by [`YaeceCommandFactory`](yaece-commands3.md#yaececommandfactory). **Commands v3** is WPILib's newer command system.
+
+* **`create(driveToPose, scoreSequence, gatherSequence, stowMechanisms)`**: Returns `YaeceExecutionHooks`. `driveToPose` is required. A null score or gather sequence just drives to the pose. Hold and defend always drive.
+* **`createContinuous(engine, continuousDriveToPose, stowMechanisms, driverOverride)`**: The same as `runContinuousEncounter`.
+
+## YacSim3dBridge
+
+Runs one YAECE loop from simulator data. It needs no simulator library.
+
+* **`new YacSim3dBridge(engine)`**: Includes a default align controller. No shooting solver or recorder.
+* **`new YacSim3dBridge(engine, alignController, sotmSolver, recorder)`**: The last three may be null.
+* **`step(input)`**: Feeds the engine and returns a `YacSimTickOutput`.
+
+Every simulated detection gets confidence 1.0 and the tick's time. **SOTM** means shoot on the move. It is solved only when the intent is `SCORE`. An align command is made when the intent is not `IDLE`.
+
+The recorder always stores `OFFENSE`, `AUTO_ADAPTIVE` and `MATCH_POINTS`, whatever the engine is set to.
+
+### YacSimTickInput
+
+* **`fpgaTimestampSec`** (`double`): Time in seconds.
+* **`matchTimeRemainingSec`** (`double`): Seconds left.
+* **`period`** (`MatchPeriod`): Required.
+* **`ego`** (`SimulatedRobotState`): Required.
+* **`fieldPieces`** (`List<SimulatedPiecePose>`): Null means none.
+* **`otherRobots`** (`List<SimulatedOtherRobot>`): Null means none.
+* **`inventory`** (`RobotInventoryState`): Required.
+* **`dynamicKeySnapshot`** (`Map<String, Boolean>`): Season on/off flags. Null means none.
+
+### SimulatedRobotState
+
+* **`pose3d`** (`Pose3d`): Required.
+* **`vxFieldMps`**, **`vyFieldMps`** (`double`): Field speed in m/s.
+* **`omegaRadPerSec`** (`double`): Turn rate in rad/s.
+* **`mechanismExtensionNormalized`** (`double`): Limited to 0 to 1.
+
+### SimulatedPiecePose
+
+* **`classId`** (`int`): Vision class.
+* **`pose3d`** (`Pose3d`): Field pose.
+
+### SimulatedOtherRobot
+
+* **`pose3d`** (`Pose3d`): Field pose.
+* **`affiliation`** (`RobotAffiliation`): Who it is.
+
+### YacSimTickOutput
+
+* **`recommendation`** (`TacticalRecommendation`): What to do.
+* **`alignCommand`** (`Optional<PolarAutoAlignController.ChassisVelocityCommand>`): Drive speeds.
+* **`sotmSolution`** (`Optional<ShootOnTheMoveSolver.SotmSolution>`): Shot aim.

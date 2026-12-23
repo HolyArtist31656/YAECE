@@ -1,48 +1,125 @@
-# How do I record .wpilog telemetry, replay logs, and bridge coprocessors over NT4?
+---
+description: Save what YAECE decided, run it again at home, and connect a second computer.
+icon: clock-rotate-left
+---
 
-Use this guide to log competition telemetry directly to WPILib `.wpilog` files when NT4 is turned off, validate replays in CI, and decode versioned coprocessor perception frames.
+# How do I log, replay and connect a coprocessor?
 
-## Before you start
-
-This guide assumes you have `YaeceEngine` running (see [Your First Tactical Loop](../tutorials/first-tactical-loop/README.md)). See `docs/COPROCESSOR_WIRE_PROTOCOL.md` for the full NT4 byte/double array schema.
-
-## Wire DataLog recording and coprocessor decoding
+You need a `YaeceEngine`, as in [How do I run YAECE decisions as commands?](wire-commands-v3-safely.md)
 
 {% stepper %}
 {% step %}
-### Log 50 Hz tactical snapshots directly to `.wpilog` with `YaeceDataLogSink`
+### Write decisions to the robot log
 
-`YaeceDataLogSink` writes `egoPose`, `recommendedTarget`, `activeIntent`, `utilityScore`, and `RobotHealthState` directly to WPILib `DataLog` with explicit microsecond timestamps so competition logs keep recording even with high-rate NT4 publishing disabled.
+`YaeceDataLogSink` writes into the normal WPILib log file (`.wpilog`). It works without a dashboard.
 
 ```java
-// Fragment: attach YaeceDataLogSink in Robot.java (package first.robot)
 import org.wpilib.system.DataLogManager;
 import yaece.replay.YaeceDataLogSink;
 
-YaeceDataLogSink logSink = new YaeceDataLogSink(DataLogManager.getLog(), "yaece");
-// Each 50 Hz tick: logSink.logTick(snapshot, recommendation, healthState, timestampUs);
+YaeceDataLogSink log = new YaeceDataLogSink(DataLogManager.getLog());
+
+// In every tick, after updateAndEvaluate:
+log.logTick(engine.getWorldSnapshot(), engine.getLatestRecommendation(), null, 0L);
 ```
 
-**Check it:** Confirm `YaeceDataLogSink` accepts explicit `long timestampUs` (microseconds, never raw HAL nanoseconds) and writes all 8 telemetry keys.
+* The third input is the state of your robot. `null` means that all is well.
+* The last input is the time in **nanoseconds**. `0` means now.
+
+**Check it:** Open the log file in AdvantageScope. It has 8 entries that start with `yaece/`.
+
+**If it does not work:** If the entries are at the wrong time, you passed seconds or microseconds. Pass `0L`.
 {% endstep %}
 
 {% step %}
-### Decode versioned NT4 coprocessor frames with `CoprocessorWireCodec`
+### Record a match and run it again
 
-`CoprocessorWireCodec` enforces `protocolVersion = 1`, checks stride alignment and `Double.isFinite(...)` on every element, and rejects truncated or malformed packets before they reach `FieldWorldModel`.
+Record what goes into the engine. At home, change a setting and see if the decisions get better.
 
 ```java
-// Fragment: guard incoming coprocessor frames with CoprocessorWireCodec
-import yaece.bridges.CoprocessorWireCodec;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import yaece.console.PlayMode;
+import yaece.ledger.OptimizationObjective;
+import yaece.replay.RecordedTick;
+import yaece.replay.YaeceInputRecorder;
+import yaece.replay.YaeceReplayHarness;
+import yaece.season.AllianceSide;
+import yaece.season.DefenseStrategyMode;
+import yaece.season.MatchPeriod;
+import yaece.tactics.RobotKinematicsSpec;
 
-// Validate protocolVersion == 1 and decode double[] pose/piece payloads before ingestion.
+YaeceInputRecorder recorder = new YaeceInputRecorder(); // keeps about 200 s
+
+// In every tick:
+recorder.record(
+    new RecordedTick(
+        now,
+        secondsLeft,
+        MatchPeriod.TELEOP,
+        robotPose3d,
+        piecesThisTick,
+        robotsThisTick,
+        Map.of("fuel_sphere", 2), // pieces in the robot
+        PlayMode.OFFENSE,
+        DefenseStrategyMode.HIGHEST_THREAT,
+        OptimizationObjective.MATCH_POINTS,
+        Map.of("hub_active", true)));
+
+// After the match:
+recorder.writeJsonLines(file);
+
+// At home:
+List<RecordedTick> ticks = YaeceInputRecorder.readJsonLines(file);
+var decisions =
+    YaeceReplayHarness.replay(
+        season, AllianceSide.BLUE, RobotKinematicsSpec.FRC_SWERVE_DEFAULT, ticks);
 ```
 
-**Check it:** Feed a truncated array or `Double.NaN` coordinate in a unit test and confirm `CoprocessorWireCodec` drops the corrupt frame cleanly instead of throwing an uncaught exception.
+**Check it:** Replay the same file twice. Both lists of decisions are equal.
+
+**If it does not work:** The replay can differ from the real match. The file has no scouting data and no camera frames, and it rounds numbers to 4 decimals.
+{% endstep %}
+
+{% step %}
+### Read detections from a coprocessor
+
+```java
+engine.enableCoprocessorNtBridge();
+```
+
+After this one line, the engine reads detections from NetworkTables in every `updateAndEvaluate`. The [wire protocol](https://github.com/HolyArtist31656/YAECE/blob/main/docs/COPROCESSOR_WIRE_PROTOCOL.md) lists the topics and has a Python example.
+
+**Check it:** Send one piece. It appears in `engine.getWorldSnapshot().gamePieces()`.
+
+**If it does not work:**
+
+* **Nothing arrives**: Detections older than 0.25 s are ignored. The coprocessor has to use the clock of the robot, in seconds.
+* **Only some pieces arrive**: A value that is not a number removes that piece, and not the others.
+{% endstep %}
+
+{% step %}
+### Watch the link
+
+The bridge does not notice a lost coprocessor. Read the frame number yourself:
+
+```java
+import yaece.bridges.CoprocessorHealthMonitor;
+import yaece.bridges.CoprocessorLinkWatchdog;
+
+CoprocessorHealthMonitor monitor =
+    new CoprocessorHealthMonitor(
+        new CoprocessorLinkWatchdog(0.25, 0.20),
+        0.25, // oldest frame in seconds
+        0.05); // how far a frame may be in the future, in seconds
+var health = monitor.evaluateFrame(heartbeatSeq, frameTimeSec, now);
+```
+
+Subscribe to the topic `/yaece/perception/heartbeatSeq` to get `heartbeatSeq`. If no new frame arrived in a tick, call `monitor.pollWithoutFrame(now)`.
+
+**Check it:** `health.frameAccepted()` is `true`. Send an old frame, and `health.rejectionReason()` tells you why it was refused.
+
+**If it does not work:** If every frame is in the future, the clocks do not match. See the wire protocol.
 {% endstep %}
 {% endstepper %}
-
-## If it did not work
-
-- **NT4 observations appear stale by seconds:** Check your clock domain in `docs/COPROCESSOR_WIRE_PROTOCOL.md`; WPILib 2027 NT4 timestamps are nanoseconds while `Timer.getTimestamp()` is seconds.
-- **No camera detections arrive from YALL:** Bridge YALL targets through `YallTargetBridge` (YALL uses yaw positive-right, pitch positive-up).

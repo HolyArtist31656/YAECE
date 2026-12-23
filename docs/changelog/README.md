@@ -1,23 +1,73 @@
+---
+description: What changed in YAECE, newest first.
+icon: clock-rotate-left
+---
+
 # Changelog
 
+What changed in YAECE, newest first. The names below, like `v2027.6.6-alpha8`, are git tags. The number inside `yaece_commands3.json` is still `2027.6.6-alpha1`.
+
+## Upcoming changes
+
+These changes have no tag yet.
+
+### Fixed
+
+* **The online install**: The published vendordep had the wrong `groupId`, `publishing`, and the library files were missing from the website. If you have such a file, delete it and [install YAECE again](../documentation/tutorials/install-yaece.md).
+* `YaeceDataLogSink.logTick(...)` takes nanoseconds. Its parameter was named `timestampUs` and is now `timestampNs`.
+* The published library names the right license, LGPL-3.0-or-later. It said MIT.
+
+### Added
+
+* [`TacticalCycleArbiter`](../api-reference/packages/yaece-tactics.md) decides when to gather, score or shuttle pieces, and picks the best group of pieces. `EncounterIntent.SHUTTLE` is new. See [How do I choose the next game piece?](../documentation/how-to/choose-the-next-game-piece.md)
+* `EncounterHeadingController` turns the intake into the direction of travel, or the robot toward the goal. `ZoneConstraintEnforcer` keeps a target inside the allowed part of the field.
+* `MechanismSafetyConfig.isIntakeThreatened(...)` tells you when another robot is close to your intake.
+* [`HonestZoneVisionFilter`](../documentation/how-to/filter-honest-vision-zones.md) removes detections that the real cameras could not have made. It also estimates how many pieces are left in the middle of the field.
+* [`FunnelClearanceParabolaSolver`](../api-reference/packages/yaece-ballistics.md) finds a shot that clears the rim of a funnel.
+* `TurretChassisAuthoritySolver.applyHardstopAssist(...)` turns the chassis when the turret gets close to its end stop. See [Share the turn with a turret](../documentation/how-to/cbf-safety-and-turret-authority.md#share-the-turn-with-a-turret).
+* `ShotReadinessGate` can compute the aim limit from the size of the goal.
+* [`VelocitySafetyFilter`](../api-reference/packages/yaece-control.md) is an interface, so you can replace `CbfSafetyFilter` with your own filter.
+* `CoprocessorHealthMonitor` rejects camera frames that are old or have a wrong clock. See [Watch the link](../documentation/how-to/replay-datalog-and-coprocessor-wire.md#watch-the-link).
+* `MatchScoreLedger.getEstimatedOpponentScore()`.
+
+### New docs
+
+* The docs follow the structure of the YAMS docs. The first tutorial starts with an empty project and needs no robot.
+* New guides for [choosing pieces](../documentation/how-to/choose-the-next-game-piece.md), [planning the endgame](../documentation/how-to/plan-scoring-and-endgame.md) and [honest vision](../documentation/how-to/filter-honest-vision-zones.md), and a [troubleshooting page](../documentation/tutorials/troubleshooting.md).
+* Every code example was compiled. Several old examples did not compile.
+* **Corrected**: The README example for `evaluateDynamic(...)` passed the wrong inputs. See [How do I gate shots on the move?](../documentation/how-to/gate-shots-on-the-move.md)
+* **Corrected**: NetworkTables times are in nanoseconds. Multiply by `1e-9` to get seconds.
+* CI checks the docs with `scripts/check-docs-and-vendordep.sh`.
+
 ## v2027.6.6-alpha8 (2026-11-29)
-- Added pit-side YaecePitSyncClient (JDK HttpClient with ETag/If-None-Match 304 caching), offline HttpServer unit tests, and the yaecePitSync Gradle task targeting deploy/yaece/event_cache.json.
-- Added Wave 1 offline scouting and FDD (TbaEventCache, EmpiricalBayesTeamEstimator, RobotCapabilityProfile, DisabledRobotDetector) and Wave 2 yaece.strategy OR/game-theory solvers (ScoringGridState, NextSlotOptimizer, AmplifyWindowScheduler, EndgameStoppingSolver, WpaObjectiveArbiter, OnlineCapabilityTracker, PhantomCbbaCoordinator, BlottoDefenseAllocator).
-- Resolved Nov 29 8-repo line audit defects (A29-01, A29-05) and added yaece.strategy GitBook API reference.
+
+* `YaecePitSyncClient` and the Gradle task `yaecePitSync` download event data in the pit, for use without internet.
+* New classes for scouting: `TbaEventCache`, `EmpiricalBayesTeamEstimator`, `RobotCapabilityProfile` and `DisabledRobotDetector`.
+* The new package [`yaece.strategy`](../api-reference/packages/yaece-strategy.md) helps with slots, timing, the endgame and teamwork.
 
 ## v2027.6.6-alpha7 (2026-11-28)
-- Added FRC 135-style `PitActuationSelfTest` (polarity, travel, current ceiling, and battery internal resistance `R_int`) and zero-dependency `JpdaTrackAssociator` for dense crossing targets.
-- Added `WpilogReplayAndConcurrencyStressTest` (pure-Java WPILOG v1.0 binary buffer verified via WPILib `DataLogReader` + 250 Hz/50 Hz concurrency stress test).
-- Added root `AGENTS.md` + `CLAUDE.md`, full 15-package GitBook API reference (`docs/api-reference/packages/`), 4 new how-to guides, SeasonConfig understanding page, and refreshed `docs/yaece-user-guide.html`.
+
+* `PitActuationSelfTest` checks motor direction, travel, current and the battery.
+* `JpdaTrackAssociator` helps with pieces that are close together.
+* Tests replay a binary `.wpilog` file, and run a fast and a slow thread at the same time.
 
 ## v2027.6.6-alpha6 (2026-11-28)
-- Added Spectrum 3847-style non-actuating `PreMatchSelfTest` GO/NO-GO suite + `PreMatchSelfTestSuiteTest`.
+
+* `PreMatchSelfTest` checks the robot before a match without moving it.
 
 ## v2027.6.6-alpha5 (2026-11-28)
-- Added `QuadraticPickupPlanner`, `CoprocessorLinkWatchdog`, `HardwareStampedParams`, `ShadowPoseComparator`, and `EventBallisticTrim` + `YaeceEliteFeaturesTest`.
+
+* New classes: `QuadraticPickupPlanner`, `CoprocessorLinkWatchdog`, `HardwareStampedParams`, `ShadowPoseComparator` and `EventBallisticTrim`.
 
 ## v2027.6.6-alpha4 (2026-11-28)
-- Hardened `TurretChassisAuthoritySolver`, `CbfSafetyFilter` (16-pass + post-clamp fail-closed), `FieldWorldModel` (out-of-order timestamp guard), `TRatioWaypointHandoff`, and `ShootOnTheMoveSolver`.
+
+* `CbfSafetyFilter` stops the robot when it finds no safe velocity.
+* `FieldWorldModel` ignores positions that arrive in the wrong order.
+* Fixes in `TurretChassisAuthoritySolver`, `TRatioWaypointHandoff` and `ShootOnTheMoveSolver`.
 
 ## v2027.6.6-alpha1 (2026-11-27)
-- Added occlusion-aware camera FOV negative-observation clearing, dynamic post-bump `ShotReadinessGate.evaluateDynamic(...)`, 3v3 `MatchRoster`, and `YallTargetBridge` on WPILib `2027.0.0-alpha-8` and Java 25.
+
+* Works with WPILib `2027.0.0-alpha-8` and Java 25.
+* Cameras clear ghost pieces from memory.
+* `ShotReadinessGate.evaluateDynamic(...)` waits after a bump.
+* `MatchRoster` and `YallTargetBridge`.

@@ -1,55 +1,80 @@
-# How do I track dense crossing targets with JPDA and clamped log-odds slot occupancy?
+---
+description: Match detections to close pieces, and remember which slots are full.
+icon: table-cells
+---
 
-Use this guide to prevent track ID swaps when multiple game pieces or defenders cross closely, and to track scored field slots without ghost persistence.
+# How do I track close pieces and full slots?
 
-## Before you start
-
-This guide assumes you have `FieldWorldModel` updating each loop (see [Step 1: Build FieldWorldModel & SeasonConfig](../tutorials/first-tactical-loop/step-1-world-model-and-season.md)).
-
-## Add JPDA association and log-odds occupancy
+`FieldWorldModel` handles normal tracking. This page has two extra tools for your own code: one for pieces that lie close together, and one for scoring slots.
 
 {% stepper %}
 {% step %}
-### Compute joint probabilistic association weights with `JpdaTrackAssociator`
+### Remember which slots are full
 
-When two game pieces or defenders pass within sensor noise of each other, greedy nearest-neighbor matching can swap their IDs. `JpdaTrackAssociator` applies Mahalanobis distance gating and mutual-exclusivity competition so marginal weights sum to `1.0` per track (including miss probability).
+A camera makes mistakes. `SlotOccupancyGrid` collects evidence, so one wrong frame does not erase what you know:
 
 ```java
-// Fragment: associate crossing tracks against noisy detections (package first.robot.world)
+import yaece.world.SlotOccupancyGrid;
+
+SlotOccupancyGrid slots = new SlotOccupancyGrid();
+
+// In every tick, for each slot that the camera sees:
+if (pieceInSlot) {
+  slots.recordHit("left_top", now);
+} else {
+  slots.recordMiss("left_top", now);
+}
+boolean full = slots.isOccupied("left_top");
+boolean empty = slots.isFree("left_top");
+```
+
+* A new slot is neither full nor empty.
+* One hit makes a new slot full.
+* A slot that was full for a long time needs 8 misses until it is not full, and 11 until it is empty.
+
+**Check it:** Cover the camera's view of a full slot for a moment. `isOccupied` stays `true`.
+
+**If it does not work:** If slots empty themselves, you record misses while something blocks the view. Record nothing then.
+{% endstep %}
+
+{% step %}
+### Match detections that are close together
+
+Two pieces lie side by side, and the camera reports two points. Which point belongs to which piece? `JpdaTrackAssociator` gives you a share for each pair instead of one guess. JPDA stands for **joint probabilistic data association**.
+
+```java
 import java.util.List;
 import org.wpilib.math.geometry.Translation2d;
 import yaece.world.JpdaTrackAssociator;
 import yaece.world.JpdaTrackAssociator.AssociationWeights;
 
-JpdaTrackAssociator jpda = new JpdaTrackAssociator(0.25, 3.0, 0.05);
+JpdaTrackAssociator matcher =
+    new JpdaTrackAssociator(
+        0.25, // usual camera error in meters
+        3.0, // ignore points farther away than 3 times that error
+        0.05); // larger means more false detections
 AssociationWeights weights =
-    jpda.associate(
-        List.of(new Translation2d(2.0, 2.0), new Translation2d(2.1, 2.0)),
-        List.of(new Translation2d(2.02, 2.0), new Translation2d(2.08, 2.0)));
+    matcher.associate(
+        List.of(new Translation2d(2.0, 2.0), new Translation2d(4.0, 2.0)), // known pieces
+        List.of(new Translation2d(2.02, 2.0), new Translation2d(4.08, 2.0))); // detections
+double share = weights.trackToDetection()[0][0]; // piece 0, detection 0
+double nothingSeen = weights.missProbability()[0];
 ```
 
-**Check it:** Confirm for each track `t`, `weights.missProbability()[t] + sum(weights.trackToDetection()[t])` equals `1.0`, and detections outside `gateSigma * sigmaMeters` receive `0.0` weight.
-{% endstep %}
+Move each piece toward the detections, by their shares.
 
-{% step %}
-### Track scored slots with OctoMap clamped log-odds (`SlotOccupancyGrid`)
+**Check it:** `share` is 0.95 here, and all shares of one piece plus `nothingSeen` add up to 1. If the pieces are only 0.1 m apart, the shares are close to 0.5.
 
-`SlotOccupancyGrid` clamps occupancy probabilities into `[0.12, 0.97]` (`p_hit = 0.7`, `p_miss = 0.4`) so a saturated occupied slot flips cleanly back to free after roughly 9 empty observations instead of sticking forever.
-
-```java
-// Fragment: update slot occupancy from vision hits and empty-ray misses
-import yaece.world.SlotOccupancyGrid;
-
-SlotOccupancyGrid slots = new SlotOccupancyGrid();
-slots.recordObservation("reef_slot_a", true);
-boolean occupied = slots.isOccupied("reef_slot_a");
-```
-
-**Check it:** Record 10 consecutive `false` observations on `"reef_slot_a"` and confirm `isOccupied("reef_slot_a")` flips cleanly back to `false`.
+**If it does not work:** If all shares are 0, the camera error is larger than your first number. Measure it.
 {% endstep %}
 {% endstepper %}
 
-## If it did not work
+## Feed the world model from another thread
 
-- **Every detection gets `0.0` weight in `JpdaTrackAssociator`:** Increase `sigmaMeters` or `gateSigma` to match your actual vision/LiDAR position standard deviation.
-- **Vision thread throws errors into `FieldWorldModel`:** Pass observations via `addGamePieceObservations(...)` and `addRobotObservations(...)` (backed by lock-free queues) and call `step(nowSec)` strictly on the 50 Hz main thread.
+Camera libraries often run in their own thread. You may call these methods of `FieldWorldModel` from there:
+
+* `addGamePieceObservations(...)`
+* `addRobotObservations(...)`
+* `recordCameraFrame(...)`
+
+They only put data in a queue. Call `step(now)` from your robot loop and nowhere else.

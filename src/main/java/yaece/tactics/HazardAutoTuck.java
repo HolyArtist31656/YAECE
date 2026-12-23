@@ -17,9 +17,10 @@ import yaece.season.ZoneRuleType;
  * Proactive velocity-dot hazard stow evaluator (inspired by FRC 1678's {@code
  * updateIsNearingTrench} and FRC 2056's polygon zone hood protection).
  *
- * <p>Returns {@code true} whenever the robot is within {@code stowDistanceMeters} of an active
- * {@link ZoneRuleType#SOFT_AVOIDANCE} hazard zone (such as a trench or low bar) AND its velocity
- * vector points toward the hazard ({@code v.dot(robotToHazard) > 0}), or when already inside it.
+ * <p>Returns {@code true} whenever the robot is within {@code stowDistanceMeters} of the center of
+ * an active {@link ZoneRuleType#SOFT_AVOIDANCE} hazard zone (such as a trench or low bar) AND its
+ * velocity vector points toward that center, or when already inside the zone. The distance is
+ * measured to the center, not to the edge, so long zones need a larger distance.
  */
 public final class HazardAutoTuck {
   private HazardAutoTuck() {}

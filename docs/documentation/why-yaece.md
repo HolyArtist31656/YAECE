@@ -1,19 +1,41 @@
 ---
-icon: rocket
+description: Three match problems, and what YAECE does about them.
+icon: circle-question
 ---
 
 # Why YAECE?
 
-## Three match failures every competitive FRC team hits
+A robot can drive and shoot well and still lose points, because it does the wrong thing at the wrong time. YAECE helps with three common cases.
 
-1. **Chasing ghost game pieces:** Your camera spotted a game piece 3 seconds ago, an opponent grabbed it, and your auto still drives 4 meters to an empty spot on the carpet.
-2. **Wasting shots after a bump:** A defender shoves your chassis or you clip a cable protector; your aim tolerance was fixed at 2° even at point-blank range, OR your shooter fires mid-wobble and bricks the shot.
-3. **Blind defense that screens your own allies:** Without knowing the 3v3 `MatchRoster` and preferred scoring sites, a defensive robot blocks a low-scoring opponent while parking right in front of its own alliance's best scorer.
+## The piece is already gone
 
-## How YAECE solves all three: cleanly and deterministically
+Your camera saw a piece three seconds ago. An opponent took it. Your robot still drives there.
 
-* **Occlusion-aware FOV clearing:** `FieldWorldModel` deletes unseen pieces inside your camera's clear cone *unless* a tracked robot is blocking the camera's line of sight.
-* **Pure-input `ShotReadinessGate`:** Scales heading tolerance smoothly with range (`10°` close up → `2°` far away), enforces a `0.5 s` post-bump hold after `> 0.5 g` impacts, and stays 100% AdvantageKit-replayable.
-* **3v3 `MatchRoster` + `DefenseInterceptor`:** Inflates choke points by opponent bumper dimensions and adds keep-out penalties along ally scoring corridors.
+YAECE deletes a piece from memory when a camera looks at its place and does not see it. A piece behind another robot stays, because the camera cannot see that place. [More about ghosts](understanding/fov-negative-clearing-and-occlusion.md)
 
-<figure><img src=".gitbook/assets/yaece-tactical-loop-architecture.png" alt="YAECE Tactical World-Model and Decision Architecture"><figcaption><p>YAECE maintains zero hard dependency on YAMS or YAPL core classes, feed it poses and observations from any stack.</p></figcaption></figure>
+## The shot goes off right after a hit
+
+A defender hits your robot while it shoots, and the shot misses. Or the aim limit is so strict that the driver waits in front of the goal.
+
+The shot gate waits for half a second after a bump. It allows more aim error close to the goal and less far away. [More about decisions](understanding/dynamic-shot-gating-and-arbitration.md)
+
+## The defender follows the wrong robot
+
+Your defender blocks the closest opponent, while the best scorer of the other alliance is free.
+
+YAECE compares all opponents that it sees. It uses your scouting data and stays out of the way of your partners. [How to set this up](how-to/configure-3v3-scouting-and-defense.md)
+
+## What YAECE is not
+
+* **Not a drivetrain library.** It tells you where to go. Your code drives there, for example with [YAGSL](https://github.com/Yet-Another-Software-Suite/YAGSL) or PathPlanner.
+* **Not a camera library.** It takes detections from any camera.
+* **Not a mechanism library.** Use [YAMS](https://yams.yassrobotics.com) for arms, elevators and shooters.
+* **Not a simulator.** It works with one, and you can test it without a robot.
+
+It needs only WPILib 2027, and you can use one part of it without the others.
+
+## Is it ready?
+
+It is an alpha version for WPILib 2027 alpha 8. Names can still change. Test it in simulation and on a practice field before you use it in a match.
+
+[Install YAECE](tutorials/install-yaece.md) is the first step.

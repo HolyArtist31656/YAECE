@@ -15,7 +15,7 @@ public enum EncounterIntent {
   HOLD_STAGE,
   /** Intercept and block an opposing robot along its predicted scoring path or defense corridor. */
   DEFEND_INTERCEPT,
-  /** Proactively retreat >= 1.83 m to clear an active FRC 3-second pin count. */
+  /** Proactively retreat by the season file's pin distance to clear an active FRC 3-second pin count. */
   DEFEND_PIN_RETREAT,
   /** No viable offensive or defensive target currently exists. */
   IDLE

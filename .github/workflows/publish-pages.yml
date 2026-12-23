@@ -24,6 +24,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Check docs, diagrams & vendordep
+        run: sh scripts/check-docs-and-vendordep.sh
+
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
@@ -35,6 +38,11 @@ jobs:
 
       - name: Verify formatting, compile, test & stage GitHub Pages site
         run: ./gradlew spotlessCheck test stagePagesSite && ./gradlew test --tests "*FullMatchSoakAndBrownoutTest" --rerun-tasks -Dorg.gradle.jvmargs="-Xmx256m"
+
+      - name: Check that the site holds the library files the vendordep points to
+        run: |
+          git diff --exit-code -- vendordeps/yaece_commands3.json
+          test -n "$(find build/pages/maven/releases/io/github/holyartist31656/yaece -name '*.jar')"
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')

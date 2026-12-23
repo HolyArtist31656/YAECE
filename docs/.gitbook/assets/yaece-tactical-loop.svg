@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="yaece-tactical-loop-title yaece-tactical-loop-desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="yaece-tactical-loop-title">One 20 ms tick of YAECE</title>
+  <desc id="yaece-tactical-loop-desc">Four boxes in a loop. One: your robot code sends the robot pose and what the cameras see. Two: the world model, step(now), remembers pieces and robots. Three: decisions, what to do next and whether to shoot now. Four: your commands drive, collect, shoot or defend. Then the next tick starts.</desc>
+  <defs>
+    <marker id="yaece-tactical-loop-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="480" fill="#0b0f17"/>
+  <text x="40" y="48" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="start">One 20 ms tick of YAECE</text>
+  <path d="M360 164 H440" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yaece-tactical-loop-arrow)"/>
+  <path d="M600 248 V288" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yaece-tactical-loop-arrow)"/>
+  <path d="M440 372 H360" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yaece-tactical-loop-arrow)"/>
+  <path d="M200 288 V248" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yaece-tactical-loop-arrow)"/>
+  <rect x="40" y="80" width="320" height="168" rx="6" fill="#0b0f17"/>
+  <rect x="40" y="80" width="320" height="168" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <circle cx="80" cy="124" r="20" fill="#334155"/>
+  <text x="80" y="132" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="middle">1</text>
+  <text x="112" y="133" font-size="26" font-weight="700" fill="#f1f5f9" text-anchor="start">Your sensors</text>
+  <text x="60" y="184" font-size="22" font-weight="400" fill="#cbd5e1" text-anchor="start">Robot position,</text>
+  <text x="60" y="216" font-size="22" font-weight="400" fill="#cbd5e1" text-anchor="start">pieces, other robots</text>
+  <rect x="440" y="80" width="320" height="168" rx="6" fill="#0b0f17"/>
+  <rect x="440" y="80" width="320" height="168" rx="6" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="480" cy="124" r="20" fill="#f59e0b"/>
+  <text x="480" y="132" font-size="22" font-weight="700" fill="#0b0f17" text-anchor="middle">2</text>
+  <text x="512" y="133" font-size="26" font-weight="700" fill="#f59e0b" text-anchor="start">World model</text>
+  <text x="460" y="184" font-size="22" font-weight="400" fill="#cbd5e1" text-anchor="start">Remembers the field</text>
+  <text x="460" y="216" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">step(now)</text>
+  <rect x="440" y="288" width="320" height="168" rx="6" fill="#0b0f17"/>
+  <rect x="440" y="288" width="320" height="168" rx="6" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="480" cy="332" r="20" fill="#f59e0b"/>
+  <text x="480" y="340" font-size="22" font-weight="700" fill="#0b0f17" text-anchor="middle">3</text>
+  <text x="512" y="341" font-size="26" font-weight="700" fill="#f59e0b" text-anchor="start">Decisions</text>
+  <text x="460" y="392" font-size="22" font-weight="400" fill="#cbd5e1" text-anchor="start">What should we do next?</text>
+  <text x="460" y="424" font-size="22" font-weight="400" fill="#cbd5e1" text-anchor="start">Can we shoot now?</text>
+  <rect x="40" y="288" width="320" height="168" rx="6" fill="#0b0f17"/>
+  <rect x="40" y="288" width="320" height="168" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <circle cx="80" cy="332" r="20" fill="#334155"/>
+  <text x="80" y="340" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="middle">4</text>
+  <text x="112" y="341" font-size="26" font-weight="700" fill="#f1f5f9" text-anchor="start">Your commands</text>
+  <text x="60" y="392" font-size="22" font-weight="400" fill="#cbd5e1" text-anchor="start">Drive, collect,</text>
+  <text x="60" y="424" font-size="22" font-weight="400" fill="#cbd5e1" text-anchor="start">shoot or defend</text>
+</svg>

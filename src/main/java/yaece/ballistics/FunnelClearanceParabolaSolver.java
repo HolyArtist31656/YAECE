@@ -30,7 +30,8 @@ public final class FunnelClearanceParabolaSolver {
    * @param horizontalVelocityMps Constant horizontal velocity component in m/s.
    * @param verticalVelocityMps Initial vertical velocity component in m/s.
    * @param timeOfFlightSec Horizontal time of flight from muzzle to target center in seconds.
-   * @param entryAngleRad Trajectory angle at the target center in radians (negative = descending).
+   * @param entryAngleRad Trajectory angle at the target center in radians (negative =
+   *     descending; positive = still rising).
    * @param apexHeightMeters Peak trajectory height in meters.
    */
   public record FunnelClearanceSolution(

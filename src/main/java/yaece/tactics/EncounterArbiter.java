@@ -27,7 +27,7 @@ import yaece.world.TrackedRobot;
 import yaece.world.WorldSnapshot;
 
 /**
- * 20–50 Hz receding-horizon tactical arbiter deciding between {@link EncounterIntent#SCORE}, {@link
+ * 20-50 Hz receding-horizon tactical arbiter deciding between {@link EncounterIntent#SCORE}, {@link
  * EncounterIntent#GATHER}, {@link EncounterIntent#HOLD_STAGE}, and on-the-fly {@link
  * PlayMode#DEFENSE}.
  *

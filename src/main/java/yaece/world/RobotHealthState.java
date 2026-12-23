@@ -4,8 +4,8 @@
 package yaece.world;
 
 /**
- * Optional real-time chassis and power health inputs fed into {@link FieldWorldModel} and {@link
- * yaece.tactics.YaeceEngine} from drivetrain odometry, IMU skid/tilt detectors, or battery brownout
+ * Optional real-time chassis and power health inputs. {@link yaece.tactics.YaeceEngine} stores the
+ * latest one, but its decisions do not use it yet. The values can come from drivetrain odometry, IMU skid/tilt detectors, or battery brownout
  * monitors.
  *
  * @param odometryConfidence normalized pose-estimate trust in {@code [0.0, 1.0]}

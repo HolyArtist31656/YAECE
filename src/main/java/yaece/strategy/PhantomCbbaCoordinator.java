@@ -11,8 +11,9 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Zero-radio deterministic Phantom Consensus-Based Bundle Algorithm (CBBA) alliance task
- * coordinator.
+ * Zero-radio deterministic alliance task coordinator, inspired by the Consensus-Based Bundle
+ * Algorithm (CBBA). It makes one greedy pass over the bids, highest score first, and gives each robot
+ * at most one task.
  *
  * <p>Because FRC prohibits robot-to-robot radio communication during matches, each allied robot
  * executes this identical deterministic solver on shared observations (FMS match state, tracked

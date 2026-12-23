@@ -13,10 +13,10 @@ import java.util.Set;
 /**
  * OctoMap-inspired clamped log-odds occupancy table for live scored-element slot tracking.
  *
- * <p>With default parameters ({@code p_hit = 0.70} → {@code +0.847}, {@code p_miss = 0.40} → {@code
- * -0.405}, clamped to probabilities {@code [0.12, 0.97]}), a saturated occupied slot flips back to
- * free after ~9 consecutive ray misses—preventing stale ghost pieces from lingering in tactical
- * arbitration.
+ * <p>With default parameters ({@code p_hit = 0.70} is {@code +0.847}, {@code p_miss = 0.40} is {@code
+ * -0.405}, clamped to probabilities {@code [0.12, 0.97]}), a saturated occupied slot stops counting
+ * as occupied after 8 consecutive misses and counts as free after 11. This keeps stale ghost pieces
+ * from lingering in tactical arbitration.
  */
 public final class SlotOccupancyGrid {
   public static final double DEFAULT_P_HIT = 0.70;
