@@ -19,7 +19,7 @@ Yet Another Encounter Control Engine (`HolyArtist31656/YAECE`): Java 25, WPILib 
 
 ## WPILib 2027 alpha-8 and safety rules
 
-- Keep `frcYear: "2027_alpha7"` and `groupId: "io.github.holyartist31656.yaece"` in `vendordeps/yaece_commands3.json`.
+- Keep `wpilibVersion: "2027.1-1"` and `groupId: "io.github.holyartist31656.yaece"` in `vendordeps/yaece_commands3.json`.
 - `Timer.getTimestamp()` is seconds; `RobotController.getTime()` and NT4 timestamps are nanoseconds; camera latency is milliseconds. Never mix timebases.
 - Never act on stale or disconnected sensor frames: guard `CoprocessorLinkWatchdog`, `FieldWorldModel` out-of-order timestamps, and `Double.isFinite(...)` on all external inputs.
 - Hard-stop hardware checks (`HardwareStampedParams`, `PreMatchSelfTest`, `PitActuationSelfTest`) must fail closed on invalid or null inputs.

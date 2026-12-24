@@ -38,7 +38,10 @@ class VendordepManifestTest {
         json.contains("\"version\": \"" + expectedVersion + "\""),
         "vendordep version must match yaeceVersion in gradle.properties");
     assertTrue(
-        json.contains("\"frcYear\": \"2027_alpha7\""),
-        "vendordep frcYear must match GradleRIO 2027.0.0-alpha-8 requirement");
+        json.contains("\"wpilibVersion\": \"2027.1-1\""),
+        "vendordep wpilibVersion must match GradleRIO 2027.1-1.0-beta requirement");
+    assertFalse(
+        json.contains("\"wpilibYear\"") || json.contains("\"frcYear\""),
+        "GradleRIO 2027.1-1.0-beta refuses a vendordep that still has wpilibYear");
   }
 }
