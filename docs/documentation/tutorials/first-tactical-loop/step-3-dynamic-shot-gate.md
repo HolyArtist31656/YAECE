@@ -109,7 +109,7 @@ Start it when teleop starts:
 
 ```java
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
     Scheduler.getDefault().schedule(feeder.feedWhenReady());
   }
 ```

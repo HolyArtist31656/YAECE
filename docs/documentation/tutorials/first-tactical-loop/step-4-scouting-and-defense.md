@@ -199,7 +199,7 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
     Scheduler.getDefault().schedule(feeder.feedWhenReady());
   }
 

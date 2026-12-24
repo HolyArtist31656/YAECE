@@ -47,7 +47,7 @@ public class RobotContainer {
           decision -> drive.driveTo(decision.targetPose3d().toPose2d()), // defend
           null); // nothing to stow
 
-  /** Call this from teleopInit(). */
+  /** Call this from teleopStart(). */
   public void bindButtons() {
     bindings.bindOnce("autopilot", () -> driver.faceDown().onTrue(autopilot()));
   }
@@ -98,7 +98,7 @@ In `robotPeriodic()`, do these in order:
 {% step %}
 ### Bind each button once
 
-`teleopInit()` runs again each time you enable the robot. Without `CommandBindingGuard`, the button would be bound again too.
+`teleopStart()` runs again each time you enable the robot. Without `CommandBindingGuard`, the button would be bound again too.
 
 **Check it:** Disable and enable the robot three times. `bindings.getBoundKeys()` still has one entry.
 
