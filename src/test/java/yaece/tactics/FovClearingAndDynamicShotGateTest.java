@@ -37,23 +37,27 @@ class FovClearingAndDynamicShotGateTest {
     FieldWorldModel.CameraFovSpec frontCam =
         FieldWorldModel.CameraFovSpec.of("FrontIntakeCam", new Transform3d(), 70.0, 0.4, 5.0);
 
-    // Ego at (2.0, 4.0) facing +X (yaw = 0)
-    world.updateEgoPose(new Pose3d(new Translation3d(2.0, 4.0, 0.0), Rotation3d.ZERO), 1.00);
-    // Piece A: directly in front at (4.0, 4.0) -> inside unoccluded FOV
-    // Piece B: behind robot at (0.8, 4.0) -> outside FOV
-    // Piece C: at (5.5, 5.4) -> inside FOV, occluded by opponent robot at (3.75, 4.7)
+    // Ego at (6.27, 0.035) facing -X (yaw = 180 deg)
+    world.updateEgoPose(
+        new Pose3d(new Translation3d(6.27, 0.035, 0.0), new Rotation3d(0.0, 0.0, Math.PI)), 1.00);
+    // Piece A: directly in front at (4.27, 0.035) -> inside unoccluded FOV
+    // Piece B: behind robot at (7.47, 0.035) -> outside FOV
+    // Piece C: at (2.77, -1.365) -> inside FOV, occluded by opponent robot at (4.52, -0.665)
     world.addGamePieceObservations(
         List.of(
             GamePieceObservation6DoF.field6DoF(
-                0, new Pose3d(new Translation3d(4.0, 4.0, 0.06), Rotation3d.ZERO), 0.95, 1.00),
+                0, new Pose3d(new Translation3d(4.27, 0.035, 0.06), Rotation3d.ZERO), 0.95, 1.00),
             GamePieceObservation6DoF.field6DoF(
-                0, new Pose3d(new Translation3d(0.8, 4.0, 0.06), Rotation3d.ZERO), 0.95, 1.00),
+                0, new Pose3d(new Translation3d(7.47, 0.035, 0.06), Rotation3d.ZERO), 0.95, 1.00),
             GamePieceObservation6DoF.field6DoF(
-                0, new Pose3d(new Translation3d(5.5, 5.4, 0.06), Rotation3d.ZERO), 0.95, 1.00)));
+                0,
+                new Pose3d(new Translation3d(2.77, -1.365, 0.06), Rotation3d.ZERO),
+                0.95,
+                1.00)));
     world.addRobotObservations(
         List.of(
             RobotObservation.fieldRobot(
-                new Pose3d(new Translation3d(3.75, 4.7, 0.0), Rotation3d.ZERO),
+                new Pose3d(new Translation3d(4.52, -0.665, 0.0), Rotation3d.ZERO),
                 RobotAffiliation.OPPONENT,
                 0.95,
                 1.00)));
@@ -61,25 +65,27 @@ class FovClearingAndDynamicShotGateTest {
     assertEquals(3, snap0.gamePieces().size());
 
     // Frame 1 empty: single missed frame must NOT prematurely prune Piece A
-    world.updateEgoPose(new Pose3d(new Translation3d(2.0, 4.0, 0.0), Rotation3d.ZERO), 1.02);
+    world.updateEgoPose(
+        new Pose3d(new Translation3d(6.27, 0.035, 0.0), new Rotation3d(0.0, 0.0, Math.PI)), 1.02);
     world.recordEmptyCameraObservation(frontCam, 1.02);
     WorldSnapshot snap1 = world.step(1.02);
     assertEquals(3, snap1.gamePieces().size(), "Single missed frame should not prune yet");
 
     // Frame 2 empty (40 ms later): Piece A (unoccluded inside FOV) clears immediately,
     // while Piece B (outside FOV) and Piece C (occluded by opponent) remain tracked!
-    world.updateEgoPose(new Pose3d(new Translation3d(2.0, 4.0, 0.0), Rotation3d.ZERO), 1.04);
+    world.updateEgoPose(
+        new Pose3d(new Translation3d(6.27, 0.035, 0.0), new Rotation3d(0.0, 0.0, Math.PI)), 1.04);
     world.recordEmptyCameraObservation(frontCam, 1.04);
     WorldSnapshot snap2 = world.step(1.04);
     assertEquals(2, snap2.gamePieces().size());
     assertTrue(
-        snap2.gamePieces().stream().noneMatch(p -> Math.abs(p.pose3d().getX() - 4.0) < 0.25),
+        snap2.gamePieces().stream().noneMatch(p -> Math.abs(p.pose3d().getX() - 4.27) < 0.25),
         "Unoccluded in-FOV Piece A should have cleared after 2 empty frames");
     assertTrue(
-        snap2.gamePieces().stream().anyMatch(p -> Math.abs(p.pose3d().getX() - 0.8) < 0.25),
+        snap2.gamePieces().stream().anyMatch(p -> Math.abs(p.pose3d().getX() - 7.47) < 0.25),
         "Out-of-FOV Piece B should remain tracked");
     assertTrue(
-        snap2.gamePieces().stream().anyMatch(p -> Math.abs(p.pose3d().getX() - 5.5) < 0.25),
+        snap2.gamePieces().stream().anyMatch(p -> Math.abs(p.pose3d().getX() - 2.77) < 0.25),
         "Occluded Piece C should remain tracked");
   }
 

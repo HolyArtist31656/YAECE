@@ -48,26 +48,26 @@ class TacticalCycleAndShuttleArbiterTest {
   @Test
   void targetLockTracksRollingBallBlacklistsTimedOutPocketAndSkipsTightCorner() {
     TacticalCycleArbiter arbiter = new TacticalCycleArbiter();
-    Translation2d ego = new Translation2d(5.0, 4.0);
-    Translation2d cornerBall = new Translation2d(0.10, 0.10);
-    Translation2d ballA = new Translation2d(6.0, 4.0);
-    Translation2d ballB = new Translation2d(8.0, 5.0);
+    Translation2d ego = new Translation2d(3.27, 0.105);
+    Translation2d cornerBall = new Translation2d(8.17, 4.005);
+    Translation2d ballA = new Translation2d(2.27, 0.105);
+    Translation2d ballB = new Translation2d(0.27, -0.895);
 
     // Picks ballA (skips tight corner ball)
     Optional<Translation2d> t0 =
         arbiter.selectLockedTarget(
-            ego, 2.0, 0.0, List.of(cornerBall, ballA, ballB), 0.0, 16.54, 8.21);
+            ego, -2.0, 0.0, List.of(cornerBall, ballA, ballB), 0.0, 16.54, 8.21);
     assertEquals(Optional.of(ballA), t0);
 
     // Tracks ballA as it rolls 0.45 m away (within 0.95 m tracking radius)
-    Translation2d ballARolled = new Translation2d(6.45, 4.0);
+    Translation2d ballARolled = new Translation2d(1.82, 0.105);
     Optional<Translation2d> t1 =
-        arbiter.selectLockedTarget(ego, 2.0, 0.0, List.of(ballARolled, ballB), 1.0, 16.54, 8.21);
+        arbiter.selectLockedTarget(ego, -2.0, 0.0, List.of(ballARolled, ballB), 1.0, 16.54, 8.21);
     assertEquals(Optional.of(ballARolled), t1);
 
     // After 2.4 s lock timeout, blacklists ballA's pocket for 8 s and switches to ballB
     Optional<Translation2d> t2 =
-        arbiter.selectLockedTarget(ego, 2.0, 0.0, List.of(ballARolled, ballB), 3.0, 16.54, 8.21);
+        arbiter.selectLockedTarget(ego, -2.0, 0.0, List.of(ballARolled, ballB), 3.0, 16.54, 8.21);
     assertEquals(Optional.of(ballB), t2);
   }
 

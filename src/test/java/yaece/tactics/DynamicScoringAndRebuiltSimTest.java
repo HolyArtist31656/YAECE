@@ -31,11 +31,14 @@ class DynamicScoringAndRebuiltSimTest {
         SeasonConfig.fromClasspathResource("/yaece/seasons/season_2026_rebuilt.json");
     YaeceEngine engine = YaeceEngine.builder(rebuilt).withAlliance(AllianceSide.BLUE).build();
 
-    engine.updateEgoPose(new Pose3d(new Translation3d(3.5, 4.0, 0.0), new Rotation3d()), 35.0);
+    engine.updateEgoPose(new Pose3d(new Translation3d(4.77, 0.035, 0.0), new Rotation3d()), 35.0);
     engine.feedGamePieces(
         List.of(
             GamePieceObservation6DoF.field6DoF(
-                0, new Pose3d(new Translation3d(6.2, 4.0, 0.075), new Rotation3d()), 0.95, 35.0)));
+                0,
+                new Pose3d(new Translation3d(2.07, 0.035, 0.075), new Rotation3d()),
+                0.95,
+                35.0)));
 
     // 1. Shift 1: Blue HUB is INACTIVE (15s remaining until open) -> never score, gather FUEL
     // instead!
@@ -62,7 +65,7 @@ class DynamicScoringAndRebuiltSimTest {
     assertEquals(EncounterIntent.SCORE, activeRec.intent());
 
     // 4. Closing-window guard: only 0.2s left on active HUB while 4.5m away -> refuses dead sprint!
-    engine.updateEgoPose(new Pose3d(new Translation3d(7.2, 4.0, 0.0), new Rotation3d()), 74.8);
+    engine.updateEgoPose(new Pose3d(new Translation3d(1.07, 0.035, 0.0), new Rotation3d()), 74.8);
     engine.setDynamicKeyTimeRemaining("hub_active", 0.2);
     TacticalRecommendation closingRec =
         engine.updateAndEvaluate(
@@ -129,7 +132,7 @@ class DynamicScoringAndRebuiltSimTest {
         """;
     SeasonConfig cfg = SeasonConfig.fromJsonString(amplifiedJson);
     YaeceEngine engine = YaeceEngine.builder(cfg).build();
-    engine.updateEgoPose(new Pose3d(new Translation3d(3.0, 4.0, 0.0), new Rotation3d()), 50.0);
+    engine.updateEgoPose(new Pose3d(new Translation3d(5.27, 0.035, 0.0), new Rotation3d()), 50.0);
 
     // Mid-match (elapsed=50s): standard_high (4 pts) beats low_site (2 pts)
     TacticalRecommendation mid =
@@ -161,30 +164,30 @@ class DynamicScoringAndRebuiltSimTest {
     engine.setOptimizationObjective(OptimizationObjective.RANKING_POINTS);
 
     // Feed 6-robot field + 20 Neutral Zone FUEL at Endgame (t=140s, 20s remaining -> G420 active!)
-    engine.updateEgoPose(new Pose3d(new Translation3d(12.0, 4.0, 0.0), new Rotation3d()), 140.0);
+    engine.updateEgoPose(new Pose3d(new Translation3d(-3.73, 0.035, 0.0), new Rotation3d()), 140.0);
     List<GamePieceObservation6DoF> fuelField = new ArrayList<>();
     for (int i = 0; i < 20; i++) {
       fuelField.add(
           GamePieceObservation6DoF.field6DoF(
               0,
               new Pose3d(
-                  new Translation3d(7.0 + (i % 4) * 0.6, 1.5 + (i / 4) * 1.1, 0.075),
+                  new Translation3d(1.27 - (i % 4) * 0.6, 2.535 - (i / 4) * 1.1, 0.075),
                   new Rotation3d()),
               0.9,
               140.0));
     }
     engine.feedGamePieces(fuelField);
 
-    // Red #1 climbing inside Red Tower G420 zone [14.90..16.54, 2.95..5.12]
+    // Red #1 climbing inside Red Tower G420 zone [-8.27..-6.63, -1.085..1.085]
     engine.feedRobots(
         List.of(
             RobotObservation.fieldRobot(
-                new Pose3d(new Translation3d(15.2, 4.0, 0.0), new Rotation3d()),
+                new Pose3d(new Translation3d(-6.93, 0.035, 0.0), new Rotation3d()),
                 RobotAffiliation.OPPONENT,
                 0.95,
                 140.0)));
 
-    // Switch to DEFENSE in Endgame -> must clamp outside G420 zone (x <= 14.90 - 0.90 = 14.00)
+    // Switch to DEFENSE in Endgame -> must clamp outside G420 zone (x >= -6.63 + 0.90 = -5.73)
     engine.setPlayMode(PlayMode.DEFENSE);
     engine.setDefenseStrategyMode(DefenseStrategyMode.HIGHEST_THREAT);
     TacticalRecommendation endDef =
@@ -192,7 +195,7 @@ class DynamicScoringAndRebuiltSimTest {
     assertEquals(EncounterIntent.DEFEND_INTERCEPT, endDef.intent());
     assertTrue(endDef.stowMechanisms());
     assertTrue(
-        endDef.targetPose3d().getX() <= 14.05,
+        endDef.targetPose3d().getX() >= -5.78,
         "Expected G420 Endgame clamp outside Red Tower, got x=" + endDef.targetPose3d().getX());
   }
 }

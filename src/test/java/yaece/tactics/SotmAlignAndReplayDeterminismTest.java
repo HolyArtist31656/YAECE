@@ -129,15 +129,15 @@ class SotmAlignAndReplayDeterminismTest {
       double t = 1.0 + i * 0.02;
       double rem = 120.0 - i * 0.02;
       boolean hubActive = i < 8;
-      Pose3d ego = new Pose3d(2.5 + i * 0.03, 4.0, 0.0, new Rotation3d());
+      Pose3d ego = new Pose3d(5.77 - i * 0.03, 0.035, 0.0, new Rotation3d());
       List<GamePieceObservation6DoF> pieces =
           List.of(
               GamePieceObservation6DoF.field6DoF(
-                  0, new Pose3d(6.5, 3.2, 0.075, new Rotation3d()), 0.94, t));
+                  0, new Pose3d(1.77, 0.835, 0.075, new Rotation3d()), 0.94, t));
       List<RobotObservation> robots =
           List.of(
               RobotObservation.fieldRobot(
-                  new Pose3d(11.0, 4.5, 0.0, new Rotation3d()),
+                  new Pose3d(-2.73, -0.465, 0.0, new Rotation3d()),
                   RobotAffiliation.OPPONENT,
                   0.92,
                   t));

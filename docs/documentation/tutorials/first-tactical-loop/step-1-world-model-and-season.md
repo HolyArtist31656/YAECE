@@ -32,8 +32,10 @@ import yaece.world.WorldSnapshot;
 
 public class Robot extends TimedRobot {
   // Made-up positions in meters, so that this works without a real robot.
-  private static final Pose3d ROBOT = new Pose3d(3.0, 6.0, 0.0, new Rotation3d());
-  private static final Pose3d BALL = new Pose3d(5.0, 6.0, 0.12, new Rotation3d());
+  // Math.PI turns the robot toward the Red wall.
+  private static final Pose3d ROBOT =
+      new Pose3d(5.0, -2.0, 0.0, new Rotation3d(0.0, 0.0, Math.PI));
+  private static final Pose3d BALL = new Pose3d(3.0, -2.0, 0.12, new Rotation3d());
 
   private final SeasonConfig season =
       SeasonConfig.fromClasspathResource("/yaece/seasons/sample_2027_template.json");

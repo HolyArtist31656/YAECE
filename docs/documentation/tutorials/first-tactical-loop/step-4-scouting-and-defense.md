@@ -28,7 +28,7 @@ import yaece.world.TrackedRobot;
 Add a second opponent below `OPPONENT_A`:
 
 ```java
-  private static final Pose3d OPPONENT_B = new Pose3d(12.0, 5.5, 0.0, new Rotation3d());
+  private static final Pose3d OPPONENT_B = new Pose3d(-4.0, -1.5, 0.0, new Rotation3d());
 ```
 
 In `updateWorld`, report both opponents:
@@ -92,7 +92,7 @@ A camera sees robots, but it does not know their team numbers. You have to say w
 
 ```java
     for (TrackedRobot opponent : snapshot.opponents()) {
-      int team = opponent.pose3d().getX() < 10.0 ? 9991 : 9992;
+      int team = opponent.pose3d().getX() > -2.0 ? 9991 : 9992;
       scouting.bindTrackToTeam(opponent.trackId(), team);
     }
 ```
@@ -148,12 +148,14 @@ import yaece.world.WorldSnapshot;
 
 public class Robot extends TimedRobot {
   // Made-up positions in meters, so that this works without a real robot.
-  private static final Pose3d ROBOT = new Pose3d(3.0, 6.0, 0.0, new Rotation3d());
-  private static final Pose3d BALL = new Pose3d(5.0, 6.0, 0.12, new Rotation3d());
-  private static final Pose3d OPPONENT_A = new Pose3d(9.0, 2.0, 0.0, new Rotation3d());
-  private static final Pose3d OPPONENT_B = new Pose3d(12.0, 5.5, 0.0, new Rotation3d());
+  // Math.PI turns the robot toward the Red wall.
+  private static final Pose3d ROBOT =
+      new Pose3d(5.0, -2.0, 0.0, new Rotation3d(0.0, 0.0, Math.PI));
+  private static final Pose3d BALL = new Pose3d(3.0, -2.0, 0.12, new Rotation3d());
+  private static final Pose3d OPPONENT_A = new Pose3d(-1.0, 2.0, 0.0, new Rotation3d());
+  private static final Pose3d OPPONENT_B = new Pose3d(-4.0, -1.5, 0.0, new Rotation3d());
   private static final Pose3d SHOOTING_SPOT =
-      new Pose3d(3.0, 6.0, 0.0, new Rotation3d(0.0, 0.0, Math.toRadians(5.0)));
+      new Pose3d(5.0, -2.0, 0.0, new Rotation3d(0.0, 0.0, Math.toRadians(185.0)));
   private static final double GOAL_DISTANCE = 3.0;
 
   private final SeasonConfig season =
@@ -197,7 +199,7 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
     Scheduler.getDefault().schedule(feeder.feedWhenReady());
   }
 
@@ -239,7 +241,7 @@ public class Robot extends TimedRobot {
 
   private TacticalRecommendation planDefense(WorldSnapshot snapshot) {
     for (TrackedRobot opponent : snapshot.opponents()) {
-      int team = opponent.pose3d().getX() < 10.0 ? 9991 : 9992;
+      int team = opponent.pose3d().getX() > -2.0 ? 9991 : 9992;
       scouting.bindTrackToTeam(opponent.trackId(), team);
     }
     return defense.evaluate(

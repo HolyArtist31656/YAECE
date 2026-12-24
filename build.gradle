@@ -8,7 +8,7 @@ group = property('yaeceGroup')
 version = property('yaeceVersion')
 
 def wpilibVersion = property('wpilibVersion')
-def wpilibYear = property('wpilibYear')
+def vendordepWpilibVersion = property('vendordepWpilibVersion')
 def githubOwner = property('githubOwner')
 def githubRepo = property('githubRepo')
 def artifactIdName = property('yaeceArtifactId')
@@ -35,7 +35,7 @@ repositories {
 }
 
 dependencies {
-  // Zero third-party runtime JARs: compile strictly against WPILib 2027_alpha8.
+  // Zero third-party runtime JARs: compile strictly against WPILib 2027.1.
   compileOnly "org.wpilib.wpimath:wpimath-java:${wpilibVersion}"
   compileOnly "org.wpilib.wpiunits:wpiunits-java:${wpilibVersion}"
   compileOnly "org.wpilib.wpiutil:wpiutil-java:${wpilibVersion}"
@@ -43,6 +43,7 @@ dependencies {
   compileOnly "org.wpilib.wpilibj:wpilibj-java:${wpilibVersion}"
   compileOnly "org.wpilib.ntcore:ntcore-java:${wpilibVersion}"
   compileOnly "org.wpilib:commandsv3-java:${wpilibVersion}"
+  compileOnly "org.wpilib.tunables:tunables-java:${wpilibVersion}"
 
   // JUnit 5 test suite + WPILib on test classpath
   testImplementation platform('org.junit:junit-bom:5.11.4')
@@ -57,6 +58,7 @@ dependencies {
   testImplementation "org.wpilib.wpilibj:wpilibj-java:${wpilibVersion}"
   testImplementation "org.wpilib.ntcore:ntcore-java:${wpilibVersion}"
   testImplementation "org.wpilib:commandsv3-java:${wpilibVersion}"
+  testImplementation "org.wpilib.tunables:tunables-java:${wpilibVersion}"
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -129,8 +131,7 @@ tasks.register('generateVendordepJson') {
   "fileName": "yaece_commands3.json",
   "name": "YAECE (Yet Another Encounter Control Engine - Commands v3)",
   "version": "${version}",
-  "frcYear": "${wpilibYear}",
-  "wpilibYear": "${wpilibYear}",
+  "wpilibVersion": "${vendordepWpilibVersion}",
   "uuid": "7d9c4b2e-5f81-4a3c-9e62-218100002027",
   "mavenUrls": [
     "${pagesBaseUrl}/maven/releases/"

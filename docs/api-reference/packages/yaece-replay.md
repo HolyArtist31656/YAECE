@@ -53,6 +53,8 @@ Keeps recent ticks in memory and saves them as **JSONL**: one JSON object per li
 
 Numbers are saved with 4 decimals, so times are rounded to 0.0001 s. A `NaN` value makes a line that cannot be read back.
 
+Positions start at the field center. The file does not store which origin it uses. Files recorded with a Blue corner origin load without an error, but their positions are wrong.
+
 ## RecordedTick
 
 * **`fpgaTimestampSec`** (`double`): Loop time in seconds.

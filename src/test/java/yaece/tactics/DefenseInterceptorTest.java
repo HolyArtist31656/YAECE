@@ -32,14 +32,15 @@ class DefenseInterceptorTest {
         SeasonConfig.fromClasspathResource("/yaece/seasons/sample_2027_template.json");
     DefenseInterceptor def = new DefenseInterceptor(season, RobotKinematicsSpec.FRC_SWERVE_DEFAULT);
 
-    // Opponent moving right into opponent_tower_endgame zone [14.20..16.54, 2.50..5.57] during last
+    // Opponent moving in -X into opponent_tower_endgame zone [-8.27..-5.93, -1.535..1.535] during
+    // last
     // 20s
     TrackedRobot opp =
         new TrackedRobot(
             7,
             RobotAffiliation.OPPONENT,
-            new Pose3d(new Translation3d(13.5, 4.0, 0.0), new Rotation3d()),
-            2.5,
+            new Pose3d(new Translation3d(-5.23, 0.035, 0.0), new Rotation3d()),
+            -2.5,
             0.0,
             0.45,
             0.1,
@@ -50,7 +51,7 @@ class DefenseInterceptorTest {
     WorldSnapshot world =
         new WorldSnapshot(
             130.0,
-            new Pose3d(new Translation3d(11.0, 4.0, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(-2.73, 0.035, 0.0), new Rotation3d()),
             0.0,
             0.0,
             List.of(),
@@ -69,9 +70,9 @@ class DefenseInterceptorTest {
     assertEquals(EncounterIntent.DEFEND_INTERCEPT, rec.intent());
     assertTrue(rec.stowMechanisms());
     Translation2d targetXy = rec.targetPose3d().getTranslation().toTranslation2d();
-    // Must stay outside X=14.20 minus bumper(0.45) + safetyBuffer(0.45) = 13.30
+    // Must stay outside X=-5.93 plus bumper(0.45) + safetyBuffer(0.45) = -5.03
     assertTrue(
-        targetXy.getX() <= 13.35,
+        targetXy.getX() >= -5.08,
         "Expected intercept clamped outside Endgame zone, got x=" + targetXy.getX());
   }
 
@@ -85,7 +86,7 @@ class DefenseInterceptorTest {
         new TrackedRobot(
             3,
             RobotAffiliation.OPPONENT,
-            new Pose3d(new Translation3d(10.0, 6.0, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(-1.73, -1.965, 0.0), new Rotation3d()),
             0.0,
             0.0,
             0.45,
@@ -101,7 +102,7 @@ class DefenseInterceptorTest {
     WorldSnapshot pinnedWorld =
         new WorldSnapshot(
             50.0,
-            new Pose3d(new Translation3d(9.0, 6.0, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(-0.73, -1.965, 0.0), new Rotation3d()),
             0.0,
             0.0,
             List.of(),
@@ -122,14 +123,14 @@ class DefenseInterceptorTest {
                 .targetPose3d()
                 .getTranslation()
                 .toTranslation2d()
-                .getDistance(new Translation2d(10.0, 6.0))
+                .getDistance(new Translation2d(-1.73, -1.965))
             >= 2.5);
 
     // 2. No pin + comfortable projected lead (+30 pts) -> AUTO_ADAPTIVE chooses ZONE_DEFENSE
     WorldSnapshot clearWorld =
         new WorldSnapshot(
             55.0,
-            new Pose3d(new Translation3d(9.0, 6.0, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(-0.73, -1.965, 0.0), new Rotation3d()),
             0.0,
             0.0,
             List.of(),

@@ -108,8 +108,8 @@ class ScoutingDefenseAndRosterTest {
         new TrackedRobot(
             10,
             RobotAffiliation.OPPONENT,
-            new Pose3d(new Translation3d(8.0, 4.0, 0.0), Rotation3d.ZERO),
-            2.5,
+            new Pose3d(new Translation3d(0.27, 0.035, 0.0), Rotation3d.ZERO),
+            -2.5,
             0.0,
             0.45,
             0.1,
@@ -120,7 +120,7 @@ class ScoutingDefenseAndRosterTest {
     WorldSnapshot noAllyWorld =
         new WorldSnapshot(
             50.0,
-            new Pose3d(new Translation3d(7.0, 4.0, 0.0), Rotation3d.ZERO),
+            new Pose3d(new Translation3d(1.27, 0.035, 0.0), Rotation3d.ZERO),
             0.0,
             0.0,
             List.of(),
@@ -143,8 +143,8 @@ class ScoutingDefenseAndRosterTest {
         new TrackedRobot(
             20,
             RobotAffiliation.ALLY,
-            new Pose3d(new Translation3d(baseXy.getX() - 0.5, baseXy.getY(), 0.0), Rotation3d.ZERO),
-            2.0,
+            new Pose3d(new Translation3d(baseXy.getX() + 0.5, baseXy.getY(), 0.0), Rotation3d.ZERO),
+            -2.0,
             0.0,
             0.45,
             0.1,
@@ -155,7 +155,7 @@ class ScoutingDefenseAndRosterTest {
     WorldSnapshot withAllyWorld =
         new WorldSnapshot(
             50.0,
-            new Pose3d(new Translation3d(7.0, 4.0, 0.0), Rotation3d.ZERO),
+            new Pose3d(new Translation3d(1.27, 0.035, 0.0), Rotation3d.ZERO),
             0.0,
             0.0,
             List.of(),
@@ -210,7 +210,8 @@ class ScoutingDefenseAndRosterTest {
                   1,
                   RobotAffiliation.OPPONENT,
                   new Pose3d(
-                      new Translation3d(rng.nextDouble(2.0, 14.0), rng.nextDouble(1.0, 7.0), 0.0),
+                      new Translation3d(
+                          rng.nextDouble(-5.73, 6.27), rng.nextDouble(-2.965, 3.035), 0.0),
                       Rotation3d.ZERO),
                   rng.nextDouble(-4.0, 4.0),
                   rng.nextDouble(-4.0, 4.0),
@@ -224,7 +225,8 @@ class ScoutingDefenseAndRosterTest {
                   2,
                   RobotAffiliation.OPPONENT,
                   new Pose3d(
-                      new Translation3d(rng.nextDouble(2.0, 14.0), rng.nextDouble(1.0, 7.0), 0.0),
+                      new Translation3d(
+                          rng.nextDouble(-5.73, 6.27), rng.nextDouble(-2.965, 3.035), 0.0),
                       Rotation3d.ZERO),
                   rng.nextDouble(-3.0, 3.0),
                   rng.nextDouble(-3.0, 3.0),
@@ -238,7 +240,8 @@ class ScoutingDefenseAndRosterTest {
                   3,
                   RobotAffiliation.ALLY,
                   new Pose3d(
-                      new Translation3d(rng.nextDouble(2.0, 14.0), rng.nextDouble(1.0, 7.0), 0.0),
+                      new Translation3d(
+                          rng.nextDouble(-5.73, 6.27), rng.nextDouble(-2.965, 3.035), 0.0),
                       Rotation3d.ZERO),
                   rng.nextDouble(-3.0, 3.0),
                   rng.nextDouble(-3.0, 3.0),
@@ -252,7 +255,8 @@ class ScoutingDefenseAndRosterTest {
           new WorldSnapshot(
               ts,
               new Pose3d(
-                  new Translation3d(rng.nextDouble(2.0, 14.0), rng.nextDouble(1.0, 7.0), 0.0),
+                  new Translation3d(
+                      rng.nextDouble(-5.73, 6.27), rng.nextDouble(-2.965, 3.035), 0.0),
                   Rotation3d.ZERO),
               0.0,
               0.0,
@@ -270,11 +274,11 @@ class ScoutingDefenseAndRosterTest {
       assertTrue(Double.isFinite(rec.targetPose3d().getX()));
       assertTrue(Double.isFinite(rec.targetPose3d().getY()));
       assertTrue(
-          rec.targetPose3d().getX() >= 0.0
-              && rec.targetPose3d().getX() <= season.fieldLengthMeters());
+          rec.targetPose3d().getX() >= -season.fieldLengthMeters() / 2.0
+              && rec.targetPose3d().getX() <= season.fieldLengthMeters() / 2.0);
       assertTrue(
-          rec.targetPose3d().getY() >= 0.0
-              && rec.targetPose3d().getY() <= season.fieldWidthMeters());
+          rec.targetPose3d().getY() >= -season.fieldWidthMeters() / 2.0
+              && rec.targetPose3d().getY() <= season.fieldWidthMeters() / 2.0);
     }
   }
 }

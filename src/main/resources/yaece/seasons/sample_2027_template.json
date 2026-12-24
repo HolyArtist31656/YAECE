@@ -3,6 +3,7 @@
   "seasonName": "FRC_2027_TEMPLATE",
   "fieldLengthMeters": 16.54,
   "fieldWidthMeters": 8.07,
+  "fieldFrame": "CENTER",
   "mirrorMode": "ROTATIONAL_180",
   "maxTotalHeldGamePieces": 2,
   "matchDurationSeconds": 150.0,
@@ -33,37 +34,37 @@
   "scoringSites": [
     {
       "id": "high_post_left",
-      "pose3d": [1.85, 5.50, 1.45, 0.0, 0.0, 0.0],
+      "pose3d": [6.42, -1.465, 1.45, 0.0, 0.0, 3.141592653589793],
       "approachOffsetMeters": [0.75, 0.0, -1.45, 0.0, 0.0, 3.141592653589793],
       "acceptedPieces": ["cylinder_core"],
       "autoPoints": 7.0,
       "teleopPoints": 5.0,
       "siteCapacity": 1,
-      "stagingHoldPose2d": [3.35, 5.50, 3.141592653589793],
+      "stagingHoldPose2d": [4.92, -1.465, 0.0],
       "tags": ["high_post"],
       "dynamicAvailabilityKey": ""
     },
     {
       "id": "high_post_right",
-      "pose3d": [1.85, 2.57, 1.45, 0.0, 0.0, 0.0],
+      "pose3d": [6.42, 1.465, 1.45, 0.0, 0.0, 3.141592653589793],
       "approachOffsetMeters": [0.75, 0.0, -1.45, 0.0, 0.0, 3.141592653589793],
       "acceptedPieces": ["cylinder_core"],
       "autoPoints": 7.0,
       "teleopPoints": 5.0,
       "siteCapacity": 1,
-      "stagingHoldPose2d": [3.35, 2.57, 3.141592653589793],
+      "stagingHoldPose2d": [4.92, 1.465, 0.0],
       "tags": ["high_post"],
       "dynamicAvailabilityKey": ""
     },
     {
       "id": "alliance_hub",
-      "pose3d": [1.10, 4.035, 2.10, 0.0, 0.0, 0.0],
+      "pose3d": [7.17, 0.00, 2.10, 0.0, 0.0, 3.141592653589793],
       "approachOffsetMeters": [1.80, 0.0, -2.10, 0.0, 0.0, 3.141592653589793],
       "acceptedPieces": ["fuel_sphere"],
       "autoPoints": 3.0,
       "teleopPoints": 2.0,
       "siteCapacity": -1,
-      "stagingHoldPose2d": [3.60, 4.035, 3.141592653589793],
+      "stagingHoldPose2d": [4.67, 0.00, 0.0],
       "tags": ["hub_fuel"],
       "dynamicAvailabilityKey": "hub_active"
     }
@@ -72,10 +73,10 @@
     {
       "id": "center_truss",
       "polygon2d": [
-        [7.80, 3.55],
-        [8.74, 3.55],
-        [8.74, 4.52],
-        [7.80, 4.52]
+        [0.47, 0.485],
+        [-0.47, 0.485],
+        [-0.47, -0.485],
+        [0.47, -0.485]
       ],
       "heightMeters": 2.20,
       "blocksVision": true,
@@ -84,10 +85,10 @@
     {
       "id": "blue_stage_pillar",
       "polygon2d": [
-        [4.50, 3.70],
-        [5.10, 3.70],
-        [5.10, 4.37],
-        [4.50, 4.37]
+        [3.77, 0.335],
+        [3.17, 0.335],
+        [3.17, -0.335],
+        [3.77, -0.335]
       ],
       "heightMeters": 1.95,
       "blocksVision": true,
@@ -105,10 +106,10 @@
       "id": "opponent_tower_endgame",
       "ruleType": "NO_OPPONENT_CONTACT",
       "polygon2d": [
-        [14.20, 2.50],
-        [16.54, 2.50],
-        [16.54, 5.57],
-        [14.20, 5.57]
+        [-5.93, 1.535],
+        [-8.27, 1.535],
+        [-8.27, -1.535],
+        [-5.93, -1.535]
       ],
       "activeInAuto": false,
       "activeInTeleop": true,
@@ -144,12 +145,12 @@
       {
         "id": "midfield_choke_north",
         "polygon2d": [
-          [9.00, 4.80],
-          [11.50, 4.80],
-          [11.50, 7.60],
-          [9.00, 7.60]
+          [-0.73, -0.765],
+          [-3.23, -0.765],
+          [-3.23, -3.565],
+          [-0.73, -3.565]
         ],
-        "anchorPose2d": [10.25, 6.20, 1.5707963267948966],
+        "anchorPose2d": [-1.98, -2.165, -1.5707963267948966],
         "priorityWeight": 1.0
       }
     ]

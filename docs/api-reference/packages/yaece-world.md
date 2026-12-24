@@ -72,7 +72,7 @@ Pass `step` a finite time. It does not check for `NaN` (not a number).
 4. Applies queued camera frames.
 5. Removes old or weak tracks, then updates pin timers.
 
-A detection with `ROBOT` frame is moved onto the field using your pose at its time. With no pose yet, your robot is assumed to be at (0, 0).
+A detection with `ROBOT` frame is moved onto the field using your pose at its time. With no pose yet, your robot is assumed to be at (0, 0), the center of the field.
 
 ### Piece tracks
 
@@ -213,7 +213,7 @@ A **ring buffer** of your robot's poses. When full, the newest pose replaces the
 
 Limits a full list of pieces to what a real robot could see. This is useful when a simulator knows every piece.
 
-You call it yourself. `FieldWorldModel` and `YaeceEngine` do not use it. Coordinates use the Blue alliance origin.
+You call it yourself. `FieldWorldModel` and `YaeceEngine` do not use it. Coordinates start at the field center, and your alliance wall is at +X. If you are Red, change the sign of every x and y first.
 
 * **`new HonestZoneVisionFilter()`**: Uses `Config.REBUILT_2026_BLUE`.
 * **`new HonestZoneVisionFilter(config)`**: Your own settings. Null throws.
@@ -229,7 +229,7 @@ A **belief** is a guess of how many pieces sit in one half of the Neutral Zone.
 
 1. Both beliefs shrink by the decay rate times the seconds since the last call.
 2. Null pieces and pieces with non-finite positions are skipped.
-3. Pieces at or past the opposing zone line are dropped.
+3. Pieces at or past the opposing zone line (X at or below it) are dropped.
 4. **Onboard list:** pieces in range and not hidden by your Hub. The nearest come first, up to the cap.
 5. **Driver station list:** other pieces in your Alliance Zone, nearest first, up to the cap.
 6. Onboard Neutral pieces update the belief for their half.
@@ -240,8 +240,8 @@ An update blends the old belief with `seen * sweepScaleFactor`. That estimate is
 
 If a half shows no pieces and its belief is 6 or more, a **prior** is added. A prior is a guessed piece for the robot to go check. It has confidence 0.25.
 
-* North: ID -101, at Y center plus 1.5 m.
-* South: ID -102, at Y center minus 1.5 m.
+* North: ID -101, at Y center minus 1.5 m.
+* South: ID -102, at Y center plus 1.5 m.
 * Both: X halfway between the two zone lines, Z 0.075 m.
 
 A non-finite time skips the decay. The robot position is not checked for bad values.
@@ -270,11 +270,11 @@ Defaults are from `REBUILT_2026_BLUE`.
 * **`onboardRangeMeters`** (`double`, default `6.0`): Onboard sight range in meters.
 * **`maxOnboardDetections`** (`int`, default `24`): Onboard cap per call.
 * **`maxDriverStationDetections`** (`int`, default `12`): Driver station cap per call.
-* **`allianceZoneMaxXMeters`** (`double`, default `5.25`): Far edge of your zone.
-* **`opposingZoneMinXMeters`** (`double`, default `11.29`): Near edge of their zone.
-* **`fieldCenterYMeters`** (`double`, default `4.035`): Splits North from South.
-* **`hubCenterXMeters`** (`double`, default `4.625`): Hub center X.
-* **`hubCenterYMeters`** (`double`, default `4.035`): Hub center Y.
+* **`allianceZoneMinXMeters`** (`double`, default `3.02`): Edge of your zone. Must be greater than `opposingZoneMaxXMeters`.
+* **`opposingZoneMaxXMeters`** (`double`, default `-3.02`): Edge of their zone.
+* **`fieldCenterYMeters`** (`double`, default `0.0`): Splits North (at or below) from South (above).
+* **`hubCenterXMeters`** (`double`, default `3.645`): Hub center X.
+* **`hubCenterYMeters`** (`double`, default `0.0`): Hub center Y.
 * **`hubOcclusionRadiusMeters`** (`double`, default `0.75`): Size of the circle that blocks sight.
 * **`initialNeutralHalfBelief`** (`double`, default `180.0`): Start belief per half, in pieces.
 * **`maxNeutralHalfBelief`** (`double`, default `200.0`): Highest belief.

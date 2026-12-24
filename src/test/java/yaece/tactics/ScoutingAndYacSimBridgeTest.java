@@ -82,9 +82,9 @@ class ScoutingAndYacSimBridgeTest {
     engine.setDefenseStrategyMode(DefenseStrategyMode.HIGHEST_THREAT);
 
     // Seed two symmetric opponents equidistant from the red hub
-    Pose3d ego = new Pose3d(8.0, 4.0, 0.0, new Rotation3d());
-    Pose3d oppA = new Pose3d(10.5, 3.0, 0.0, new Rotation3d());
-    Pose3d oppB = new Pose3d(10.5, 5.0, 0.0, new Rotation3d());
+    Pose3d ego = new Pose3d(0.27, 0.035, 0.0, new Rotation3d());
+    Pose3d oppA = new Pose3d(-2.23, 1.035, 0.0, new Rotation3d());
+    Pose3d oppB = new Pose3d(-2.23, -0.965, 0.0, new Rotation3d());
 
     engine.updateEgoPose(ego, 1.00);
     engine.feedRobots(
@@ -96,11 +96,11 @@ class ScoutingAndYacSimBridgeTest {
     List<TrackedRobot> tracked = engine.getWorldSnapshot().opponents();
     assertEquals(2, tracked.size());
 
-    // Bind lower-Y track to DEFENDER (9999) and higher-Y track to PRIMARY_SCORER (254)
+    // Bind higher-Y track to DEFENDER (9999) and lower-Y track to PRIMARY_SCORER (254)
     int defenderTrackId = -1;
     int scorerTrackId = -1;
     for (TrackedRobot r : tracked) {
-      if (r.pose3d().getY() < 4.0) {
+      if (r.pose3d().getY() > 0.035) {
         defenderTrackId = r.trackId();
       } else {
         scorerTrackId = r.trackId();
@@ -169,9 +169,11 @@ class ScoutingAndYacSimBridgeTest {
       double t = 1.0 + i * 0.02;
       YacSim3dBridge.SimulatedRobotState ego =
           new YacSim3dBridge.SimulatedRobotState(
-              new Pose3d(new Translation3d(2.2 + i * 0.02, 4.0, 0.0), new Rotation3d()),
+              new Pose3d(
+                  new Translation3d(6.07 - i * 0.02, 0.035, 0.0),
+                  new Rotation3d(0.0, 0.0, Math.PI)),
               0.0,
-              1.5,
+              -1.5,
               0.0,
               0.90);
       YacSim3dBridge.YacSimTickInput input =
@@ -182,10 +184,10 @@ class ScoutingAndYacSimBridgeTest {
               ego,
               List.of(
                   new YacSim3dBridge.SimulatedPiecePose(
-                      0, new Pose3d(6.0, 3.5, 0.075, new Rotation3d()))),
+                      0, new Pose3d(2.27, 0.535, 0.075, new Rotation3d()))),
               List.of(
                   new YacSim3dBridge.SimulatedOtherRobot(
-                      new Pose3d(12.0, 4.0, 0.0, new Rotation3d()), RobotAffiliation.OPPONENT)),
+                      new Pose3d(-3.73, 0.035, 0.0, new Rotation3d()), RobotAffiliation.OPPONENT)),
               RobotInventoryState.holding("fuel", 3),
               Map.of("hub_active", true));
       lastOut = bridge.step(input);

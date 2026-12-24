@@ -35,6 +35,10 @@ import yaece.json.MinimalJson;
  * <p>Externalizes field dimensions, alliance symmetry, game-piece 3D geometry and inventory caps,
  * Auto/Teleop scoring site point values, linked bonus/RP objectives, FRC pin rules, restricted
  * zones, and defensive strategy defaults.
+ *
+ * <p>All field coordinates held here, including those passed to the constructor, are in {@link
+ * FieldFrame#CENTER}. The JSON loaders convert files that declare {@link
+ * FieldFrame#LEGACY_BLUE_CORNER}, or that have no {@code fieldFrame} key, once while loading.
  */
 public final class SeasonConfig {
   public static final int SUPPORTED_SCHEMA_VERSION = 1;
@@ -262,12 +266,14 @@ public final class SeasonConfig {
     return Optional.ofNullable(objectiveById.get(id));
   }
 
+  /**
+   * Returns whether {@code point} is on the field, {@code |x| <= L/2} and {@code |y| <= W/2}, with
+   * both limits widened by {@code marginMeters}.
+   */
   public boolean isWithinFieldBounds(Translation2d point, double marginMeters) {
     Objects.requireNonNull(point, "point must not be null");
-    return point.getX() >= -marginMeters
-        && point.getX() <= fieldLengthMeters + marginMeters
-        && point.getY() >= -marginMeters
-        && point.getY() <= fieldWidthMeters + marginMeters;
+    return Math.abs(point.getX()) <= fieldLengthMeters / 2.0 + marginMeters
+        && Math.abs(point.getY()) <= fieldWidthMeters / 2.0 + marginMeters;
   }
 
   /**
@@ -470,6 +476,12 @@ public final class SeasonConfig {
             FieldMirrorMode.class,
             MinimalJson.requireString(root, "mirrorMode", "root"),
             "root.mirrorMode");
+    FieldFrame frame =
+        parseEnum(
+            FieldFrame.class,
+            MinimalJson.optionalString(
+                root, "fieldFrame", FieldFrame.LEGACY_BLUE_CORNER.name(), "root"),
+            "root.fieldFrame");
     int maxTotalHeld = MinimalJson.requireInt(root, "maxTotalHeldGamePieces", "root");
     double matchDurationSec =
         MinimalJson.optionalDouble(root, "matchDurationSeconds", 150.0, "root");
@@ -505,9 +517,12 @@ public final class SeasonConfig {
       Map<String, Object> obj = MinimalJson.asObject(rawSites.get(i), ctx);
       double[] poseArr = MinimalJson.requireDoubleArray(obj, "pose3d", 6, ctx);
       Pose3d bluePose =
-          new Pose3d(
-              new Translation3d(poseArr[0], poseArr[1], poseArr[2]),
-              new Rotation3d(poseArr[3], poseArr[4], poseArr[5]));
+          frame.toCenter(
+              new Pose3d(
+                  new Translation3d(poseArr[0], poseArr[1], poseArr[2]),
+                  new Rotation3d(poseArr[3], poseArr[4], poseArr[5])),
+              fieldLength,
+              fieldWidth);
 
       double[] offArr = MinimalJson.requireDoubleArray(obj, "approachOffsetMeters", 6, ctx);
       Transform3d approachOffset =
@@ -537,7 +552,11 @@ public final class SeasonConfig {
       }
 
       double[] holdArr = MinimalJson.requireDoubleArray(obj, "stagingHoldPose2d", 3, ctx);
-      Pose2d stagingPose = new Pose2d(holdArr[0], holdArr[1], Rotation2d.fromRadians(holdArr[2]));
+      Pose2d stagingPose =
+          frame.toCenter(
+              new Pose2d(holdArr[0], holdArr[1], Rotation2d.fromRadians(holdArr[2])),
+              fieldLength,
+              fieldWidth);
 
       Set<String> tags = new HashSet<>(MinimalJson.optionalStringList(obj, "tags", ctx));
 
@@ -563,7 +582,7 @@ public final class SeasonConfig {
       obstacles.add(
           new StaticObstacleSpec(
               MinimalJson.requireString(obj, "id", ctx),
-              parsePolygon(obj, "polygon2d", ctx),
+              frame.toCenter(parsePolygon(obj, "polygon2d", ctx), fieldLength, fieldWidth),
               MinimalJson.optionalDouble(obj, "heightMeters", 2.0, ctx),
               MinimalJson.optionalBoolean(obj, "blocksVision", true, ctx),
               MinimalJson.optionalBoolean(obj, "blocksChassis", true, ctx)));
@@ -592,7 +611,7 @@ public final class SeasonConfig {
                   ZoneRuleType.class,
                   MinimalJson.requireString(obj, "ruleType", ctx),
                   ctx + ".ruleType"),
-              parsePolygon(obj, "polygon2d", ctx),
+              frame.toCenter(parsePolygon(obj, "polygon2d", ctx), fieldLength, fieldWidth),
               MinimalJson.optionalBoolean(obj, "activeInAuto", true, ctx),
               MinimalJson.optionalBoolean(obj, "activeInTeleop", true, ctx),
               MinimalJson.optionalDouble(
@@ -648,8 +667,11 @@ public final class SeasonConfig {
         defZones.add(
             new DefenseZoneSpec(
                 MinimalJson.requireString(zObj, "id", ctx),
-                parsePolygon(zObj, "polygon2d", ctx),
-                new Pose2d(anchorArr[0], anchorArr[1], Rotation2d.fromRadians(anchorArr[2])),
+                frame.toCenter(parsePolygon(zObj, "polygon2d", ctx), fieldLength, fieldWidth),
+                frame.toCenter(
+                    new Pose2d(anchorArr[0], anchorArr[1], Rotation2d.fromRadians(anchorArr[2])),
+                    fieldLength,
+                    fieldWidth),
                 MinimalJson.optionalDouble(zObj, "priorityWeight", 1.0, ctx)));
       }
       defenseDefaults = new DefenseConfigSpec(pref, leadMargin, trailMargin, defZones);

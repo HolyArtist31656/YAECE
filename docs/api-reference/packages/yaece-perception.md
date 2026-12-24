@@ -53,7 +53,7 @@ Confidence values are limited to 0 to 1. Non-finite ones become 0.
 
 ## ObservationFrame
 
-* **`FIELD`**: Field coordinates.
+* **`FIELD`**: Field coordinates. (0, 0) is the field center and +X points toward the Blue wall.
 * **`ROBOT`**: Measured from your robot's center. +X is forward and +Y is left.
 
 ## RobotAffiliation

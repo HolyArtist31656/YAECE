@@ -46,27 +46,27 @@ EncounterIntent intent =
 ```java
 Optional<Translation2d> target =
     cycle.selectOptimalClumpTarget(
-        new Translation2d(3.0, 4.0), // where the robot is
+        new Translation2d(5.3, 0.0), // where the robot is
         0.0, // speed in x
         0.0, // speed in y
         List.of(
-            new Translation2d(4.5, 4.0), // one piece alone
-            new Translation2d(7.0, 2.0), // a group of four
-            new Translation2d(7.3, 2.2),
-            new Translation2d(6.8, 2.3),
-            new Translation2d(7.1, 1.8)),
+            new Translation2d(3.8, 0.0), // one piece alone
+            new Translation2d(1.3, 2.0), // a group of four
+            new Translation2d(1.0, 1.8),
+            new Translation2d(1.5, 1.7),
+            new Translation2d(1.2, 2.2)),
         List.of(), // other robots
         6, // pieces that still fit
         1.0, // time in seconds
         16.54, // field length
         8.07, // field width
-        0.0, // smallest allowed x
-        8.0); // largest allowed x
+        0.0, // smallest allowed x: the center line
+        8.27); // largest allowed x
 ```
 
 It compares pieces per second, and not only the distance. It also knows that balls roll.
 
-**Check it:** This example returns `(7.0, 2.0)`, the group. Add another robot at `(7.0, 2.5)`, and it returns the single piece at `(4.5, 4.0)`.
+**Check it:** This example returns `(1.3, 2.0)`, the group. Add another robot at `(1.3, 1.5)`, and it returns the single piece at `(3.8, 0.0)`.
 
 **If it does not work:**
 
@@ -81,10 +81,10 @@ A piece at the wall is closer to the wall than your robot can get. Move the targ
 
 ```java
 Translation2d drivePoint =
-    cycle.offsetWallHuggingTarget(new Translation2d(5.0, 0.1), 16.54, 8.07);
+    cycle.offsetWallHuggingTarget(new Translation2d(3.3, 3.9), 16.54, 8.07);
 ```
 
-**Check it:** The result is `(5.0, 0.56)`.
+**Check it:** The result is `(3.3, 3.475)`.
 
 **If it does not work:** The distance of 0.56 m is `wallApproachClearanceMeters` in `ClumpSelectionConfig`. Set it to half of your robot's length with bumpers, plus a little more.
 {% endstep %}

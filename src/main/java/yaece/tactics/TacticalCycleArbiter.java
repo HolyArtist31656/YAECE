@@ -185,6 +185,9 @@ public final class TacticalCycleArbiter {
    * Selects the highest expected-yield-per-second (pieces/s) game piece or clump by estimating
    * frame-to-frame rolling velocity, projecting forward under carpet rolling friction, capping
    * clump density by remaining hopper capacity, and discounting targets contested by other robots.
+   *
+   * <p>{@code minAllowedX} and {@code maxAllowedX} are center-origin X limits: the Blue half is
+   * {@code [0, L/2]} and the Red half is {@code [-L/2, 0]}.
    */
   public Optional<Translation2d> selectOptimalClumpTarget(
       Translation2d egoPos,
@@ -255,12 +258,14 @@ public final class TacticalCycleArbiter {
               : 0.0;
       double decelFactor = bSpeed > 1e-4 ? (0.5 * friction * tLead * tLead / bSpeed) : 0.0;
 
-      double minXBound = Math.max(0.20, minAllowedX);
-      double maxXBound = Math.min(fieldLengthMeters - 0.20, maxAllowedX);
+      double wallLimitX = fieldLengthMeters / 2.0 - 0.20;
+      double wallLimitY = fieldWidthMeters / 2.0 - 0.20;
+      double minXBound = Math.max(-wallLimitX, minAllowedX);
+      double maxXBound = Math.min(wallLimitX, maxAllowedX);
       double rawPredX = pt.getX() + bvx * tLead - bvx * decelFactor;
       double rawPredY = pt.getY() + bvy * tLead - bvy * decelFactor;
       double predX = Math.max(minXBound, Math.min(maxXBound, rawPredX));
-      double predY = Math.max(0.20, Math.min(fieldWidthMeters - 0.20, rawPredY));
+      double predY = Math.max(-wallLimitY, Math.min(wallLimitY, rawPredY));
       predicted.add(new Translation2d(predX, predY));
     }
 
@@ -370,8 +375,10 @@ public final class TacticalCycleArbiter {
       Translation2d target, double fieldLengthMeters, double fieldWidthMeters) {
     Objects.requireNonNull(target, "target must not be null");
     double pad = clumpConfig.wallApproachClearanceMeters();
-    double ax = Math.max(pad, Math.min(fieldLengthMeters - pad, target.getX()));
-    double ay = Math.max(pad, Math.min(fieldWidthMeters - pad, target.getY()));
+    double maxX = fieldLengthMeters / 2.0 - pad;
+    double maxY = fieldWidthMeters / 2.0 - pad;
+    double ax = Math.max(-maxX, Math.min(maxX, target.getX()));
+    double ay = Math.max(-maxY, Math.min(maxY, target.getY()));
     return new Translation2d(ax, ay);
   }
 
@@ -401,8 +408,8 @@ public final class TacticalCycleArbiter {
     if (c <= 0.0) {
       return false;
     }
-    boolean nearX = pt.getX() < c || pt.getX() > fieldLen - c;
-    boolean nearY = pt.getY() < c || pt.getY() > fieldWid - c;
+    boolean nearX = Math.abs(pt.getX()) > fieldLen / 2.0 - c;
+    boolean nearY = Math.abs(pt.getY()) > fieldWid / 2.0 - c;
     return nearX && nearY;
   }
 

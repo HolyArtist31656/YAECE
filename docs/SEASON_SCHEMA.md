@@ -13,6 +13,7 @@ Two finished files come with YAECE. Copy one of them as a start:
 {
   "schemaVersion": 1,
   "seasonName": "MY_GAME",
+  "fieldFrame": "CENTER",
   "fieldLengthMeters": 16.54,
   "fieldWidthMeters": 8.07,
   "mirrorMode": "ROTATIONAL_180",
@@ -30,12 +31,12 @@ Two finished files come with YAECE. Copy one of them as a start:
   "scoringSites": [
     {
       "id": "goal",
-      "pose3d": [0.5, 4.0, 2.0, 0.0, 0.0, 0.0],
+      "pose3d": [7.77, 0.0, 2.0, 0.0, 0.0, 3.14159],
       "approachOffsetMeters": [2.0, 0.0, -2.0, 0.0, 0.0, 3.14159],
       "acceptedPieces": ["ball"],
       "autoPoints": 4.0,
       "teleopPoints": 2.0,
-      "stagingHoldPose2d": [4.0, 4.0, 3.14159]
+      "stagingHoldPose2d": [4.27, 0.0, 0.0]
     }
   ]
 }
@@ -55,6 +56,7 @@ If something is wrong, `fromFile` throws a `SeasonConfigException`. Its message 
 
 * Lengths are in meters, times in seconds. Angles are in **radians**, except names that end with `Deg`.
 * Positions are for the **Blue** alliance. YAECE computes the Red positions.
+* With `"fieldFrame": "CENTER"`, x and y start at the **center** of the field, as in WPILib 2027.1. X points toward the Blue wall, so the Blue half has x above 0. Seen from the Blue wall, y points to the right.
 * A pose has six numbers: x, y, z, roll, pitch, yaw. A 2D pose has three: x, y, heading.
 * A `polygon2d` is a list of at least three `[x, y]` corners.
 * YAECE **ignores** names that it does not know. Check your spelling.
@@ -72,9 +74,27 @@ Required:
 
 Optional:
 
+* **`fieldFrame`**: Where x and y start in this file. See below. Default `LEGACY_BLUE_CORNER`.
 * **`matchDurationSeconds`**: Default `150.0`.
 * **`scoringSites`**, **`staticObstacles`**, **`restrictedZones`**, **`scoringObjectives`**, **`scoringIntervals`**: Lists. Default: empty.
 * **`pinRules`**, **`defenseDefaults`**: Default: the values below.
+
+### `fieldFrame`
+
+* **`CENTER`**: X and y start at the center of the field. Use this for new files.
+* **`LEGACY_BLUE_CORNER`**: X and y start in the corner at the Blue wall, and x points away from that wall. Files from before WPILib 2027.1 use this.
+
+YAECE converts a `LEGACY_BLUE_CORNER` file once, when it loads. After that, every position in `SeasonConfig` starts at the center.
+
+A file without `fieldFrame` counts as `LEGACY_BLUE_CORNER`, so old files still work. If a new file has the name misspelled, YAECE reads its positions from the wrong place. Numbers that end up outside the field stop the load, but not every mistake is found.
+
+To convert a file by hand, use half of the field length and width:
+
+* New x = half length - old x
+* New y = half width - old y
+* New heading = old heading + 3.14159
+
+Do not change `approachOffsetMeters`. It is relative to the goal.
 
 ## `gamePieces`
 

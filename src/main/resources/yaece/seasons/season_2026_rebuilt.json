@@ -3,6 +3,7 @@
   "seasonName": "FRC_2026_REBUILT",
   "fieldLengthMeters": 16.54,
   "fieldWidthMeters": 8.07,
+  "fieldFrame": "LEGACY_BLUE_CORNER",
   "mirrorMode": "ROTATIONAL_180",
   "maxTotalHeldGamePieces": 12,
   "matchDurationSeconds": 160.0,

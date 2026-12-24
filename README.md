@@ -87,8 +87,9 @@ public class Robot extends TimedRobot {
   @Override
   public void robotPeriodic() {
     double now = Timer.getTimestamp();
-    Pose3d robot = new Pose3d(3.0, 6.0, 0.0, new Rotation3d()); // from your odometry
-    Pose3d ball = new Pose3d(5.0, 6.0, 0.12, new Rotation3d()); // from your camera
+    // From your odometry. Math.PI: the robot faces the Red wall.
+    Pose3d robot = new Pose3d(5.0, -2.0, 0.0, new Rotation3d(0.0, 0.0, Math.PI));
+    Pose3d ball = new Pose3d(3.0, -2.0, 0.12, new Rotation3d()); // from your camera
 
     world.updateEgoPose(robot, now);
     world.recordCameraFrame(

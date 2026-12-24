@@ -11,6 +11,16 @@ What changed in YAECE, newest first. The names below, like `v2027.6.6-alpha8`, a
 
 These changes have no tag yet.
 
+### Changed
+
+* **The field origin moved.** WPILib 2027.1 puts (0, 0) at the center of the field, and +X points toward the Blue wall. YAECE now does the same. Give it poses, detections and speeds in this frame. Positions relative to the robot do not change.
+* **Season files**: The new optional value [`fieldFrame`](https://github.com/HolyArtist31656/YAECE/blob/main/docs/SEASON_SCHEMA.md#fieldframe) says where positions start. Files without it still load. YAECE converts them from the Blue corner. New files should use `"fieldFrame": "CENTER"`.
+* **`SeasonConfig` in Java**: Positions that you pass to the constructor, or read from a loaded season, start at the center.
+* **`HonestZoneVisionFilter.Config`**: `allianceZoneMaxXMeters` is now `allianceZoneMinXMeters`, and `opposingZoneMinXMeters` is now `opposingZoneMaxXMeters`. The first must be the greater one. Old numbers throw.
+* **`ZoneConstraintEnforcer`**: Blue is the high-X side. `clampOutsideOpponentEndgameZone(...)` takes `blueMinXMeters` and `redMaxXMeters`. The order is the same, so old code compiles. Convert its numbers.
+* **Old recordings**: Files from `YaeceInputRecorder` do not store their origin. Do not replay files with Blue corner positions.
+* **Before the first pose**: YAECE assumes that the robot is at (0, 0). That was the Blue corner and is now the center of the field.
+
 ### Fixed
 
 * **The online install**: The published vendordep had the wrong `groupId`, `publishing`, and the library files were missing from the website. If you have such a file, delete it and [install YAECE again](../documentation/tutorials/install-yaece.md).

@@ -8,7 +8,10 @@ import java.util.Objects;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
 
-/** Named defensive patrol/blocking corridor (canonical Blue-origin coordinates). */
+/**
+ * Named defensive patrol/blocking corridor (canonical Blue-alliance coordinates in {@link
+ * FieldFrame#CENTER}).
+ */
 public record DefenseZoneSpec(
     String id, List<Translation2d> blueVertices, Pose2d blueAnchorPose2d, double priorityWeight) {
 

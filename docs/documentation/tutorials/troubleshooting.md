@@ -46,6 +46,7 @@ Find what you see, then work down its list. The first check is the most likely c
 * The class number of the camera is not in the season file. YAECE ignores unknown numbers without a message.
 * The detection is more than 0.25 s old, or its time is not in seconds.
 * The piece is outside the field. Check if the position is relative to the robot or to the field.
+* Your positions start in the Blue corner. They have to start at the center of the field, as in WPILib 2027.1.
 
 ## Ghost pieces stay
 

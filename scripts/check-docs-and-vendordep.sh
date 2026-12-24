@@ -13,7 +13,7 @@ set -eu
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 
-EXPECTED_YEAR="2027_alpha7"
+EXPECTED_WPILIB="2027.1-1"
 EXPECTED_GROUP="io.github.holyartist31656.yaece"
 VENDORDEP="vendordeps/yaece_commands3.json"
 MAX_TUTORIAL_WORDS=1200
@@ -81,15 +81,16 @@ report "Old controller name (write SystemCore):" <"$work/found"
 search 'frc\.robot' "$work/wording-files" >"$work/found"
 report "Old robot package (write first.robot):" <"$work/found"
 
-# c) The vendordep has the WPILib year that GradleRIO accepts, and the group of the published files.
+# c) The vendordep has the WPILib version that GradleRIO accepts, and the group of the published files.
 # With any other group, every robot project that installs the file fails to build.
 {
   for key in wpilibYear frcYear; do
-    grep -Eq "\"$key\"[[:space:]]*:[[:space:]]*\"$EXPECTED_YEAR\"" "$VENDORDEP" ||
-      echo "$VENDORDEP: $key is not $EXPECTED_YEAR"
+    ! grep -q "\"$key\"" "$VENDORDEP" || echo "$VENDORDEP: GradleRIO 2027.1 refuses $key"
   done
-  grep -qx "wpilibYear=$EXPECTED_YEAR" gradle.properties ||
-    echo "gradle.properties: wpilibYear is not $EXPECTED_YEAR"
+  grep -Eq "\"wpilibVersion\"[[:space:]]*:[[:space:]]*\"$EXPECTED_WPILIB\"" "$VENDORDEP" ||
+    echo "$VENDORDEP: wpilibVersion is not $EXPECTED_WPILIB"
+  grep -qx "vendordepWpilibVersion=$EXPECTED_WPILIB" gradle.properties ||
+    echo "gradle.properties: vendordepWpilibVersion is not $EXPECTED_WPILIB"
   grep -Eq "\"groupId\"[[:space:]]*:[[:space:]]*\"$EXPECTED_GROUP\"" "$VENDORDEP" ||
     echo "$VENDORDEP: groupId is not $EXPECTED_GROUP"
   version=$(sed -n 's/^yaeceVersion=//p' gradle.properties | tr -d '\r')

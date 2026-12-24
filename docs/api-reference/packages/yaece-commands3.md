@@ -39,7 +39,7 @@ A hook command that finishes is not restarted until something changes.
 
 Your drive factory gets a `Supplier<Pose2d>` that always returns the latest target. The stow command starts each time the stow flag turns on.
 
-Run `updateAndEvaluate` before scheduling this command. Before the first update, or after a match reset, the target is the field origin (0, 0).
+Run `updateAndEvaluate` before scheduling this command. Before the first update, or after a match reset, the target is (0, 0), the **center of the field**. The robot would drive there.
 
 ### Possession watchdog
 

@@ -12,7 +12,13 @@ import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Translation3d;
 
-/** Pure mathematical utility for mirroring canonical Blue-origin WPILib geometry to Red. */
+/**
+ * Pure mathematical utility for mirroring canonical Blue-alliance geometry to Red in the {@link
+ * FieldFrame#CENTER} frame.
+ *
+ * <p>The origin is the field center, so mirroring only changes signs. The {@code fieldLengthMeters}
+ * and {@code fieldWidthMeters} parameters do not affect the result.
+ */
 public final class FieldMirroring {
   private static final Rotation3d ROT_Z_PI = new Rotation3d(0.0, 0.0, Math.PI);
 
@@ -31,9 +37,8 @@ public final class FieldMirroring {
       return blue;
     }
     return switch (mode) {
-      case ROTATIONAL_180 ->
-          new Translation2d(fieldLengthMeters - blue.getX(), fieldWidthMeters - blue.getY());
-      case REFLECTION_X -> new Translation2d(fieldLengthMeters - blue.getX(), blue.getY());
+      case ROTATIONAL_180 -> new Translation2d(-blue.getX(), -blue.getY());
+      case REFLECTION_X -> new Translation2d(-blue.getX(), blue.getY());
       case NONE -> blue;
     };
   }
@@ -51,11 +56,8 @@ public final class FieldMirroring {
       return blue;
     }
     return switch (mode) {
-      case ROTATIONAL_180 ->
-          new Translation3d(
-              fieldLengthMeters - blue.getX(), fieldWidthMeters - blue.getY(), blue.getZ());
-      case REFLECTION_X ->
-          new Translation3d(fieldLengthMeters - blue.getX(), blue.getY(), blue.getZ());
+      case ROTATIONAL_180 -> new Translation3d(-blue.getX(), -blue.getY(), blue.getZ());
+      case REFLECTION_X -> new Translation3d(-blue.getX(), blue.getY(), blue.getZ());
       case NONE -> blue;
     };
   }
