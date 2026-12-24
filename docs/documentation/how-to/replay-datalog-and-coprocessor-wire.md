@@ -80,6 +80,8 @@ var decisions =
 **Check it:** Replay the same file twice. Both lists of decisions are equal.
 
 **If it does not work:** The replay can differ from the real match. The file has no scouting data and no camera frames, and it rounds numbers to 4 decimals.
+
+Do not replay files from YAECE versions before WPILib 2027.1. Their positions start in the Blue corner, and the file does not say so.
 {% endstep %}
 
 {% step %}

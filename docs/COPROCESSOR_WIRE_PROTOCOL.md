@@ -22,6 +22,8 @@ All topics start with `/yaece/perception/`. The arrays are of type `double[]`. O
 6. Frame: `0` if the position is on the field, `1` if it is relative to the robot
 7. Time in seconds
 
+Field positions (`0`) start at the **center** of the field, as in WPILib 2027.1. X points toward the Blue wall. The message does not say which origin was used, so a coprocessor that still starts in the Blue corner gives wrong positions without an error.
+
 **`lidarClusters`**: Things that a LiDAR sees, 5 numbers each:
 
 1. x and y in meters, relative to the robot (2 numbers)

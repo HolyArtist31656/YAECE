@@ -5,7 +5,7 @@ icon: car-burst
 
 # How do I avoid robots and aim a turret while driving?
 
-This page has three tools. You can use each one alone. All positions and speeds are **field-relative**: x points away from the Blue wall, y points left.
+This page has three tools. You can use each one alone. All positions and speeds are **field-relative**: x points toward the Blue wall. If you look in that direction, y points left.
 
 {% stepper %}
 {% step %}

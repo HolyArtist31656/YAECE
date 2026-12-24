@@ -22,17 +22,17 @@ HonestZoneVisionFilter filter = new HonestZoneVisionFilter();
 var seen =
     filter.filter(
         now,
-        3.0, // robot x in meters
-        4.0, // robot y in meters
+        5.3, // robot x in meters
+        0.0, // robot y in meters
         List.of(
-            new CandidatePiece(1, 5.0, 2.0, 0.075, 1.0), // number, x, y, z, confidence
-            new CandidatePiece(2, 7.0, 4.0, 0.075, 1.0),
-            new CandidatePiece(3, 14.0, 4.0, 0.075, 1.0)));
+            new CandidatePiece(1, 3.3, 2.0, 0.075, 1.0), // number, x, y, z, confidence
+            new CandidatePiece(2, 1.3, 0.0, 0.075, 1.0),
+            new CandidatePiece(3, -5.7, 0.0, 0.075, 1.0)));
 ```
 
 **Check it:** `seen.onboardDetections()` holds only piece 1. Piece 2 is behind the Hub, and piece 3 is in the zone of the other alliance.
 
-**If it does not work:** All positions start at the Blue corner of the field. If you are Red, turn the field by 180 degrees first.
+**If it does not work:** All positions start at the center of the field, and x points toward the Blue wall. If you are Red, change the sign of every x and y first. That turns the field by 180 degrees.
 {% endstep %}
 
 {% step %}

@@ -20,14 +20,18 @@ import java.util.Set;
  *       are not line-of-sight occluded by the central Hub circle, nearest-first up to {@code
  *       maxOnboardDetections}.
  *   <li><b>Tier 2 (Driver Station Alliance Camera):</b> accepts remaining pieces inside the own
- *       Alliance Zone ({@code x <= allianceZoneMaxXMeters}), capped at {@code
+ *       Alliance Zone ({@code x >= allianceZoneMinXMeters}), capped at {@code
  *       maxDriverStationDetections}.
  *   <li><b>Opposing Zone Exclusion:</b> strips all pieces in the opposing Alliance Zone ({@code x
- *       >= opposingZoneMinXMeters}).
+ *       <= opposingZoneMaxXMeters}).
  *   <li><b>Decaying Neutral Belief Prior:</b> maintains North/South Neutral Zone inventory beliefs
  *       updated strictly by self-scored piece reports and actual onboard Neutral camera sweeps,
  *       never ground truth.
  * </ul>
+ *
+ * <p>Coordinates have their origin at the field center with {@code +X} toward the Blue alliance
+ * wall. North is the {@code y <= fieldCenterYMeters} half, which is on the left when looking from
+ * the Blue wall toward the Red wall.
  */
 public final class HonestZoneVisionFilter {
 
@@ -37,8 +41,8 @@ public final class HonestZoneVisionFilter {
    * @param onboardRangeMeters Maximum 360-deg onboard detection range in meters.
    * @param maxOnboardDetections Maximum onboard detections returned per tick.
    * @param maxDriverStationDetections Maximum Driver Station Alliance-zone detections per tick.
-   * @param allianceZoneMaxXMeters Upper X boundary of own Alliance Zone in meters.
-   * @param opposingZoneMinXMeters Lower X boundary of opposing Alliance Zone in meters.
+   * @param allianceZoneMinXMeters Lower X boundary of own Alliance Zone in meters.
+   * @param opposingZoneMaxXMeters Upper X boundary of opposing Alliance Zone in meters.
    * @param fieldCenterYMeters Field Y midpoint splitting Neutral North and South halves in meters.
    * @param hubCenterXMeters X center of own Hub occlusion cylinder in meters.
    * @param hubCenterYMeters Y center of own Hub occlusion cylinder in meters.
@@ -53,8 +57,8 @@ public final class HonestZoneVisionFilter {
       double onboardRangeMeters,
       int maxOnboardDetections,
       int maxDriverStationDetections,
-      double allianceZoneMaxXMeters,
-      double opposingZoneMinXMeters,
+      double allianceZoneMinXMeters,
+      double opposingZoneMaxXMeters,
       double fieldCenterYMeters,
       double hubCenterXMeters,
       double hubCenterYMeters,
@@ -65,10 +69,9 @@ public final class HonestZoneVisionFilter {
       double sweepBlendAlpha,
       double sweepScaleFactor) {
 
-    /** 2026 REBUILT Blue-origin default configuration (6.0 m ring, 24 onboard, 12 DS). */
+    /** 2026 REBUILT Blue-alliance default configuration (6.0 m ring, 24 onboard, 12 DS). */
     public static final Config REBUILT_2026_BLUE =
-        new Config(
-            6.0, 24, 12, 5.25, 11.29, 4.035, 4.625, 4.035, 0.75, 180.0, 200.0, 1.1, 0.15, 4.0);
+        new Config(6.0, 24, 12, 3.02, -3.02, 0.0, 3.645, 0.0, 0.75, 180.0, 200.0, 1.1, 0.15, 4.0);
 
     /** Compact constructor validating finite positive bounds. */
     public Config {
@@ -78,11 +81,11 @@ public final class HonestZoneVisionFilter {
       if (maxOnboardDetections < 0 || maxDriverStationDetections < 0) {
         throw new IllegalArgumentException("detection caps must be >= 0");
       }
-      if (!Double.isFinite(allianceZoneMaxXMeters)
-          || !Double.isFinite(opposingZoneMinXMeters)
-          || allianceZoneMaxXMeters >= opposingZoneMinXMeters) {
+      if (!Double.isFinite(allianceZoneMinXMeters)
+          || !Double.isFinite(opposingZoneMaxXMeters)
+          || allianceZoneMinXMeters <= opposingZoneMaxXMeters) {
         throw new IllegalArgumentException(
-            "allianceZoneMaxXMeters must be finite and < opposingZoneMinXMeters");
+            "allianceZoneMinXMeters must be finite and > opposingZoneMaxXMeters");
       }
       if (!Double.isFinite(hubOcclusionRadiusMeters) || hubOcclusionRadiusMeters < 0.0) {
         throw new IllegalArgumentException("hubOcclusionRadiusMeters must be finite and >= 0");
@@ -106,7 +109,7 @@ public final class HonestZoneVisionFilter {
   }
 
   /**
-   * Game-agnostic candidate piece observation in Blue-origin field coordinates.
+   * Game-agnostic candidate piece observation in center-origin field coordinates.
    *
    * @param id Stable piece identifier (negative values reserved for synthetic belief priors).
    * @param xMeters Field X coordinate in meters.
@@ -238,7 +241,7 @@ public final class HonestZoneVisionFilter {
           || !Double.isFinite(p.zMeters())) {
         continue;
       }
-      if (p.xMeters() >= config.opposingZoneMinXMeters()) {
+      if (p.xMeters() <= config.opposingZoneMaxXMeters()) {
         continue;
       }
       double dx = p.xMeters() - robotXMeters;
@@ -254,7 +257,7 @@ public final class HonestZoneVisionFilter {
               config.hubCenterYMeters(),
               config.hubOcclusionRadiusMeters())) {
         onboardPool.add(p);
-      } else if (p.xMeters() <= config.allianceZoneMaxXMeters()) {
+      } else if (p.xMeters() >= config.allianceZoneMinXMeters()) {
         alliancePool.add(p);
       }
     }
@@ -278,9 +281,9 @@ public final class HonestZoneVisionFilter {
     int seenNeutralSouth = 0;
     for (CandidatePiece p : onboard) {
       selectedIds.add(p.id());
-      if (p.xMeters() > config.allianceZoneMaxXMeters()
-          && p.xMeters() < config.opposingZoneMinXMeters()) {
-        if (p.yMeters() >= config.fieldCenterYMeters()) {
+      if (p.xMeters() < config.allianceZoneMinXMeters()
+          && p.xMeters() > config.opposingZoneMaxXMeters()) {
+        if (p.yMeters() <= config.fieldCenterYMeters()) {
           seenNeutralNorth++;
         } else {
           seenNeutralSouth++;
@@ -310,17 +313,17 @@ public final class HonestZoneVisionFilter {
       beliefNeutralSouth = (1.0 - alpha) * beliefNeutralSouth + alpha * est;
     }
 
-    double neutralMidX = 0.5 * (config.allianceZoneMaxXMeters() + config.opposingZoneMinXMeters());
+    double neutralMidX = 0.5 * (config.allianceZoneMinXMeters() + config.opposingZoneMaxXMeters());
     List<CandidatePiece> priors = new ArrayList<>(2);
     if (seenNeutralNorth == 0 && beliefNeutralNorth >= PRIOR_EMIT_THRESHOLD) {
       priors.add(
           new CandidatePiece(
-              -101, neutralMidX, config.fieldCenterYMeters() + 1.5, 0.075, PRIOR_CONFIDENCE));
+              -101, neutralMidX, config.fieldCenterYMeters() - 1.5, 0.075, PRIOR_CONFIDENCE));
     }
     if (seenNeutralSouth == 0 && beliefNeutralSouth >= PRIOR_EMIT_THRESHOLD) {
       priors.add(
           new CandidatePiece(
-              -102, neutralMidX, config.fieldCenterYMeters() - 1.5, 0.075, PRIOR_CONFIDENCE));
+              -102, neutralMidX, config.fieldCenterYMeters() + 1.5, 0.075, PRIOR_CONFIDENCE));
     }
 
     return new FilterResult(

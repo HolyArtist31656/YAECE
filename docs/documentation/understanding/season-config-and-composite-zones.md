@@ -21,6 +21,12 @@ FRC has a new game every year. The world model, the shot gate and the arbiter st
 
 [Season file format](https://github.com/HolyArtist31656/YAECE/blob/main/docs/SEASON_SCHEMA.md) lists every value and its default.
 
+## Where x and y start
+
+Positions start at the center of the field, as in WPILib 2027.1. X points toward the Blue wall. The Blue half has x above 0, and the Red half has x below 0.
+
+Older season files start in the corner at the Blue wall. The value `fieldFrame` says which one a file uses. YAECE converts old files when it loads them.
+
 ## Why only the Blue side
 
 You write every position for the Blue alliance. For Red, YAECE computes it with the `mirrorMode`:
@@ -50,10 +56,10 @@ Some areas are not one simple shape. An example is "our half, but not the part a
 import org.wpilib.math.geometry.Translation2d;
 import yaece.season.CompositeZone;
 
-CompositeZone ourHalf = CompositeZone.ofRect(0.0, 0.0, 8.27, 8.07);
-CompositeZone tower = CompositeZone.ofRect(0.0, 3.0, 2.0, 5.0);
+CompositeZone ourHalf = CompositeZone.ofRect(0.0, -4.035, 8.27, 4.035);
+CompositeZone tower = CompositeZone.ofRect(6.27, -1.0, 8.27, 1.0);
 CompositeZone shootingArea = ourHalf.subtract(tower);
-boolean mayShoot = shootingArea.contains(new Translation2d(4.0, 4.0)); // true
+boolean mayShoot = shootingArea.contains(new Translation2d(4.0, 0.0)); // true
 ```
 
 You create these areas in Java. They are not part of the season file.

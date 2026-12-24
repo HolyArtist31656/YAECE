@@ -24,7 +24,7 @@ import yaece.world.FieldWorldModel.CameraFovSpec;
 Add an opponent below `BALL`:
 
 ```java
-  private static final Pose3d OPPONENT_A = new Pose3d(9.0, 2.0, 0.0, new Rotation3d());
+  private static final Pose3d OPPONENT_A = new Pose3d(-1.0, 2.0, 0.0, new Rotation3d());
 ```
 
 Add the camera below `telemetry`:
@@ -83,10 +83,10 @@ Replace the method `updateWorld`:
 Move the opponent between the camera and the ball:
 
 ```java
-  private static final Pose3d OPPONENT_A = new Pose3d(4.0, 6.0, 0.0, new Rotation3d());
+  private static final Pose3d OPPONENT_A = new Pose3d(4.0, -2.0, 0.0, new Rotation3d());
 ```
 
-**Check it:** The ball stays for 1.8 seconds again. The camera cannot look through a robot, so YAECE does not delete the ball. Then change the position back to `9.0, 2.0`.
+**Check it:** The ball stays for 1.8 seconds again. The camera cannot look through a robot, so YAECE does not delete the ball. Then change the position back to `-1.0, 2.0`.
 
 **If it does not work:** If the ball still disappears at once, `addRobotObservations` is missing.
 {% endstep %}

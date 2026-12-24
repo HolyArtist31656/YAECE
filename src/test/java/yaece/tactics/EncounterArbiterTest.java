@@ -40,7 +40,7 @@ class EncounterArbiterTest {
     WorldSnapshot world =
         new WorldSnapshot(
             40.0,
-            new Pose3d(new Translation3d(4.0, 4.0, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(4.27, 0.035, 0.0), new Rotation3d()),
             0.0,
             0.0,
             List.of(),
@@ -105,14 +105,15 @@ class EncounterArbiterTest {
     EncounterArbiter arbiter = new EncounterArbiter(season, RobotKinematicsSpec.FRC_SWERVE_DEFAULT);
     MatchScoreLedger ledger = new MatchScoreLedger(season);
 
-    // Piece #1 is at (6.0, 4.0) but an opponent is right next to it at (6.2, 4.0) -> lost race!
-    // Piece #2 is at (7.0, 2.0) uncontested with 6-DoF yaw = 60 deg
+    // Piece #1 is at (2.27, 0.035) but an opponent is right next to it at (2.07, 0.035) -> lost
+    // race!
+    // Piece #2 is at (4.27, 2.535) uncontested with 6-DoF yaw = -120 deg
     TrackedGamePiece contested =
         new TrackedGamePiece(
             1,
             "cylinder_core",
             0,
-            new Pose3d(new Translation3d(6.0, 4.0, 0.06), new Rotation3d()),
+            new Pose3d(new Translation3d(2.27, 0.035, 0.06), new Rotation3d()),
             new Translation3d(),
             0.05,
             0.9,
@@ -124,7 +125,8 @@ class EncounterArbiterTest {
             "cylinder_core",
             0,
             new Pose3d(
-                new Translation3d(4.0, 1.5, 0.06), new Rotation3d(0.0, 0.0, Math.toRadians(60.0))),
+                new Translation3d(4.27, 2.535, 0.06),
+                new Rotation3d(0.0, 0.0, Math.toRadians(-120.0))),
             new Translation3d(),
             0.05,
             0.95,
@@ -134,7 +136,7 @@ class EncounterArbiterTest {
         new TrackedRobot(
             9,
             RobotAffiliation.OPPONENT,
-            new Pose3d(new Translation3d(6.2, 4.0, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(2.07, 0.035, 0.0), new Rotation3d()),
             0.0,
             0.0,
             0.45,
@@ -147,7 +149,7 @@ class EncounterArbiterTest {
     WorldSnapshot world =
         new WorldSnapshot(
             10.0,
-            new Pose3d(new Translation3d(2.0, 4.0, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(6.27, 0.035, 0.0), new Rotation3d()),
             0.0,
             0.0,
             List.of(contested, uncontested),
@@ -168,7 +170,7 @@ class EncounterArbiterTest {
 
     assertEquals(EncounterIntent.GATHER, rec.intent());
     assertEquals("piece:2", rec.targetId());
-    assertEquals(Math.toRadians(60.0), rec.targetPose3d().getRotation().getZ(), 1e-6);
+    assertEquals(Math.toRadians(-120.0), rec.targetPose3d().getRotation().getZ(), 1e-6);
   }
 
   @Test
@@ -178,12 +180,12 @@ class EncounterArbiterTest {
     EncounterArbiter arbiter = new EncounterArbiter(season, RobotKinematicsSpec.FRC_SWERVE_DEFAULT);
     MatchScoreLedger ledger = new MatchScoreLedger(season);
 
-    // Block BOTH high_post_left approach (2.60, 5.50) and high_post_right approach (2.60, 2.57)
+    // Block BOTH high_post_left approach (5.67, -1.465) and high_post_right approach (5.67, 1.465)
     TrackedRobot blockerLeft =
         new TrackedRobot(
             1,
             RobotAffiliation.OPPONENT,
-            new Pose3d(new Translation3d(2.60, 5.50, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(5.67, -1.465, 0.0), new Rotation3d()),
             0.0,
             0.0,
             0.45,
@@ -196,7 +198,7 @@ class EncounterArbiterTest {
         new TrackedRobot(
             2,
             RobotAffiliation.OPPONENT,
-            new Pose3d(new Translation3d(2.60, 2.57, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(5.67, 1.465, 0.0), new Rotation3d()),
             0.0,
             0.0,
             0.45,
@@ -209,7 +211,7 @@ class EncounterArbiterTest {
     WorldSnapshot world =
         new WorldSnapshot(
             20.0,
-            new Pose3d(new Translation3d(5.0, 5.50, 0.0), new Rotation3d()),
+            new Pose3d(new Translation3d(3.27, -1.465, 0.0), new Rotation3d()),
             0.0,
             0.0,
             List.of(),

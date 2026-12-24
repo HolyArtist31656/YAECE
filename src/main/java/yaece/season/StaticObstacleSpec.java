@@ -7,7 +7,10 @@ import java.util.List;
 import java.util.Objects;
 import org.wpilib.math.geometry.Translation2d;
 
-/** Immutable 2D polygonal field obstacle extruded vertically to {@code heightMeters}. */
+/**
+ * Immutable 2D polygonal field obstacle (vertices in {@link FieldFrame#CENTER}) extruded vertically
+ * to {@code heightMeters}.
+ */
 public record StaticObstacleSpec(
     String id,
     List<Translation2d> blueVertices,

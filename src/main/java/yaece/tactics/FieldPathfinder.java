@@ -287,10 +287,12 @@ public final class FieldPathfinder {
       minY = Math.min(minY, p.getY());
       maxY = Math.max(maxY, p.getY());
     }
-    double x0 = Math.max(0.05, minX - padMeters);
-    double x1 = Math.min(season.fieldLengthMeters() - 0.05, maxX + padMeters);
-    double y0 = Math.max(0.05, minY - padMeters);
-    double y1 = Math.min(season.fieldWidthMeters() - 0.05, maxY + padMeters);
+    double limitX = season.fieldLengthMeters() / 2.0 - 0.05;
+    double limitY = season.fieldWidthMeters() / 2.0 - 0.05;
+    double x0 = Math.max(-limitX, minX - padMeters);
+    double x1 = Math.min(limitX, maxX + padMeters);
+    double y0 = Math.max(-limitY, minY - padMeters);
+    double y1 = Math.min(limitY, maxY + padMeters);
     return List.of(
         new Translation2d(x0, y0),
         new Translation2d(x1, y0),
@@ -299,10 +301,8 @@ public final class FieldPathfinder {
   }
 
   private boolean isInsideField(Translation2d p) {
-    return p.getX() >= egoBumperRadiusMeters
-        && p.getX() <= season.fieldLengthMeters() - egoBumperRadiusMeters
-        && p.getY() >= egoBumperRadiusMeters
-        && p.getY() <= season.fieldWidthMeters() - egoBumperRadiusMeters;
+    return Math.abs(p.getX()) <= season.fieldLengthMeters() / 2.0 - egoBumperRadiusMeters
+        && Math.abs(p.getY()) <= season.fieldWidthMeters() / 2.0 - egoBumperRadiusMeters;
   }
 
   private static boolean isInsideOtherPolygon(

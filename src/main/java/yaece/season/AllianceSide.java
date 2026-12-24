@@ -5,7 +5,7 @@ package yaece.season;
 
 /** Alliance side on an FRC playing field. */
 public enum AllianceSide {
-  /** Blue alliance (canonical WPILib origin). */
+  /** Blue alliance (canonical side, {@code x > 0} in {@link FieldFrame#CENTER}). */
   BLUE,
   /** Red alliance (mirrored from Blue according to {@link FieldMirrorMode}). */
   RED;

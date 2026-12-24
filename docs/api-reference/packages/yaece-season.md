@@ -25,6 +25,7 @@ These types describe one FRC game: the field, the pieces, the scoring and the ru
 * [`DefenseZoneSpec`](#defensezonespec): An area to guard.
 * [`DefenseStrategyMode`](#defensestrategymode): The defense styles.
 * [`AllianceSide`](#allianceside): Blue or red.
+* [`FieldFrame`](#fieldframe): Where x and y start in a season file.
 * [`FieldMirrorMode`](#fieldmirrormode): How blue maps to red.
 * [`FieldMirroring`](#fieldmirroring): The mirroring math.
 * [`FieldType`](#fieldtype): Welded or AndyMark field size.
@@ -33,6 +34,8 @@ These types describe one FRC game: the field, the pieces, the scoring and the ru
 ## SeasonConfig
 
 A checked, read-only description of one season. Write all field coordinates for the **blue** alliance. YAECE mirrors them for red.
+
+Positions in a loaded `SeasonConfig` start at the **center** of the field, as in WPILib 2027.1. +X points toward the Blue wall, so the blue half has x above 0.
 
 ```java
 package first.robot;
@@ -50,7 +53,7 @@ public final class Season {
 * **`fromJsonString(json)`**: Reads JSON text.
 * **`fromFile(path)`**: Reads a UTF-8 file.
 * **`fromClasspathResource(resourcePath)`**: Reads a file packed inside a JAR. Start the path with `/`.
-* **`new SeasonConfig(schemaVersion, seasonName, fieldLengthMeters, fieldWidthMeters, mirrorMode, maxTotalHeldGamePieces, matchDurationSeconds, gamePieces, scoringSites, staticObstacles, pinRules, restrictedZones, scoringObjectives, defenseDefaults, scoringIntervals)`**: Builds one in Java. A `null` list becomes empty. `null` rules become the defaults.
+* **`new SeasonConfig(schemaVersion, seasonName, fieldLengthMeters, fieldWidthMeters, mirrorMode, maxTotalHeldGamePieces, matchDurationSeconds, gamePieces, scoringSites, staticObstacles, pinRules, restrictedZones, scoringObjectives, defenseDefaults, scoringIntervals)`**: Builds one in Java. A `null` list becomes empty. `null` rules become the defaults. Positions must start at the field center. Nothing is converted here.
 
 Bad input throws `SeasonConfigException`. A missing file or resource does too. A `null` path throws `NullPointerException`.
 
@@ -69,6 +72,7 @@ Keys are case-sensitive. Unknown keys are ignored without a warning, so check yo
 
 **Optional**
 
+* `fieldFrame`: `CENTER` or `LEGACY_BLUE_CORNER` (default). See [`FieldFrame`](#fieldframe).
 * `matchDurationSeconds`: Default `150.0`.
 * `scoringSites`, `staticObstacles`, `restrictedZones`, `scoringObjectives`, `scoringIntervals`: Lists, empty by default.
 * `pinRules`, `defenseDefaults`: Objects with defaults.
@@ -337,9 +341,19 @@ Both margins must be 0 or more.
 
 ## AllianceSide
 
-* `BLUE`: The side your coordinates are written for.
-* `RED`: The mirrored side.
+* `BLUE`: The side your coordinates are written for. Its wall is at +X.
+* `RED`: The mirrored side. Its wall is at -X.
 * **`opposite()`**: The other side.
+
+## FieldFrame
+
+Where the positions in a season file start.
+
+* `CENTER`: The center of the field. +X points toward the Blue wall. Positions are used as written.
+* `LEGACY_BLUE_CORNER`: The corner at the Blue wall. +X points toward the Red wall. A file without `fieldFrame` uses this.
+* **`toCenter(value, fieldLengthMeters, fieldWidthMeters)`**: Converts a `Translation2d`, `Pose2d`, `Pose3d` or a list of `Translation2d`. For `CENTER`, positions do not change.
+
+`SeasonConfig` converts a legacy file once, when it loads.
 
 ## FieldMirrorMode
 
@@ -350,6 +364,8 @@ Both margins must be 0 or more.
 ## FieldMirroring
 
 Static methods that move blue geometry to red. For `BLUE` or `NONE`, the input comes back unchanged.
+
+Positions start at the field center, so mirroring only changes signs. The field length and width no longer change the result.
 
 * **`mirror(blue, alliance, fieldLengthMeters, fieldWidthMeters, mode)`**: For a `Translation2d`, `Translation3d`, `Pose2d` or `Pose3d`.
 * **`mirror(blue, alliance, mode)`**: For a `Rotation2d` or `Rotation3d`, which need no field size.

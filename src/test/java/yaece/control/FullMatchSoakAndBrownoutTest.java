@@ -23,8 +23,6 @@ import yaece.world.SlotOccupancyGrid;
  */
 class FullMatchSoakAndBrownoutTest {
 
-  private static final double FIELD_LENGTH_M = 16.540988;
-  private static final double FIELD_WIDTH_M = 8.069326;
   private static final double DT_SEC = 0.02;
   private static final int FULL_MATCH_TICKS = 8_000; // 160 s @ 50 Hz
 
@@ -192,20 +190,26 @@ class FullMatchSoakAndBrownoutTest {
 
     List<Translation2d> blueLoop =
         List.of(
-            new Translation2d(2.0, 2.0),
-            new Translation2d(6.0, 2.0),
-            new Translation2d(6.0, 6.0),
-            new Translation2d(2.0, 6.0));
+            new Translation2d(6.27, 2.035),
+            new Translation2d(2.27, 2.035),
+            new Translation2d(2.27, -1.965),
+            new Translation2d(6.27, -1.965));
     List<Translation2d> path =
         redAlliance
             ? blueLoop.stream().map(FullMatchSoakAndBrownoutTest::flipRotational).toList()
             : blueLoop;
     Translation2d hubTarget =
-        redAlliance ? flipRotational(new Translation2d(4.6, 4.0)) : new Translation2d(4.6, 4.0);
+        redAlliance
+            ? flipRotational(new Translation2d(3.67, 0.035))
+            : new Translation2d(3.67, 0.035);
     Translation2d allyPos =
-        redAlliance ? flipRotational(new Translation2d(3.5, 4.5)) : new Translation2d(3.5, 4.5);
+        redAlliance
+            ? flipRotational(new Translation2d(4.77, -0.465))
+            : new Translation2d(4.77, -0.465);
     Translation2d oppPos =
-        redAlliance ? flipRotational(new Translation2d(5.0, 3.5)) : new Translation2d(5.0, 3.5);
+        redAlliance
+            ? flipRotational(new Translation2d(3.27, 0.535))
+            : new Translation2d(3.27, 0.535);
 
     List<CbfSafetyFilter.BarrierObstacle> obstacles =
         List.of(
@@ -281,6 +285,6 @@ class FullMatchSoakAndBrownoutTest {
   }
 
   private static Translation2d flipRotational(Translation2d p) {
-    return new Translation2d(FIELD_LENGTH_M - p.getX(), FIELD_WIDTH_M - p.getY());
+    return new Translation2d(-p.getX(), -p.getY());
   }
 }

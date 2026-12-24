@@ -373,7 +373,7 @@ public final class DefenseInterceptor {
           ny = dy / dLen;
         } else {
           nx = 0.0;
-          ny = 1.0;
+          ny = -1.0;
         }
       }
       double push = (clearance - dist) + 0.05;
@@ -422,13 +422,13 @@ public final class DefenseInterceptor {
   }
 
   private double clampFieldX(double x) {
-    double margin = kinematics.bumperRadiusMeters();
-    return Math.max(margin, Math.min(season.fieldLengthMeters() - margin, x));
+    double maxX = season.fieldLengthMeters() / 2.0 - kinematics.bumperRadiusMeters();
+    return Math.max(-maxX, Math.min(maxX, x));
   }
 
   private double clampFieldY(double y) {
-    double margin = kinematics.bumperRadiusMeters();
-    return Math.max(margin, Math.min(season.fieldWidthMeters() - margin, y));
+    double maxY = season.fieldWidthMeters() / 2.0 - kinematics.bumperRadiusMeters();
+    return Math.max(-maxY, Math.min(maxY, y));
   }
 
   private Translation2d computePinRetreatPoint(
@@ -441,7 +441,8 @@ public final class DefenseInterceptor {
     double dy = egoXy.getY() - oppXy.getY();
     double len = Math.hypot(dx, dy);
     if (len < 1e-4) {
-      dx = -1.0;
+      // Coincident centers give no direction, so retreat toward the Blue wall (+X).
+      dx = 1.0;
       dy = 0.0;
       len = 1.0;
     }

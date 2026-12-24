@@ -17,10 +17,12 @@ class TacticalCycleArbiterXFilterTest {
     TacticalCycleArbiter arbiter = new TacticalCycleArbiter();
     List<Translation2d> outOfRangeOnly =
         List.of(
-            new Translation2d(8.0, 4.0), new Translation2d(8.1, 4.0), new Translation2d(8.2, 4.0));
+            new Translation2d(0.27, 0.105),
+            new Translation2d(0.17, 0.105),
+            new Translation2d(0.07, 0.105));
     Optional<Translation2d> emptyResult =
         arbiter.selectOptimalClumpTarget(
-            new Translation2d(2.0, 4.0),
+            new Translation2d(6.27, 0.105),
             0.0,
             0.0,
             outOfRangeOnly,
@@ -29,20 +31,20 @@ class TacticalCycleArbiterXFilterTest {
             1.0,
             16.54,
             8.21,
-            0.25,
-            4.00);
+            4.27,
+            8.02);
     assertTrue(emptyResult.isEmpty());
 
     List<Translation2d> mixed =
         List.of(
-            new Translation2d(2.0, 2.5),
-            new Translation2d(8.0, 4.0),
-            new Translation2d(8.1, 4.0),
-            new Translation2d(8.2, 4.0),
-            new Translation2d(8.3, 4.0));
+            new Translation2d(6.27, 1.605),
+            new Translation2d(0.27, 0.105),
+            new Translation2d(0.17, 0.105),
+            new Translation2d(0.07, 0.105),
+            new Translation2d(-0.03, 0.105));
     Optional<Translation2d> chosen =
         arbiter.selectOptimalClumpTarget(
-            new Translation2d(3.5, 4.0),
+            new Translation2d(4.77, 0.105),
             0.0,
             0.0,
             mixed,
@@ -51,10 +53,10 @@ class TacticalCycleArbiterXFilterTest {
             1.05,
             16.54,
             8.21,
-            0.25,
-            4.00);
+            4.27,
+            8.02);
     assertTrue(chosen.isPresent());
-    assertEquals(2.0, chosen.get().getX(), 1e-6);
-    assertEquals(2.5, chosen.get().getY(), 1e-6);
+    assertEquals(6.27, chosen.get().getX(), 1e-6);
+    assertEquals(1.605, chosen.get().getY(), 1e-6);
   }
 }

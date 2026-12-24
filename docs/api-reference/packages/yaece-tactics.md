@@ -284,7 +284,7 @@ With capacity 6 or less, default shuttle settings can flip between `SHUTTLE` and
 
 The clump version works like this:
 
-* It drops pieces outside `minAllowedX` to `maxAllowedX`.
+* It drops pieces outside `minAllowedX` to `maxAllowedX`. X is 0 at the center line and positive on the Blue half.
 * It estimates rolling speed from the last call and predicts where each piece will be.
 * It keeps predicted points at least 0.2 m from the walls.
 * It favors groups, short drives and small turns.
@@ -688,8 +688,8 @@ A **lane** is the straight line you want to drive. All methods are static.
 
 These change only the X value of a point.
 
-* **`clampToOwnHalfForAuto(pos, alliance, midlineXMeters, robotRadiusMeters)`**: Keeps the robot on its side of the midline. Blue is the low-X side.
-* **`clampOutsideOpponentEndgameZone(pos, alliance, blueMaxXMeters, redMinXMeters)`**: Blue stays at or below `blueMaxXMeters`. Red stays at or above `redMinXMeters`.
+* **`clampToOwnHalfForAuto(pos, alliance, midlineXMeters, robotRadiusMeters)`**: Keeps the robot on its side of the midline. Blue is the high-X side. The center line is at X = 0.
+* **`clampOutsideOpponentEndgameZone(pos, alliance, blueMinXMeters, redMaxXMeters)`**: Blue stays at or above `blueMinXMeters`. Red stays at or below `redMaxXMeters`.
 
 A `null` point or alliance throws.
 

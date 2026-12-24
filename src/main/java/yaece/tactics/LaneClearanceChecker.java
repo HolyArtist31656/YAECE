@@ -144,8 +144,10 @@ public final class LaneClearanceChecker {
   }
 
   private static Translation2d clampToField(Translation2d p, SeasonConfig season, double margin) {
-    double x = Math.max(margin, Math.min(season.fieldLengthMeters() - margin, p.getX()));
-    double y = Math.max(margin, Math.min(season.fieldWidthMeters() - margin, p.getY()));
+    double maxX = season.fieldLengthMeters() / 2.0 - margin;
+    double maxY = season.fieldWidthMeters() / 2.0 - margin;
+    double x = Math.max(-maxX, Math.min(maxX, p.getX()));
+    double y = Math.max(-maxY, Math.min(maxY, p.getY()));
     return new Translation2d(x, y);
   }
 

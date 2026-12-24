@@ -23,7 +23,7 @@ You need no real robot. The robot, the ball and the opponents are made up.
 * **World model**: The part of YAECE that remembers where things are.
 * **Snapshot**: What the world model knows in one tick. It never changes, so all of your code sees the same field.
 
-X and y start in the corner of the field at the Blue wall. X points away from the Blue wall, and y points to the left.
+X and y start at the center of the field. X points toward the Blue wall. If you stand at the Blue wall and look at the field, y points to the right.
 
 ## The steps
 

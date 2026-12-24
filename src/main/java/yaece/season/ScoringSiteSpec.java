@@ -10,8 +10,8 @@ import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Transform3d;
 
 /**
- * Immutable definition of a field scoring target (Blue-origin canonical frame) with separate Auto
- * and Teleop point values and objective tags.
+ * Immutable definition of a field scoring target (canonical Blue-alliance pose in {@link
+ * FieldFrame#CENTER}) with separate Auto and Teleop point values and objective tags.
  */
 public record ScoringSiteSpec(
     String id,

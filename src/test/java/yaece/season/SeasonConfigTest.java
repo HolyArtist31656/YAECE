@@ -32,8 +32,8 @@ class SeasonConfigTest {
     assertTrue(leftPost.hasTag("high_post"));
 
     Pose3d redPost = config.resolveSitePose(leftPost, AllianceSide.RED);
-    assertEquals(16.54 - 1.85, redPost.getX(), 1e-9);
-    assertEquals(8.07 - 5.50, redPost.getY(), 1e-9);
+    assertEquals(-6.42, redPost.getX(), 1e-9);
+    assertEquals(1.465, redPost.getY(), 1e-9);
 
     RestrictedZoneSpec tower = config.findRestrictedZone("opponent_tower_endgame").orElseThrow();
     assertEquals(ZoneRuleType.NO_OPPONENT_CONTACT, tower.ruleType());
@@ -42,7 +42,7 @@ class SeasonConfigTest {
     assertTrue(tower.isActive(MatchPeriod.TELEOP, 25.0));
     assertTrue(
         tower.containsPoint(
-            new Translation2d(15.0, 4.0),
+            new Translation2d(-6.73, 0.035),
             AllianceSide.BLUE,
             config.fieldLengthMeters(),
             config.fieldWidthMeters(),

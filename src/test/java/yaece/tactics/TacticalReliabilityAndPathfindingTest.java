@@ -35,10 +35,10 @@ class TacticalReliabilityAndPathfindingTest {
         SeasonConfig.fromClasspathResource("/yaece/seasons/season_2026_rebuilt.json");
     FieldPathfinder pathfinder = new FieldPathfinder(rebuilt, 0.43);
 
-    // Straight line from (2.2, 4.03) to (7.0, 4.03) passes through blue_hub_base [4.03..5.15,
-    // 3.44..4.63]
-    Translation2d start = new Translation2d(2.2, 4.03);
-    Translation2d goal = new Translation2d(7.0, 4.03);
+    // Straight line from (6.07, 0.005) to (1.27, 0.005) passes through blue_hub_base
+    // [3.05..4.24, -0.595..0.595]
+    Translation2d start = new Translation2d(6.07, 0.005);
+    Translation2d goal = new Translation2d(1.27, 0.005);
     FieldPathfinder.PathResult detour =
         pathfinder.findPath(start, goal, AllianceSide.BLUE, MatchPeriod.TELEOP, 100.0);
 
@@ -49,8 +49,8 @@ class TacticalReliabilityAndPathfindingTest {
     assertTrue(detour.waypoints().size() >= 2, "Detour must include intermediate waypoint(s)");
     assertNotEquals(goal, detour.nextWaypoint(), "Next waypoint should route around hub corner");
 
-    Translation2d openA = new Translation2d(7.0, 2.0);
-    Translation2d openB = new Translation2d(8.5, 2.5);
+    Translation2d openA = new Translation2d(1.27, 2.035);
+    Translation2d openB = new Translation2d(-0.23, 1.535);
     FieldPathfinder.PathResult direct =
         pathfinder.findPath(openA, openB, AllianceSide.BLUE, MatchPeriod.TELEOP, 100.0);
     assertFalse(direct.detourRequired());
@@ -68,27 +68,27 @@ class TacticalReliabilityAndPathfindingTest {
             .build();
 
     // Ego at (4.0, 2.0) -> 3.0 m from piece at (7.0, 2.0)
-    engine.updateEgoPose(new Pose3d(4.0, 2.0, 0.0, new Rotation3d()), 1.0);
+    engine.updateEgoPose(new Pose3d(4.27, 2.035, 0.0, new Rotation3d()), 1.0);
     engine.feedGamePieces(
         List.of(
             GamePieceObservation6DoF.field6DoF(
-                0, new Pose3d(7.0, 2.0, 0.075, new Rotation3d()), 0.95, 1.0)));
+                0, new Pose3d(1.27, 2.035, 0.075, new Rotation3d()), 0.95, 1.0)));
 
-    // Opponent is closer (at x=8.2, 1.2 m away) BUT sprinting AWAY (+X at 3.5 m/s)
+    // Opponent is closer (at x=0.07, 1.2 m away) BUT sprinting AWAY (-X at 3.5 m/s)
     engine.feedRobots(
         List.of(
             RobotObservation.fieldRobot(
-                new Pose3d(8.2, 2.0, 0.0, new Rotation3d()),
+                new Pose3d(0.07, 2.035, 0.0, new Rotation3d()),
                 RobotAffiliation.OPPONENT,
                 0.95,
                 1.0)));
     engine.updateAndEvaluate(1.0, RobotInventoryState.empty(), MatchPeriod.TELEOP, 120.0);
 
-    engine.updateEgoPose(new Pose3d(4.0, 2.0, 0.0, new Rotation3d()), 1.05);
+    engine.updateEgoPose(new Pose3d(4.27, 2.035, 0.0, new Rotation3d()), 1.05);
     engine.feedRobots(
         List.of(
             RobotObservation.fieldRobot(
-                new Pose3d(8.375, 2.0, 0.0, new Rotation3d()),
+                new Pose3d(-0.105, 2.035, 0.0, new Rotation3d()),
                 RobotAffiliation.OPPONENT,
                 0.95,
                 1.05)));
@@ -175,11 +175,11 @@ class TacticalReliabilityAndPathfindingTest {
                   world.addGamePieceObservations(
                       List.of(
                           GamePieceObservation6DoF.field6DoF(
-                              0, new Pose3d(6.0, 4.0, 0.075, new Rotation3d()), 0.9, t)));
+                              0, new Pose3d(2.27, 0.035, 0.075, new Rotation3d()), 0.9, t)));
                   world.addRobotObservations(
                       List.of(
                           RobotObservation.fieldRobot(
-                              new Pose3d(10.0, 4.0, 0.0, new Rotation3d()),
+                              new Pose3d(-1.73, 0.035, 0.0, new Rotation3d()),
                               RobotAffiliation.OPPONENT,
                               0.9,
                               t)));
@@ -191,7 +191,7 @@ class TacticalReliabilityAndPathfindingTest {
 
     visionThread.start();
     for (int i = 0; i < 100; i++) {
-      world.updateEgoPose(new Pose3d(2.5, 4.0, 0.0, new Rotation3d()), i * 0.02);
+      world.updateEgoPose(new Pose3d(5.77, 0.035, 0.0, new Rotation3d()), i * 0.02);
       world.step(i * 0.02);
     }
     visionThread.join(2000);

@@ -26,15 +26,18 @@ class YaeceEngineTest {
         SeasonConfig.fromClasspathResource("/yaece/seasons/sample_2027_template.json");
     YaeceEngine engine = YaeceEngine.builder(season).withAlliance(AllianceSide.BLUE).build();
 
-    engine.updateEgoPose(new Pose3d(new Translation3d(4.0, 4.0, 0.0), new Rotation3d()), 10.0);
+    engine.updateEgoPose(new Pose3d(new Translation3d(4.27, 0.035, 0.0), new Rotation3d()), 10.0);
     engine.feedGamePieces(
         List.of(
             GamePieceObservation6DoF.field6DoF(
-                0, new Pose3d(new Translation3d(6.0, 4.0, 0.06), new Rotation3d()), 0.95, 10.0)));
+                0,
+                new Pose3d(new Translation3d(2.27, 0.035, 0.06), new Rotation3d()),
+                0.95,
+                10.0)));
     engine.feedRobots(
         List.of(
             RobotObservation.fieldRobot(
-                new Pose3d(new Translation3d(11.0, 5.0, 0.0), new Rotation3d()),
+                new Pose3d(new Translation3d(-2.73, -0.965, 0.0), new Rotation3d()),
                 RobotAffiliation.OPPONENT,
                 0.9,
                 10.0)));

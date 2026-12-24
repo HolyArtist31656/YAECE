@@ -32,8 +32,8 @@ class EliteTacticsAndArbiterUpgradesTest {
         SeasonConfig.fromClasspathResource("/yaece/seasons/season_2026_rebuilt.json");
     FieldPathfinder pf = new FieldPathfinder(rebuilt, 0.43);
 
-    Translation2d start = new Translation2d(2.2, 4.03);
-    Translation2d goal = new Translation2d(7.0, 4.03);
+    Translation2d start = new Translation2d(6.07, 0.005);
+    Translation2d goal = new Translation2d(1.27, 0.005);
 
     FieldPathfinder.PathResult first =
         pf.findPath(
@@ -108,18 +108,18 @@ class EliteTacticsAndArbiterUpgradesTest {
   void hazardAutoTuckTriggersOnlyWhenMovingTowardHazardZone() {
     SeasonConfig rebuilt =
         SeasonConfig.fromClasspathResource("/yaece/seasons/season_2026_rebuilt.json");
-    // blue_bump_north is [4.03..5.15, 4.63..6.48], centroid ~(4.59, 5.555)
-    Translation2d approachPos = new Translation2d(3.4, 5.55);
+    // blue_bump_north is [3.08..4.21, -2.455..-0.595], centroid ~(3.645, -1.525)
+    Translation2d approachPos = new Translation2d(4.87, -1.515);
 
-    // Driving toward bump (+X) -> must auto-stow
+    // Driving toward bump (-X) -> must auto-stow
     assertTrue(
         HazardAutoTuck.shouldAutoStow(
-            approachPos, 2.0, 0.0, rebuilt, AllianceSide.BLUE, MatchPeriod.TELEOP, 90.0, 1.8));
+            approachPos, -2.0, 0.0, rebuilt, AllianceSide.BLUE, MatchPeriod.TELEOP, 90.0, 1.8));
 
-    // Driving away from bump (-X) -> no auto-stow
+    // Driving away from bump (+X) -> no auto-stow
     assertFalse(
         HazardAutoTuck.shouldAutoStow(
-            approachPos, -2.0, 0.0, rebuilt, AllianceSide.BLUE, MatchPeriod.TELEOP, 90.0, 1.8));
+            approachPos, 2.0, 0.0, rebuilt, AllianceSide.BLUE, MatchPeriod.TELEOP, 90.0, 1.8));
   }
 
   @Test

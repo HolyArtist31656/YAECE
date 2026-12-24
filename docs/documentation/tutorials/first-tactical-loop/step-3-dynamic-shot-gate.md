@@ -28,7 +28,7 @@ Add the shooting spot below `OPPONENT_A`. The robot stands on it, but its aim is
 
 ```java
   private static final Pose3d SHOOTING_SPOT =
-      new Pose3d(3.0, 6.0, 0.0, new Rotation3d(0.0, 0.0, Math.toRadians(5.0)));
+      new Pose3d(5.0, -2.0, 0.0, new Rotation3d(0.0, 0.0, Math.toRadians(185.0)));
   private static final double GOAL_DISTANCE = 3.0;
 ```
 

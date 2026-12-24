@@ -8,8 +8,8 @@ import java.util.Objects;
 import org.wpilib.math.geometry.Translation2d;
 
 /**
- * Immutable restricted or protected field zone (canonical Blue-origin polygon) with optional match
- * period and endgame time-window activation.
+ * Immutable restricted or protected field zone (canonical Blue-alliance polygon in {@link
+ * FieldFrame#CENTER}) with optional match period and endgame time-window activation.
  *
  * @param id unique zone identifier
  * @param ruleType {@link ZoneRuleType#HARD_NO_ENTRY}, {@link ZoneRuleType#NO_OPPONENT_CONTACT}, or
