@@ -689,7 +689,8 @@ A **lane** is the straight line you want to drive. All methods are static.
 These change only the X value of a point.
 
 * **`clampToOwnHalfForAuto(pos, alliance, midlineXMeters, robotRadiusMeters)`**: Keeps the robot on its side of the midline. Blue is the high-X side. The center line is at X = 0.
-* **`clampOutsideOpponentEndgameZone(pos, alliance, blueMinXMeters, redMaxXMeters)`**: Blue stays at or above `blueMinXMeters`. Red stays at or below `redMaxXMeters`.
+* **`clampOutsideOpponentEndgameZone(pos, alliance, blueMinXMeters, redMaxXMeters)`**: Blue stays at or above `blueMinXMeters`. Red stays at or below `redMaxXMeters`. These limits are for the robot's center, so its bumpers reach past them.
+* **`clampOutsideOpponentEndgameZone(pos, alliance, blueMinXMeters, redMaxXMeters, robotRadiusMeters)`**: The same, but for the bumpers. Use it when the limits are the edge of the zone.
 
 A `null` point or alliance throws.
 

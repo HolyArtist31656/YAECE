@@ -258,6 +258,32 @@ class CenterOriginFieldTest {
   }
 
   @Test
+  void endgameClampKeepsTheBumpersOutsideTheZone() {
+    double radius = 0.44;
+    Translation2d blue =
+        ZoneConstraintEnforcer.clampOutsideOpponentEndgameZone(
+            new Translation2d(-7.23, 1.0), AllianceSide.BLUE, -5.73, 5.77, radius);
+    assertEquals(-5.73, blue.getX() - radius, 1e-12);
+    Translation2d red =
+        ZoneConstraintEnforcer.clampOutsideOpponentEndgameZone(
+            new Translation2d(7.23, 1.0), AllianceSide.RED, -5.73, 5.77, radius);
+    assertEquals(5.77, red.getX() + radius, 1e-12);
+  }
+
+  @Test
+  void endgameClampTurnsATargetThatIsNotANumberIntoTheLimit() {
+    Translation2d notANumber = new Translation2d(Double.NaN, 1.0);
+    assertEquals(
+        new Translation2d(-5.7, 1.0),
+        ZoneConstraintEnforcer.clampOutsideOpponentEndgameZone(
+            notANumber, AllianceSide.BLUE, -5.7, 5.7));
+    assertEquals(
+        new Translation2d(5.7, 1.0),
+        ZoneConstraintEnforcer.clampOutsideOpponentEndgameZone(
+            notANumber, AllianceSide.RED, -5.7, 5.7));
+  }
+
+  @Test
   void visionFilterUsesNegativeXAsOpposingZoneAndNegativeYAsNorth() {
     HonestZoneVisionFilter filter = new HonestZoneVisionFilter();
     HonestZoneVisionFilter.FilterResult seen =
