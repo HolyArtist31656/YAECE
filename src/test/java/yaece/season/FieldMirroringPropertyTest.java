@@ -33,11 +33,11 @@ class FieldMirroringPropertyTest {
     }
 
     double fromMiddleX(double x) {
-      return x - 0.5 * length;
+      return x;
     }
 
     double fromMiddleY(double y) {
-      return y - 0.5 * width;
+      return y;
     }
   }
 
