@@ -29,6 +29,26 @@ public enum FieldFrame {
   private static final Rotation2d HALF_TURN_2D = Rotation2d.fromRadians(Math.PI);
   private static final Rotation3d HALF_TURN_3D = new Rotation3d(0.0, 0.0, Math.PI);
 
+  /**
+   * Returns the name of the constant that a frame name from a season file stands for.
+   *
+   * <p>Other YASS libraries have their own names for the same two frames. YAPS, YAPL and YACS call
+   * {@link #CENTER} {@code CENTER_RED}. They call {@link #LEGACY_BLUE_CORNER} {@code BLUE} or {@code
+   * BLUE_WALL}. Any other name is returned unchanged, so the caller reports it as it was written.
+   *
+   * @param name frame name as written in the file
+   * @return {@code "CENTER"} or {@code "LEGACY_BLUE_CORNER"} for a known name, otherwise {@code
+   *     name}
+   */
+  public static String canonicalName(String name) {
+    Objects.requireNonNull(name, "name must not be null");
+    return switch (name) {
+      case "CENTER_RED" -> CENTER.name();
+      case "BLUE", "BLUE_WALL" -> LEGACY_BLUE_CORNER.name();
+      default -> name;
+    };
+  }
+
   /** Converts a point written in this frame into {@link #CENTER}. */
   public Translation2d toCenter(
       Translation2d point, double fieldLengthMeters, double fieldWidthMeters) {

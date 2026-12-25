@@ -479,8 +479,9 @@ public final class SeasonConfig {
     FieldFrame frame =
         parseEnum(
             FieldFrame.class,
-            MinimalJson.optionalString(
-                root, "fieldFrame", FieldFrame.LEGACY_BLUE_CORNER.name(), "root"),
+            FieldFrame.canonicalName(
+                MinimalJson.optionalString(
+                    root, "fieldFrame", FieldFrame.LEGACY_BLUE_CORNER.name(), "root")),
             "root.fieldFrame");
     int maxTotalHeld = MinimalJson.requireInt(root, "maxTotalHeldGamePieces", "root");
     double matchDurationSec =
