@@ -29,7 +29,7 @@ YAECE is an open-source Java library for FRC teams on WPILib 2027. Your code tel
 * [Changelog](../changelog/README.md): What is new.
 
 {% hint style="warning" %}
-YAECE is an alpha version for WPILib 2027 alpha 8. Names can still change. Test it in simulation and on a practice field before you use it in a match.
+YAECE is an alpha version for WPILib `2027.1-1.0-beta`. Names can still change. Test it in simulation and on a practice field before you use it in a match.
 {% endhint %}
 
 ## Get help or take part

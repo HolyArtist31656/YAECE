@@ -5,7 +5,7 @@ Help your robot decide what to do next in a match.</p>
 
 <p align="center">
   <a href="https://github.com/HolyArtist31656/YAECE/actions/workflows/publish-pages.yml"><img src="https://github.com/HolyArtist31656/YAECE/actions/workflows/publish-pages.yml/badge.svg" alt="CI status"></a>
-  <a href="https://github.com/wpilibsuite/allwpilib/releases"><img src="https://img.shields.io/badge/WPILib-2027.0.0--alpha--8-blue" alt="WPILib 2027.0.0-alpha-8"></a>
+  <a href="https://github.com/wpilibsuite/allwpilib/releases"><img src="https://img.shields.io/badge/WPILib-2027.1--1.0--beta-blue" alt="WPILib 2027.1-1.0-beta"></a>
   <a href="https://openjdk.org/"><img src="https://img.shields.io/badge/Java-25-orange" alt="Java 25"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-LGPL--3.0--or--later-blue" alt="License: LGPL-3.0-or-later"></a>
 </p>
@@ -48,7 +48,7 @@ YAECE is an open-source Java library for FRC teams on WPILib 2027. Your code tel
 
 [Install YAECE](docs/documentation/tutorials/install-yaece.md) explains each step.
 
-> **Pre-release:** YAECE is an alpha version for WPILib 2027 alpha 8. Names can still change. Test it in simulation and on a practice field before you use it in a match.
+> **Pre-release:** YAECE is an alpha version for WPILib `2027.1-1.0-beta`. Names can still change. Test it in simulation and on a practice field before you use it in a match.
 
 ## What it looks like
 

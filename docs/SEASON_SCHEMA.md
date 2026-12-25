@@ -84,6 +84,8 @@ Optional:
 * **`CENTER`**: X and y start at the center of the field. Use this for new files.
 * **`LEGACY_BLUE_CORNER`**: X and y start in the corner at the Blue wall, and x points away from that wall. Files from before WPILib 2027.1 use this.
 
+YAECE also reads the names that YAPS, YAPL and YACS use for the same two places. `CENTER_RED` means `CENTER`. `BLUE` and `BLUE_WALL` mean `LEGACY_BLUE_CORNER`.
+
 YAECE converts a `LEGACY_BLUE_CORNER` file once, when it loads. After that, every position in `SeasonConfig` starts at the center.
 
 A file without `fieldFrame` counts as `LEGACY_BLUE_CORNER`, so old files still work. If a new file has the name misspelled, YAECE reads its positions from the wrong place. Numbers that end up outside the field stop the load, but not every mistake is found.

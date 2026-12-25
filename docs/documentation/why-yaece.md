@@ -36,6 +36,6 @@ It needs only WPILib 2027, and you can use one part of it without the others.
 
 ## Is it ready?
 
-It is an alpha version for WPILib 2027 alpha 8. Names can still change. Test it in simulation and on a practice field before you use it in a match.
+It is an alpha version for WPILib `2027.1-1.0-beta`. Names can still change. Test it in simulation and on a practice field before you use it in a match.
 
 [Install YAECE](tutorials/install-yaece.md) is the first step.

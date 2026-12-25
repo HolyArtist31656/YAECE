@@ -205,6 +205,44 @@ class FieldFrameTest {
   }
 
   @Test
+  void canonicalNameMapsTheNamesOfTheOtherYassLibraries() {
+    assertEquals("CENTER", FieldFrame.canonicalName("CENTER"));
+    assertEquals("CENTER", FieldFrame.canonicalName("CENTER_RED"));
+    assertEquals("LEGACY_BLUE_CORNER", FieldFrame.canonicalName("LEGACY_BLUE_CORNER"));
+    assertEquals("LEGACY_BLUE_CORNER", FieldFrame.canonicalName("BLUE"));
+    assertEquals("LEGACY_BLUE_CORNER", FieldFrame.canonicalName("BLUE_WALL"));
+    // Unknown names and other spellings stay as written, so the loader still rejects them.
+    assertEquals("RED_CORNER", FieldFrame.canonicalName("RED_CORNER"));
+    assertEquals("center_red", FieldFrame.canonicalName("center_red"));
+    assertThrows(NullPointerException.class, () -> FieldFrame.canonicalName(null));
+  }
+
+  @Test
+  void seasonFilesLoadWithTheFrameNamesOfTheOtherYassLibraries() {
+    for (FieldMirrorMode mode : FieldMirrorMode.values()) {
+      SeasonConfig centered = SeasonConfig.fromJsonString(centeredSeason(mode));
+      assertSameGeometry(
+          centered,
+          SeasonConfig.fromJsonString(
+              centeredSeason(mode)
+                  .replace("\"fieldFrame\": \"CENTER\",", "\"fieldFrame\": \"CENTER_RED\",")));
+      for (String blueName : List.of("BLUE", "BLUE_WALL")) {
+        assertSameGeometry(
+            centered,
+            SeasonConfig.fromJsonString(
+                legacySeason("\"fieldFrame\": \"" + blueName + "\",", mode)));
+      }
+    }
+    SeasonConfigException lowerCase =
+        assertThrows(
+            SeasonConfigException.class,
+            () ->
+                SeasonConfig.fromJsonString(
+                    legacySeason("\"fieldFrame\": \"center_red\",", FieldMirrorMode.NONE)));
+    assertTrue(lowerCase.getMessage().contains("root.fieldFrame"));
+  }
+
+  @Test
   void rejectsUnknownFrameAndBlueCornerNumbersMarkedAsCentered() {
     SeasonConfigException unknown =
         assertThrows(
