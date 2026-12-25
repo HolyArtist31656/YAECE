@@ -36,8 +36,8 @@ class LatencyCompensationPropertyTest {
     static Motion random(SplittableRandom random) {
       return new Motion(
           random.nextDouble(0.0, 150.0),
-          random.nextDouble(6.0, 9.0),
-          random.nextDouble(3.0, 5.0),
+          random.nextDouble(-1.5, 1.5),
+          random.nextDouble(-0.5, 0.5),
           random.nextDouble(-1.5, 1.5),
           random.nextDouble(-4.0, 4.0),
           random.nextDouble(-4.0, 4.0),
