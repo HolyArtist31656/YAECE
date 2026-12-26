@@ -5,7 +5,7 @@ icon: clock-rotate-left
 
 # Changelog
 
-What changed in YAECE, newest first. The names below, like `v2027.6.6-alpha8`, are git tags. The number inside `yaece_commands3.json` is still `2027.6.6-alpha1`.
+What changed in YAECE, newest first. The names below, like `v2027.6.6-alpha8`, are git tags. Up to `v2027.6.6-alpha8`, the number inside `yaece_commands3.json` was always `2027.6.6-alpha1`.
 
 ## Upcoming changes
 
