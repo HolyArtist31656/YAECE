@@ -1,18 +1,32 @@
 {
   "fileName": "yaece_commands3.json",
   "name": "YAECE (Yet Another Encounter Control Engine - Commands v3)",
-  "version": "2027.6.6-alpha1",
+  "version": "2027.6.6-beta1",
   "wpilibVersion": "2027.1-1",
   "uuid": "7d9c4b2e-5f81-4a3c-9e62-218100002027",
   "mavenUrls": [
     "https://holyartist31656.github.io/YAECE/maven/releases/"
   ],
   "jsonUrl": "https://holyartist31656.github.io/YAECE/vendordeps/yaece_commands3.json",
+  "requires": [
+    {
+      "uuid": "4decdc05-a056-46cf-9561-39449bbb0130",
+      "errorMessage": "YAECE (Commands v3) requires the WPILib Commands v3 vendordep (CommandsV3.json).",
+      "offlineFileName": "CommandsV3.json"
+    }
+  ],
+  "conflictsWith": [
+    {
+      "uuid": "111e20f7-815e-48f8-9dd6-e675ce75b266",
+      "errorMessage": "YAECE (Commands v3) is not compatible with Commands v2 (CommandsV2.json).",
+      "offlineFileName": "CommandsV2.json"
+    }
+  ],
   "javaDependencies": [
     {
       "groupId": "io.github.holyartist31656.yaece",
       "artifactId": "yaece-commands3",
-      "version": "2027.6.6-alpha1"
+      "version": "2027.6.6-beta1"
     }
   ],
   "jniDependencies": [],
