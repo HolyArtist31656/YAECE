@@ -25,6 +25,7 @@ These changes have no tag yet.
 
 * **The online install**: The published vendordep had the wrong `groupId`, `publishing`, and the library files were missing from the website. If you have such a file, delete it and [install YAECE again](../documentation/tutorials/install-yaece.md).
 * `YaeceDataLogSink.logTick(...)` takes nanoseconds. Its parameter was named `timestampUs` and is now `timestampNs`.
+* `clampOutsideOpponentEndgameZone(...)` can take the robot's radius, so the bumpers stay outside the zone too. Before, only the robot's center did. A target that is not a number now becomes the edge of the zone.
 * The published library names the right license, LGPL-3.0-or-later. It said MIT.
 
 ### Added
