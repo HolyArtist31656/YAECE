@@ -34,7 +34,7 @@ Writes to a WPILib `DataLog` without using NetworkTables.
 * **`yaece/pinBackoffRequired`** (`boolean`)
 
 {% hint style="warning" %}
-**Pass nanoseconds, or 0 for "now".** The number goes straight to `DataLog`, which expects nanoseconds in WPILib 2027 alpha 8. Microseconds would place data at the wrong time.
+**Pass nanoseconds, or 0 for "now".** The number goes straight to `DataLog`, which expects nanoseconds in WPILib 2027.1. Microseconds would place data at the wrong time.
 {% endhint %}
 
 ## YaeceInputRecorder

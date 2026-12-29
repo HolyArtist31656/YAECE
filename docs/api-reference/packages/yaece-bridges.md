@@ -77,7 +77,7 @@ Turns detections into flat `double[]` arrays and back. A **stride** is the numbe
 
 ### Which clock to use
 
-Times must be **seconds on the robot's clock**, the one `Timer.getTimestamp()` uses. NetworkTables counts in **nanoseconds** in WPILib 2027 alpha 8. Multiply an NT time by `1e-9` to get seconds. Then subtract your camera delay.
+Times must be **seconds on the robot's clock**, the one `Timer.getTimestamp()` uses. NetworkTables counts in **nanoseconds** in WPILib 2027.1. Multiply an NT time by `1e-9` to get seconds. Then subtract your camera delay.
 
 ## CoprocessorLinkWatchdog
 

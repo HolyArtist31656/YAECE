@@ -48,7 +48,7 @@ YAECE is an open-source Java library for FRC teams on WPILib 2027. Your code tel
 
 [Install YAECE](docs/documentation/tutorials/install-yaece.md) explains each step.
 
-> **Pre-release:** YAECE is an alpha version for WPILib `2027.1-1.0-beta`. Names can still change. Test it in simulation and on a practice field before you use it in a match.
+> **Pre-release:** YAECE is a beta version for WPILib `2027.1-1.0-beta`. Names can still change. Test it in simulation and on a practice field before you use it in a match.
 
 ## What it looks like
 
