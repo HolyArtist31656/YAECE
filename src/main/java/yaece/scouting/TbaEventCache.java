@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DateTimeException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -104,21 +106,39 @@ public record TbaEventCache(
    * Parses an offline {@code event_cache.json} string using YAECE's zero-dependency {@link
    * MinimalJson}.
    *
+   * <p>Also reads a {@code gears-scouting-2027} Schema v1 file, which has a {@code schemaVersion}, a
+   * full TBA {@code /event/{key}/matches} reply under {@code matches}, and points per match under
+   * {@code teamEpas}. Playoff matches are skipped because their numbers repeat. Unknown keys are
+   * ignored.
+   *
    * @param json JSON bundle string
    * @return parsed immutable event cache
    */
   public static TbaEventCache fromJson(String json) {
     Map<String, Object> root = MinimalJson.parseObject(json);
     String eventKey = MinimalJson.requireString(root, "eventKey", "TbaEventCache");
-    int seasonYear = MinimalJson.requireInt(root, "seasonYear", "TbaEventCache");
+    boolean schemaV1 = root.containsKey("schemaVersion");
+    if (schemaV1) {
+      PitDaemonBundle.requireSchemaV1(root, "TbaEventCache");
+    }
+    int seasonYear =
+        schemaV1 && !root.containsKey("seasonYear")
+            ? yearOf(eventKey)
+            : MinimalJson.requireInt(root, "seasonYear", "TbaEventCache");
     long generatedEpochSec =
-        (long) MinimalJson.optionalDouble(root, "generatedEpochSec", 0.0, "TbaEventCache");
+        schemaV1 && !root.containsKey("generatedEpochSec")
+            ? parseUtc(MinimalJson.optionalString(root, "generatedAtUtc", null, "TbaEventCache"))
+            : (long) MinimalJson.optionalDouble(root, "generatedEpochSec", 0.0, "TbaEventCache");
 
     Map<Integer, MatchScheduleEntry> matchMap = new LinkedHashMap<>();
     List<Object> matchList = MinimalJson.optionalArray(root, "matches", "TbaEventCache");
     if (matchList != null) {
       for (int i = 0; i < matchList.size(); i++) {
         Map<String, Object> m = MinimalJson.asObject(matchList.get(i), "matches[" + i + "]");
+        if (schemaV1 && !m.containsKey("matchNumber")) {
+          parseTbaMatch(m, "matches[" + i + "]").ifPresent(e -> matchMap.put(e.matchNumber(), e));
+          continue;
+        }
         int num = MinimalJson.requireInt(m, "matchNumber", "matches[" + i + "]");
         List<Integer> red = parseIntList(m, "redTeams", "matches[" + i + "]");
         List<Integer> blue = parseIntList(m, "blueTeams", "matches[" + i + "]");
@@ -141,6 +161,15 @@ public record TbaEventCache(
         double climbRate = MinimalJson.optionalDouble(p, "climbSuccessRate", 0.5, ctx);
         priorMap.put(
             team, new StatboticsTeamPrior(team, total, auto, teleop, endgame, normEpa, climbRate));
+      }
+    }
+
+    Map<String, Object> teamEpas = MinimalJson.optionalObject(root, "teamEpas", "TbaEventCache");
+    if (schemaV1 && teamEpas != null) {
+      for (Map.Entry<String, Object> entry : teamEpas.entrySet()) {
+        int team = parseTeamKey(entry.getKey());
+        double epa = MinimalJson.asFiniteDouble(entry.getValue(), "teamEpas." + entry.getKey());
+        priorMap.putIfAbsent(team, new StatboticsTeamPrior(team, epa, 0.0, epa, 0.0, 1500.0, 0.5));
       }
     }
 
@@ -194,6 +223,48 @@ public record TbaEventCache(
    */
   public Optional<StatboticsTeamPrior> priorForTeam(int teamNumber) {
     return Optional.ofNullable(statboticsPriors.get(teamNumber));
+  }
+
+  /**
+   * Reads one match of a TBA {@code /matches} or {@code /matches/simple} reply.
+   *
+   * @return the match, or empty for a playoff match or one without alliances
+   */
+  static Optional<MatchScheduleEntry> parseTbaMatch(Map<String, Object> m, String ctx) {
+    Object compLevel = m.get("comp_level");
+    if (compLevel instanceof String s && !"qm".equals(s)) {
+      return Optional.empty();
+    }
+    int matchNum = MinimalJson.requireInt(m, "match_number", ctx);
+    Map<String, Object> alliances = MinimalJson.optionalObject(m, "alliances", ctx);
+    if (alliances == null) {
+      return Optional.empty();
+    }
+    Map<String, Object> red = MinimalJson.optionalObject(alliances, "red", ctx + ".alliances");
+    Map<String, Object> blue = MinimalJson.optionalObject(alliances, "blue", ctx + ".alliances");
+    if (red == null || blue == null) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        new MatchScheduleEntry(
+            matchNum,
+            parseIntList(red, "team_keys", ctx + ".red"),
+            parseIntList(blue, "team_keys", ctx + ".blue")));
+  }
+
+  private static int yearOf(String eventKey) {
+    if (!eventKey.matches("\\d{4}.*")) {
+      throw new IllegalArgumentException("eventKey must start with a year: " + eventKey);
+    }
+    return Integer.parseInt(eventKey.substring(0, 4));
+  }
+
+  private static long parseUtc(String text) {
+    try {
+      return text == null ? 0 : Instant.parse(text).getEpochSecond();
+    } catch (DateTimeException ex) {
+      throw new IllegalArgumentException("generatedAtUtc is not an ISO-8601 time: " + text, ex);
+    }
   }
 
   private static List<Integer> parseIntList(Map<String, Object> obj, String key, String ctx) {

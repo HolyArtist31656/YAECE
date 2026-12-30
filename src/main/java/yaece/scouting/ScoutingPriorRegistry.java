@@ -168,6 +168,12 @@ public final class ScoutingPriorRegistry {
    * preferredSiteWeights}, and top-level {@code matchRoster} fields in addition to base profile
    * fields.
    *
+   * <p>Also reads a {@code gears-scouting-2027} Schema v1 {@code scouting_priors.json}, which has a
+   * {@code schemaVersion} and a {@code teams} object. Its values are converted by {@link
+   * PitTeamPrior#toOpponentProfile(double)} for a match of {@value
+   * PitTeamPrior#DEFAULT_MATCH_DURATION_SECONDS} seconds. For another length, use {@link
+   * PitDaemonBundle#toRegistry(double)}.
+   *
    * @param json Pre-match scouting JSON string.
    * @return Populated {@link ScoutingPriorRegistry}.
    */
@@ -175,6 +181,17 @@ public final class ScoutingPriorRegistry {
     Objects.requireNonNull(json, "json must not be null");
     ScoutingPriorRegistry registry = new ScoutingPriorRegistry();
     Map<String, Object> root = MinimalJson.parseObject(json);
+    if (root.containsKey("schemaVersion")) {
+      PitDaemonBundle.requireSchemaV1(root, "scouting");
+      PitTeamPrior.parseTeams(
+              MinimalJson.requireObject(root, "teams", "scouting"), "scouting.teams")
+          .values()
+          .forEach(
+              prior ->
+                  registry.registerTeamProfile(
+                      prior.toOpponentProfile(PitTeamPrior.DEFAULT_MATCH_DURATION_SECONDS)));
+      return registry;
+    }
     List<Object> teams = MinimalJson.optionalArray(root, "teams", "scouting");
     for (int i = 0; i < teams.size(); i++) {
       String ctx = "scouting.teams[" + i + "]";
