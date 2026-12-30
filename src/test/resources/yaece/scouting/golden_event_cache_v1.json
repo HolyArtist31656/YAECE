@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventKey": "2027mnmi2",
+  "generatedAtUtc": "2027-03-05T15:00:00Z",
+  "epaSource": "LOCAL_CAUSAL_FAILOVER",
+  "matches": [
+    {
+      "key": "2027mnmi2_qm1",
+      "comp_level": "qm",
+      "set_number": 1,
+      "match_number": 1,
+      "alliances": {
+        "red": {
+          "team_keys": [
+            "frc2181",
+            "frc2846",
+            "frc4607"
+          ],
+          "score": 98
+        },
+        "blue": {
+          "team_keys": [
+            "frc1732",
+            "frc2502",
+            "frc3184"
+          ],
+          "score": 89
+        }
+      }
+    }
+  ],
+  "teamEpas": {
+    "1732": 33.5,
+    "2181": 35.2,
+    "2502": 29.1,
+    "2846": 31.8,
+    "3184": 26.4,
+    "4607": 24.0
+  }
+}

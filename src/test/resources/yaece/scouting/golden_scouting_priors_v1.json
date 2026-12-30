@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventKey": "2027mnmi2",
+  "generatedAtUtc": "2027-03-05T15:00:00Z",
+  "teams": {
+    "2181": {
+      "teamNumber": 2181,
+      "priorBlendedEpa": 35.2,
+      "rawReconciledMean": 36.8,
+      "rawReconciledHistory": [
+        34.5,
+        39.1
+      ],
+      "maxDriveSpeedMps": 4.68,
+      "stoppedSecondsMean": 0.3,
+      "disconnectProbability": 0.02,
+      "defenseSusceptibility": 0.3,
+      "defenseResistanceFactor": 0.85,
+      "climbSuccessProb": 0.9,
+      "preferredSiteWeights": {
+        "left_corridor": 0.6,
+        "center_corridor": 0.4
+      },
+      "cvConfidence": "HIGH"
+    },
+    "2846": {
+      "teamNumber": 2846,
+      "priorBlendedEpa": 31.8,
+      "rawReconciledMean": 32.4,
+      "rawReconciledHistory": [
+        31.0,
+        33.8
+      ],
+      "maxDriveSpeedMps": 4.45,
+      "stoppedSecondsMean": 0.8,
+      "disconnectProbability": 0.04,
+      "defenseSusceptibility": 0.42,
+      "defenseResistanceFactor": 0.78,
+      "climbSuccessProb": 0.82,
+      "preferredSiteWeights": {
+        "right_corridor": 0.7,
+        "center_corridor": 0.3
+      },
+      "cvConfidence": "HIGH"
+    }
+  }
+}

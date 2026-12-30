@@ -11,6 +11,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -122,15 +123,59 @@ public final class YaecePitSyncClient {
   }
 
   /**
+   * Checks a {@code gears-scouting-2027} Schema v1 folder and copies it into the robot project,
+   * without any network access. {@link PitDaemonBundle#SCOUTING_PRIORS_FILE} is written next to
+   * {@code outputPath}. Nothing is written when either file is bad.
+   *
+   * @param bundleDirectory folder that the pit daemon writes
+   * @param outputPath target path such as {@code src/main/deploy/yaece/event_cache.json}
+   * @return the bundle read back from the copies
+   * @throws IOException if a file cannot be read or written
+   */
+  public static PitDaemonBundle stagePitBundle(Path bundleDirectory, Path outputPath)
+      throws IOException {
+    String cacheJson =
+        Files.readString(
+            bundleDirectory.resolve(PitDaemonBundle.EVENT_CACHE_FILE), StandardCharsets.UTF_8);
+    String priorsJson =
+        Files.readString(
+            bundleDirectory.resolve(PitDaemonBundle.SCOUTING_PRIORS_FILE), StandardCharsets.UTF_8);
+    PitDaemonBundle.fromJson(cacheJson, priorsJson);
+    Path target = outputPath.toAbsolutePath();
+    Path priorsTarget = target.resolveSibling(PitDaemonBundle.SCOUTING_PRIORS_FILE);
+    if (priorsTarget.equals(target)) {
+      throw new IllegalArgumentException("The output is the schedule file, not " + target);
+    }
+    Files.createDirectories(target.getParent());
+    replaceFile(target, cacheJson);
+    replaceFile(priorsTarget, priorsJson);
+    return PitDaemonBundle.fromJson(
+        Files.readString(target, StandardCharsets.UTF_8),
+        Files.readString(priorsTarget, StandardCharsets.UTF_8));
+  }
+
+  private static void replaceFile(Path target, String contents) throws IOException {
+    Path temp = Files.createTempFile(target.getParent(), ".yaece-", ".tmp");
+    try {
+      Files.writeString(temp, contents, StandardCharsets.UTF_8);
+      Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+    } finally {
+      Files.deleteIfExists(temp);
+    }
+  }
+
+  /**
    * Pit CLI entry point.
    *
-   * <p>Arguments: {@code --event <key> --year <year> --out <path> [--tba-key <key>]}
+   * <p>Arguments: {@code --event <key> --year <year> --out <path> [--tba-key <key>]}, or {@code
+   * --pit-bundle-dir <folder> --out <path>} to use files of the pit daemon instead of the network.
    */
   public static void main(String[] args) throws Exception {
     String eventKey = "";
     int seasonYear = 2027;
     Path outputPath = Path.of("src/main/deploy/yaece/event_cache.json");
     String tbaKey = System.getenv("TBA_AUTH_KEY");
+    Path bundleDirectory = null;
 
     for (int i = 0; i < args.length; i++) {
       switch (args[i]) {
@@ -138,8 +183,22 @@ public final class YaecePitSyncClient {
         case "--year" -> seasonYear = Integer.parseInt(requireArg(args, ++i, "--year"));
         case "--out" -> outputPath = Path.of(requireArg(args, ++i, "--out"));
         case "--tba-key" -> tbaKey = requireArg(args, ++i, "--tba-key");
+        case "--pit-bundle-dir" ->
+            bundleDirectory = Path.of(requireArg(args, ++i, "--pit-bundle-dir"));
         default -> throw new IllegalArgumentException("Unknown argument: " + args[i]);
       }
+    }
+    if (bundleDirectory != null) {
+      PitDaemonBundle bundle = stagePitBundle(bundleDirectory, outputPath);
+      System.out.printf(
+          Locale.ROOT,
+          "Staged %s -> %s (matches=%d, priors=%d, scouted=%d)%n",
+          bundle.eventCache().eventKey(),
+          outputPath,
+          bundle.eventCache().matches().size(),
+          bundle.eventCache().statboticsPriors().size(),
+          bundle.teamPriors().size());
+      return;
     }
     if (eventKey.isBlank()) {
       throw new IllegalArgumentException(
@@ -207,23 +266,7 @@ public final class YaecePitSyncClient {
     for (int i = 0; i < items.size(); i++) {
       String ctx = "tba_matches[" + i + "]";
       Map<String, Object> m = MinimalJson.asObject(items.get(i), ctx);
-      Object compLevel = m.get("comp_level");
-      if (compLevel instanceof String s && !"qm".equals(s)) {
-        continue;
-      }
-      int matchNum = MinimalJson.requireInt(m, "match_number", ctx);
-      Map<String, Object> alliances = MinimalJson.optionalObject(m, "alliances", ctx);
-      if (alliances == null) {
-        continue;
-      }
-      Map<String, Object> red = MinimalJson.optionalObject(alliances, "red", ctx + ".alliances");
-      Map<String, Object> blue = MinimalJson.optionalObject(alliances, "blue", ctx + ".alliances");
-      if (red == null || blue == null) {
-        continue;
-      }
-      List<Integer> redTeams = parseTeamKeys(MinimalJson.requireArray(red, "team_keys", ctx));
-      List<Integer> blueTeams = parseTeamKeys(MinimalJson.requireArray(blue, "team_keys", ctx));
-      out.add(new TbaEventCache.MatchScheduleEntry(matchNum, redTeams, blueTeams));
+      TbaEventCache.parseTbaMatch(m, ctx).ifPresent(out::add);
     }
     return out;
   }
@@ -376,20 +419,6 @@ public final class YaecePitSyncClient {
     }
     sb.append("}\n");
     Files.writeString(sidecarPath, sb.toString(), StandardCharsets.UTF_8);
-  }
-
-  private static List<Integer> parseTeamKeys(List<Object> raw) {
-    List<Integer> out = new ArrayList<>(raw.size());
-    for (Object item : raw) {
-      if (item instanceof String s) {
-        out.add(parseTeamNumber(s));
-      } else if (item instanceof Number n) {
-        out.add(n.intValue());
-      } else {
-        throw new IllegalArgumentException("Unexpected team key: " + item);
-      }
-    }
-    return out;
   }
 
   private static int parseTeamNumber(String raw) {

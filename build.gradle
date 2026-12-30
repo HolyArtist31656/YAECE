@@ -205,6 +205,7 @@ tasks.register('yaecePitSync', JavaExec) {
     if (tbaKey != null && !tbaKey.isBlank()) {
       cliArgs.addAll(['--tba-key', tbaKey])
     }
-    args = cliArgs
+    def pitBundleDir = project.findProperty('pitBundleDir')?.toString()
+    args = pitBundleDir ? ['--pit-bundle-dir', pitBundleDir, '--out', outputFile] : cliArgs
   }
 }

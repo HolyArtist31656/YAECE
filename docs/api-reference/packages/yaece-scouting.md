@@ -15,6 +15,8 @@ These types hold what you know about other teams. To set them up, read the [How 
 * [`EmpiricalBayesTeamEstimator`](#empiricalbayesteamestimator): Blends guesses with data.
 * [`TbaEventCache`](#tbaeventcache): Offline event data.
 * [`YaecePitSyncClient`](#yaecepitsyncclient): Downloads that data in the pits.
+* [`PitDaemonBundle`](#pitdaemonbundle): Loads the files of the GEARS pit daemon.
+* [`PitTeamPrior`](#pitteamprior): One team in those files.
 
 ## ScoutingPriorRegistry
 
@@ -52,6 +54,8 @@ Each team needs `teamNumber`. These keys are optional:
 * `bumperLengthMeters`, `bumperWidthMeters` (`0.89`).
 
 `matchRoster` uses the keys in [`MatchRoster`](#matchroster). Bad values throw.
+
+`fromJson` also reads a `scouting_priors.json` file from the pit daemon. See [`PitTeamPrior`](#pitteamprior).
 
 ## OpponentProfile
 
@@ -195,6 +199,8 @@ Event data saved to a file, so the robot needs no internet. TBA is The Blue Alli
 
 `eventKey` and `seasonYear` are required. Bad values throw.
 
+Both methods also read an `event_cache.json` file from the pit daemon. There, the year comes from `eventKey`.
+
 ### MatchScheduleEntry
 
 * **`matchNumber`** (`int`): Above 0.
@@ -225,6 +231,8 @@ export TBA_AUTH_KEY=your_key_here
 * `-PoutputFile`: Default `src/main/deploy/yaece/event_cache.json`, inside the folder you run from. Point it at your robot project.
 * `-PtbaAuthKey`: Optional. Without it, the `TBA_AUTH_KEY` variable is used.
 
+* `-PpitBundleDir`: Optional. A folder with files from the pit daemon. They are checked and copied, and nothing is downloaded. The other settings except `-PoutputFile` are not used.
+
 Keep your key out of git.
 
 ### ETag files
@@ -242,7 +250,8 @@ If a server sends no ETag, the next run fails with `etag must be a non-blank str
 * **`new YaecePitSyncClient()`**: Uses the real TBA and Statbotics servers.
 * **`new YaecePitSyncClient(tbaBaseUrl, statboticsBaseUrl)`**: Uses other addresses, for tests.
 * **`syncEvent(eventKey, seasonYear, tbaAuthKey, outputPath)`**: Downloads and writes. Returns a `SyncResult`.
-* **`main(args)`**: Command line: `--event`, `--year`, `--out`, `--tba-key`. Unknown options throw.
+* **`stagePitBundle(bundleDirectory, outputPath)`**: Checks and copies the files of the pit daemon. Returns a `PitDaemonBundle`.
+* **`main(args)`**: Command line: `--event`, `--year`, `--out`, `--tba-key`, `--pit-bundle-dir`. Unknown options throw.
 
 An HTTP error throws `IOException`, and no cache file is written. Each request has a 15 s limit. Only qualification matches are kept.
 
@@ -254,3 +263,26 @@ An HTTP error throws `IOException`, and no cache file is written. Each request h
 * **`cache`** (`TbaEventCache`): The data read back.
 * **`http200Count`** (`int`): Fresh downloads.
 * **`http304Count`** (`int`): Reused copies.
+
+## PitDaemonBundle
+
+The `gears-scouting-2027` pit daemon writes two files, `event_cache.json` and `scouting_priors.json`. This loads both. They must be for the same event, and their `schemaVersion` must start with 1. Keys that YAECE does not know are ignored.
+
+* **`eventCache`** (`TbaEventCache`): Schedule and ratings.
+* **`teamPriors`** (`Map<Integer, PitTeamPrior>`): Scouting values by team.
+* **`fromPitBundleDirectory(directory)`**: Loads both files from a folder.
+* **`fromJson(eventCacheJson, scoutingPriorsJson)`**: Loads both from text.
+* **`toRegistry(matchDurationSeconds)`**: A `ScoutingPriorRegistry` with every scouted team.
+
+## PitTeamPrior
+
+One scouted team, with the numbers just as the file has them.
+
+* **`toOpponentProfile(matchDurationSeconds)`**: Converts to an [`OpponentProfile`](#opponentprofile).
+* **`applyTo(base)`**: Copies a [`RobotCapabilityProfile`](#robotcapabilityprofile) and sets its team, top speed, defense resistance and climb chance.
+
+The file and `OpponentProfile` use different units, so `toOpponentProfile` changes three values:
+
+* `priorBlendedEpa` is points per match. It becomes points per minute.
+* `defenseSusceptibility` goes from 0 to 1, and 0.5 is normal. It becomes 0.5 to 1.5, and 1.0 is normal.
+* `preferredSiteWeights` are shares, like 0.6 and 0.4. They become 1.2 and 0.8, so an average site is 1.0.
