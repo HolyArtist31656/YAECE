@@ -150,7 +150,7 @@ class FieldFrameTest {
         new double[] {-8.27024, 0.0, -4.03479, 4.03479});
     assertExtents(
         season.findStaticObstacle("blue_tower_structure").orElseThrow().blueVertices(),
-        new double[] {7.13024, 8.27024, -0.625, 0.625});
+        new double[] {7.13024, 8.27024, -0.33621, 0.91379});
     assertExtents(
         season.findStaticObstacle("red_trench_pillar_north").orElseThrow().blueVertices(),
         new double[] {-4.24024, -3.05024, -2.75479, -2.45479});
@@ -191,12 +191,39 @@ class FieldFrameTest {
           sameSide.contains("north")
               ? sameSide.replace("north", "south")
               : sameSide.replace("south", "north");
-      // The field looks the same after a reflection and after a half turn.
-      assertExtents(shapes.get(sameSide), new double[] {-blue[1], -blue[0], blue[2], blue[3]});
+      // The field looks the same after a half turn. Without the Towers, which stand off the middle
+      // of their walls, it also looks the same after a reflection.
+      if (!shape.getKey().equals("blue_tower_structure")) {
+        assertExtents(shapes.get(sameSide), new double[] {-blue[1], -blue[0], blue[2], blue[3]});
+      }
       assertExtents(shapes.get(otherSide), new double[] {-blue[1], -blue[0], -blue[3], -blue[2]});
       pairs++;
     }
     assertEquals(8, pairs);
+  }
+
+  @Test
+  void rebuiltTowersStandAtTheirAprilTags() {
+    SeasonConfig season = SeasonConfig.fromClasspathResource(REBUILT);
+    double[] blue =
+        extents(season.findStaticObstacle("blue_tower_structure").orElseThrow().blueVertices());
+    double[] red =
+        extents(season.findStaticObstacle("red_tower_structure").orElseThrow().blueVertices());
+    double blueY = 0.5 * (blue[2] + blue[3]);
+    double redY = 0.5 * (red[2] + red[3]);
+    // Blue-corner y = 3.746 m and 8.06958 - 3.746 = 4.32358 m.
+    assertEquals(0.5 * season.fieldWidthMeters() - 3.746, blueY, EPS);
+    assertEquals(0.5 * season.fieldWidthMeters() - 4.32358, redY, EPS);
+    assertEquals(-blueY, redY, EPS);
+    // Y of tags 31 (Blue) and 15 (Red) in FIRST's 2026 welded table, in inches from the center. The
+    // two offsets differ by 0.28 mm, so a symmetric field cannot match both exactly.
+    assertEquals(11.369582677165 * 0.0254, blueY, 3e-4);
+    assertEquals(-11.380417322835 * 0.0254, redY, 3e-4);
+
+    // The endgame zone is around the Red Tower: 0.46 m on both sides and 0.5 m in front.
+    assertExtents(
+        season.findRestrictedZone("opponent_tower_endgame_g420").orElseThrow().blueVertices(),
+        new double[] {red[0], red[1] + 0.5, red[2] - 0.46, red[3] + 0.46});
   }
 
   @Test

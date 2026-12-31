@@ -60,7 +60,7 @@ class CenterOriginFieldTest {
   @Test
   void pathfinderPassesTheRedTowerOnTheFieldSide() {
     FieldPathfinder pathfinder = new FieldPathfinder(REBUILT, RADIUS);
-    // red_tower_structure is [-8.27024..-7.13024] x [-0.625..0.625] and touches the Red wall.
+    // red_tower_structure is [-8.27024..-7.13024] x [-0.91379..0.33621] and touches the Red wall.
     FieldPathfinder.PathResult path =
         pathfinder.findPath(
             new Translation2d(-7.6, -2.0),
@@ -71,10 +71,12 @@ class CenterOriginFieldTest {
 
     assertTrue(path.detourRequired());
     assertEquals(3, path.waypoints().size());
-    for (Translation2d corner : path.waypoints().subList(0, 2)) {
-      assertEquals(-7.13024 + RADIUS + 0.08, corner.getX(), 1e-9);
-      assertEquals(0.625 + RADIUS + 0.08, Math.abs(corner.getY()), 1e-9);
-    }
+    Translation2d first = path.waypoints().get(0);
+    Translation2d second = path.waypoints().get(1);
+    assertEquals(-7.13024 + RADIUS + 0.08, first.getX(), 1e-9);
+    assertEquals(-0.91379 - RADIUS - 0.08, first.getY(), 1e-9);
+    assertEquals(-7.13024 + RADIUS + 0.08, second.getX(), 1e-9);
+    assertEquals(0.33621 + RADIUS + 0.08, second.getY(), 1e-9);
   }
 
   @Test

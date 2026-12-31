@@ -57,7 +57,7 @@ import org.wpilib.math.geometry.Translation2d;
 import yaece.season.CompositeZone;
 
 CompositeZone ourHalf = CompositeZone.ofRect(0.0, -4.03479, 8.27024, 4.03479);
-CompositeZone tower = CompositeZone.ofRect(6.27, -1.0, 8.27024, 1.0);
+CompositeZone tower = CompositeZone.ofRect(6.27, -0.71121, 8.27024, 1.28879);
 CompositeZone shootingArea = ourHalf.subtract(tower);
 boolean mayShoot = shootingArea.contains(new Translation2d(4.0, 0.0)); // true
 ```

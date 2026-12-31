@@ -12,6 +12,7 @@ What changed in YAECE, newest first. The names below, like `v2027.6.6-alpha8`, a
 ### Changed
 
 * **Exact field size**: `FieldType.WELDED` and both season files now have 16.54048 m by 8.06958 m (54 ft 3.2 in by 26 ft 5.7 in). They were rounded to 16.54 m by 8.07 m. In `season_2026_rebuilt.json`, the Red side moved with the walls, so it is still the exact mirror of the Blue side. No coordinate changes by more than 0.5 mm.
+* **Tower positions**: In `season_2026_rebuilt.json`, the Towers now stand at their AprilTags, 0.289 m off the middle of the wall. From the Blue corner, the Blue Tower is at y = 3.746 m and the Red Tower at y = 4.32358 m. Both were at 4.03479 m. The endgame zone `opponent_tower_endgame_g420` moved with the Red Tower. The Red side is still the exact half turn of the Blue side.
 
 ### Added
 

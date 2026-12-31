@@ -178,7 +178,7 @@ class DynamicScoringAndRebuiltSimTest {
     }
     engine.feedGamePieces(fuelField);
 
-    // Red #1 climbing inside Red Tower G420 zone [-8.27..-6.63, -1.085..1.085]
+    // Red #1 climbing inside Red Tower G420 zone [-8.27..-6.63, -1.374..0.796]
     engine.feedRobots(
         List.of(
             RobotObservation.fieldRobot(
