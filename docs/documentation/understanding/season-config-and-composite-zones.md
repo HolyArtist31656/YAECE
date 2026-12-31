@@ -56,8 +56,8 @@ Some areas are not one simple shape. An example is "our half, but not the part a
 import org.wpilib.math.geometry.Translation2d;
 import yaece.season.CompositeZone;
 
-CompositeZone ourHalf = CompositeZone.ofRect(0.0, -4.035, 8.27, 4.035);
-CompositeZone tower = CompositeZone.ofRect(6.27, -1.0, 8.27, 1.0);
+CompositeZone ourHalf = CompositeZone.ofRect(0.0, -4.03479, 8.27024, 4.03479);
+CompositeZone tower = CompositeZone.ofRect(6.27, -1.0, 8.27024, 1.0);
 CompositeZone shootingArea = ourHalf.subtract(tower);
 boolean mayShoot = shootingArea.contains(new Translation2d(4.0, 0.0)); // true
 ```

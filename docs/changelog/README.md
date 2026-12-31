@@ -9,6 +9,10 @@ What changed in YAECE, newest first. The names below, like `v2027.6.6-alpha8`, a
 
 ## Not released yet
 
+### Changed
+
+* **Exact field size**: `FieldType.WELDED` and both season files now have 16.54048 m by 8.06958 m (54 ft 3.2 in by 26 ft 5.7 in). They were rounded to 16.54 m by 8.07 m. In `season_2026_rebuilt.json`, the Red side moved with the walls, so it is still the exact mirror of the Blue side. No coordinate changes by more than 0.5 mm.
+
 ### Added
 
 * **Pit daemon files**: `TbaEventCache`, `ScoutingPriorRegistry` and the new [`PitDaemonBundle`](../api-reference/packages/yaece-scouting.md) read the Schema v1 files of `gears-scouting-2027`. `yaecePitSync -PpitBundleDir=...` copies them into a robot project without internet.
