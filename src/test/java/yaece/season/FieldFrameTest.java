@@ -12,7 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
@@ -131,12 +133,13 @@ class FieldFrameTest {
     assertSameGeometry(season, SeasonConfig.fromJsonString(marked.replace(LEGACY_MARKER, "")));
 
     ScoringSiteSpec hub = season.findScoringSite("alliance_hub_close").orElseThrow();
-    assertPose(3.645, 0.0, Math.PI, hub.bluePose3d().toPose2d());
+    assertPose(3.64524, 0.0, Math.PI, hub.bluePose3d().toPose2d());
     // The robot scores between the Hub and the Blue wall, facing the Red wall.
     assertPose(
-        5.495, 0.0, Math.PI, season.resolveSiteApproachPose(hub, AllianceSide.BLUE).toPose2d());
-    assertPose(-5.495, 0.0, 0.0, season.resolveSiteApproachPose(hub, AllianceSide.RED).toPose2d());
-    assertPose(5.87, 0.0, Math.PI, season.resolveSiteStagingPose(hub, AllianceSide.BLUE));
+        5.49524, 0.0, Math.PI, season.resolveSiteApproachPose(hub, AllianceSide.BLUE).toPose2d());
+    assertPose(
+        -5.49524, 0.0, 0.0, season.resolveSiteApproachPose(hub, AllianceSide.RED).toPose2d());
+    assertPose(5.87024, 0.0, Math.PI, season.resolveSiteStagingPose(hub, AllianceSide.BLUE));
   }
 
   @Test
@@ -144,19 +147,83 @@ class FieldFrameTest {
     SeasonConfig season = SeasonConfig.fromClasspathResource(REBUILT);
     assertExtents(
         season.findRestrictedZone("auto_opponent_side_g403").orElseThrow().blueVertices(),
-        new double[] {-8.27, 0.0, -4.035, 4.035});
+        new double[] {-8.27024, 0.0, -4.03479, 4.03479});
     assertExtents(
         season.findStaticObstacle("blue_tower_structure").orElseThrow().blueVertices(),
-        new double[] {7.13, 8.27, -0.625, 0.625});
+        new double[] {7.13024, 8.27024, -0.33621, 0.91379});
     assertExtents(
         season.findStaticObstacle("red_trench_pillar_north").orElseThrow().blueVertices(),
-        new double[] {-4.24, -3.05, -2.755, -2.455});
+        new double[] {-4.24024, -3.05024, -2.75479, -2.45479});
     for (StaticObstacleSpec obs : season.staticObstacles()) {
       double side = obs.id().startsWith("blue") ? 1.0 : -1.0;
       for (Translation2d v : obs.blueVertices()) {
         assertTrue(side * v.getX() > 0.0, obs.id() + " is on the wrong side: " + v);
       }
     }
+  }
+
+  @Test
+  void shippedSeasonsHaveTheExactWeldedFieldSize() {
+    // 54 ft 3.2 in by 26 ft 5.7 in.
+    assertEquals(651.2 * 0.0254, FieldType.WELDED.nominalLengthMeters(), EPS);
+    assertEquals(317.7 * 0.0254, FieldType.WELDED.nominalWidthMeters(), EPS);
+    for (String file : List.of(REBUILT, "/yaece/seasons/sample_2027_template.json")) {
+      SeasonConfig season = SeasonConfig.fromClasspathResource(file);
+      assertEquals(FieldType.WELDED.nominalLengthMeters(), season.fieldLengthMeters());
+      assertEquals(FieldType.WELDED.nominalWidthMeters(), season.fieldWidthMeters());
+    }
+  }
+
+  @Test
+  void rebuiltRedSideIsTheExactMirrorOfTheBlueSide() {
+    SeasonConfig season = SeasonConfig.fromClasspathResource(REBUILT);
+    Map<String, List<Translation2d>> shapes = new HashMap<>();
+    season.staticObstacles().forEach(o -> shapes.put(o.id(), o.blueVertices()));
+    season.restrictedZones().forEach(z -> shapes.put(z.id(), z.blueVertices()));
+    int pairs = 0;
+    for (Map.Entry<String, List<Translation2d>> shape : shapes.entrySet()) {
+      if (!shape.getKey().startsWith("blue_")) {
+        continue;
+      }
+      double[] blue = extents(shape.getValue());
+      String sameSide = shape.getKey().replace("blue_", "red_");
+      String otherSide =
+          sameSide.contains("north")
+              ? sameSide.replace("north", "south")
+              : sameSide.replace("south", "north");
+      // The field looks the same after a half turn. Without the Towers, which stand off the middle
+      // of their walls, it also looks the same after a reflection.
+      if (!shape.getKey().equals("blue_tower_structure")) {
+        assertExtents(shapes.get(sameSide), new double[] {-blue[1], -blue[0], blue[2], blue[3]});
+      }
+      assertExtents(shapes.get(otherSide), new double[] {-blue[1], -blue[0], -blue[3], -blue[2]});
+      pairs++;
+    }
+    assertEquals(8, pairs);
+  }
+
+  @Test
+  void rebuiltTowersStandAtTheirAprilTags() {
+    SeasonConfig season = SeasonConfig.fromClasspathResource(REBUILT);
+    double[] blue =
+        extents(season.findStaticObstacle("blue_tower_structure").orElseThrow().blueVertices());
+    double[] red =
+        extents(season.findStaticObstacle("red_tower_structure").orElseThrow().blueVertices());
+    double blueY = 0.5 * (blue[2] + blue[3]);
+    double redY = 0.5 * (red[2] + red[3]);
+    // Blue-corner y = 3.746 m and 8.06958 - 3.746 = 4.32358 m.
+    assertEquals(0.5 * season.fieldWidthMeters() - 3.746, blueY, EPS);
+    assertEquals(0.5 * season.fieldWidthMeters() - 4.32358, redY, EPS);
+    assertEquals(-blueY, redY, EPS);
+    // Y of tags 31 (Blue) and 15 (Red) in FIRST's 2026 welded table, in inches from the center. The
+    // two offsets differ by 0.28 mm, so a symmetric field cannot match both exactly.
+    assertEquals(11.369582677165 * 0.0254, blueY, 3e-4);
+    assertEquals(-11.380417322835 * 0.0254, redY, 3e-4);
+
+    // The endgame zone is around the Red Tower: 0.46 m on both sides and 0.5 m in front.
+    assertExtents(
+        season.findRestrictedZone("opponent_tower_endgame_g420").orElseThrow().blueVertices(),
+        new double[] {red[0], red[1] + 0.5, red[2] - 0.46, red[3] + 0.46});
   }
 
   @Test
@@ -312,6 +379,15 @@ class FieldFrameTest {
       assertEquals(expected.get(i).getX(), actual.get(i).getX(), EPS);
       assertEquals(expected.get(i).getY(), actual.get(i).getY(), EPS);
     }
+  }
+
+  private static double[] extents(List<Translation2d> vertices) {
+    return new double[] {
+      vertices.stream().mapToDouble(Translation2d::getX).min().orElseThrow(),
+      vertices.stream().mapToDouble(Translation2d::getX).max().orElseThrow(),
+      vertices.stream().mapToDouble(Translation2d::getY).min().orElseThrow(),
+      vertices.stream().mapToDouble(Translation2d::getY).max().orElseThrow()
+    };
   }
 
   private static void assertExtents(List<Translation2d> vertices, double[] minMaxXThenY) {

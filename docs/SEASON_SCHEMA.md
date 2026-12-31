@@ -14,8 +14,8 @@ Two finished files come with YAECE. Copy one of them as a start:
   "schemaVersion": 1,
   "seasonName": "MY_GAME",
   "fieldFrame": "CENTER",
-  "fieldLengthMeters": 16.54,
-  "fieldWidthMeters": 8.07,
+  "fieldLengthMeters": 16.54048,
+  "fieldWidthMeters": 8.06958,
   "mirrorMode": "ROTATIONAL_180",
   "maxTotalHeldGamePieces": 1,
   "gamePieces": [

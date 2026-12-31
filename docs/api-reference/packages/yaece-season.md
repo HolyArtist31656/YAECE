@@ -376,7 +376,7 @@ Positions start at the field center, so mirroring only changes signs. The field 
 
 Nominal sizes of the two field builds. `SeasonConfig` does not read this type. Copy the numbers into your JSON yourself.
 
-* `WELDED`: 16.540 m by 8.070 m.
+* `WELDED`: 16.54048 m by 8.06958 m.
 * `ANDYMARK`: 16.513 m by 8.043 m.
 * **`nominalLengthMeters()`**, **`nominalWidthMeters()`**: The two sizes.
 

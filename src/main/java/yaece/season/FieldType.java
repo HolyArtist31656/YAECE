@@ -8,8 +8,8 @@ package yaece.season;
  * welded (chassis-perimeter) and AndyMark competition fields.
  */
 public enum FieldType {
-  /** Welded competition field perimeter (e.g., 54 ft 3.2 in x 26 ft 5.7 in). */
-  WELDED(16.540, 8.070),
+  /** Welded competition field perimeter (54 ft 3.2 in x 26 ft 5.7 in). */
+  WELDED(16.54048, 8.06958),
 
   /** AndyMark competition field perimeter (e.g., 54 ft 2.12 in x 26 ft 4.64 in). */
   ANDYMARK(16.513, 8.043);

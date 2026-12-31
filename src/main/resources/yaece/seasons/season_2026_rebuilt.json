@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "seasonName": "FRC_2026_REBUILT",
-  "fieldLengthMeters": 16.54,
-  "fieldWidthMeters": 8.07,
+  "fieldLengthMeters": 16.54048,
+  "fieldWidthMeters": 8.06958,
   "fieldFrame": "LEGACY_BLUE_CORNER",
   "mirrorMode": "ROTATIONAL_180",
   "maxTotalHeldGamePieces": 12,
@@ -23,31 +23,31 @@
   "scoringSites": [
     {
       "id": "alliance_hub_close",
-      "pose3d": [4.625, 4.035, 1.829, 0.0, 0.0, 0.0],
+      "pose3d": [4.625, 4.03479, 1.829, 0.0, 0.0, 0.0],
       "approachOffsetMeters": [-1.85, 0.0, -1.829, 0.0, 0.0, 0.0],
       "acceptedPieces": ["fuel"],
       "autoPoints": 1.0,
       "teleopPoints": 1.0,
       "siteCapacity": -1,
-      "stagingHoldPose2d": [2.40, 4.035, 0.0],
+      "stagingHoldPose2d": [2.40, 4.03479, 0.0],
       "tags": ["hub_fuel", "active_shift_gated"],
       "dynamicAvailabilityKey": "hub_active"
     },
     {
       "id": "alliance_hub_far_north",
-      "pose3d": [4.625, 4.035, 1.829, 0.0, 0.0, 0.0],
+      "pose3d": [4.625, 4.03479, 1.829, 0.0, 0.0, 0.0],
       "approachOffsetMeters": [-1.60, 1.80, -1.829, 0.0, 0.0, -0.7853981633974483],
       "acceptedPieces": ["fuel"],
       "autoPoints": 1.0,
       "teleopPoints": 1.0,
       "siteCapacity": -1,
-      "stagingHoldPose2d": [2.75, 6.10, -0.7853981633974483],
+      "stagingHoldPose2d": [2.75, 6.09958, -0.7853981633974483],
       "tags": ["hub_fuel", "active_shift_gated"],
       "dynamicAvailabilityKey": "hub_active"
     },
     {
       "id": "alliance_hub_far_south",
-      "pose3d": [4.625, 4.035, 1.829, 0.0, 0.0, 0.0],
+      "pose3d": [4.625, 4.03479, 1.829, 0.0, 0.0, 0.0],
       "approachOffsetMeters": [-1.60, -1.80, -1.829, 0.0, 0.0, 0.7853981633974483],
       "acceptedPieces": ["fuel"],
       "autoPoints": 1.0,
@@ -62,10 +62,10 @@
     {
       "id": "blue_hub_base",
       "polygon2d": [
-        [4.03, 3.44],
-        [5.22, 3.44],
-        [5.22, 4.63],
-        [4.03, 4.63]
+        [4.03, 3.43979],
+        [5.22, 3.43979],
+        [5.22, 4.62979],
+        [4.03, 4.62979]
       ],
       "heightMeters": 1.829,
       "blocksVision": true,
@@ -74,10 +74,10 @@
     {
       "id": "red_hub_base",
       "polygon2d": [
-        [11.32, 3.44],
-        [12.51, 3.44],
-        [12.51, 4.63],
-        [11.32, 4.63]
+        [11.32048, 3.43979],
+        [12.51048, 3.43979],
+        [12.51048, 4.62979],
+        [11.32048, 4.62979]
       ],
       "heightMeters": 1.829,
       "blocksVision": true,
@@ -86,10 +86,10 @@
     {
       "id": "blue_tower_structure",
       "polygon2d": [
-        [0.0, 3.41],
-        [1.14, 3.41],
-        [1.14, 4.66],
-        [0.0, 4.66]
+        [0.0, 3.121],
+        [1.14, 3.121],
+        [1.14, 4.371],
+        [0.0, 4.371]
       ],
       "heightMeters": 1.988,
       "blocksVision": true,
@@ -98,10 +98,10 @@
     {
       "id": "red_tower_structure",
       "polygon2d": [
-        [15.40, 3.41],
-        [16.54, 3.41],
-        [16.54, 4.66],
-        [15.40, 4.66]
+        [15.40048, 3.69858],
+        [16.54048, 3.69858],
+        [16.54048, 4.94858],
+        [15.40048, 4.94858]
       ],
       "heightMeters": 1.988,
       "blocksVision": true,
@@ -110,10 +110,10 @@
     {
       "id": "blue_trench_pillar_north",
       "polygon2d": [
-        [4.03, 6.49],
-        [5.22, 6.49],
-        [5.22, 6.79],
-        [4.03, 6.79]
+        [4.03, 6.48958],
+        [5.22, 6.48958],
+        [5.22, 6.78958],
+        [4.03, 6.78958]
       ],
       "heightMeters": 1.022,
       "blocksVision": true,
@@ -134,10 +134,10 @@
     {
       "id": "red_trench_pillar_north",
       "polygon2d": [
-        [11.32, 6.49],
-        [12.51, 6.49],
-        [12.51, 6.79],
-        [11.32, 6.79]
+        [11.32048, 6.48958],
+        [12.51048, 6.48958],
+        [12.51048, 6.78958],
+        [11.32048, 6.78958]
       ],
       "heightMeters": 1.022,
       "blocksVision": true,
@@ -146,10 +146,10 @@
     {
       "id": "red_trench_pillar_south",
       "polygon2d": [
-        [11.32, 1.28],
-        [12.51, 1.28],
-        [12.51, 1.58],
-        [11.32, 1.58]
+        [11.32048, 1.28],
+        [12.51048, 1.28],
+        [12.51048, 1.58],
+        [11.32048, 1.58]
       ],
       "heightMeters": 1.022,
       "blocksVision": true,
@@ -167,10 +167,10 @@
       "id": "opponent_tower_endgame_g420",
       "ruleType": "NO_OPPONENT_CONTACT",
       "polygon2d": [
-        [14.90, 2.95],
-        [16.54, 2.95],
-        [16.54, 5.12],
-        [14.90, 5.12]
+        [14.90048, 3.23858],
+        [16.54048, 3.23858],
+        [16.54048, 5.40858],
+        [14.90048, 5.40858]
       ],
       "activeInAuto": false,
       "activeInTeleop": true,
@@ -181,10 +181,10 @@
       "id": "auto_opponent_side_g403",
       "ruleType": "HARD_NO_ENTRY",
       "polygon2d": [
-        [8.27, 0.0],
-        [16.54, 0.0],
-        [16.54, 8.07],
-        [8.27, 8.07]
+        [8.27024, 0.0],
+        [16.54048, 0.0],
+        [16.54048, 8.06958],
+        [8.27024, 8.06958]
       ],
       "activeInAuto": true,
       "activeInTeleop": false,
@@ -195,10 +195,10 @@
       "id": "blue_bump_north",
       "ruleType": "SOFT_AVOIDANCE",
       "polygon2d": [
-        [4.06, 4.63],
-        [5.19, 4.63],
-        [5.19, 6.49],
-        [4.06, 6.49]
+        [4.06, 4.62979],
+        [5.19, 4.62979],
+        [5.19, 6.48958],
+        [4.06, 6.48958]
       ],
       "activeInAuto": true,
       "activeInTeleop": true,
@@ -211,8 +211,8 @@
       "polygon2d": [
         [4.06, 1.58],
         [5.19, 1.58],
-        [5.19, 3.44],
-        [4.06, 3.44]
+        [5.19, 3.43979],
+        [4.06, 3.43979]
       ],
       "activeInAuto": true,
       "activeInTeleop": true,
@@ -223,10 +223,10 @@
       "id": "red_bump_north",
       "ruleType": "SOFT_AVOIDANCE",
       "polygon2d": [
-        [11.35, 4.63],
-        [12.48, 4.63],
-        [12.48, 6.49],
-        [11.35, 6.49]
+        [11.35048, 4.62979],
+        [12.48048, 4.62979],
+        [12.48048, 6.48958],
+        [11.35048, 6.48958]
       ],
       "activeInAuto": true,
       "activeInTeleop": true,
@@ -237,10 +237,10 @@
       "id": "red_bump_south",
       "ruleType": "SOFT_AVOIDANCE",
       "polygon2d": [
-        [11.35, 1.58],
-        [12.48, 1.58],
-        [12.48, 3.44],
-        [11.35, 3.44]
+        [11.35048, 1.58],
+        [12.48048, 1.58],
+        [12.48048, 3.43979],
+        [11.35048, 3.43979]
       ],
       "activeInAuto": true,
       "activeInTeleop": true,
@@ -251,10 +251,10 @@
       "id": "blue_trench_north",
       "ruleType": "SOFT_AVOIDANCE",
       "polygon2d": [
-        [4.03, 6.79],
-        [5.22, 6.79],
-        [5.22, 8.07],
-        [4.03, 8.07]
+        [4.03, 6.78958],
+        [5.22, 6.78958],
+        [5.22, 8.06958],
+        [4.03, 8.06958]
       ],
       "activeInAuto": true,
       "activeInTeleop": true,
@@ -279,10 +279,10 @@
       "id": "red_trench_north",
       "ruleType": "SOFT_AVOIDANCE",
       "polygon2d": [
-        [11.32, 6.79],
-        [12.51, 6.79],
-        [12.51, 8.07],
-        [11.32, 8.07]
+        [11.32048, 6.78958],
+        [12.51048, 6.78958],
+        [12.51048, 8.06958],
+        [11.32048, 8.06958]
       ],
       "activeInAuto": true,
       "activeInTeleop": true,
@@ -293,10 +293,10 @@
       "id": "red_trench_south",
       "ruleType": "SOFT_AVOIDANCE",
       "polygon2d": [
-        [11.32, 0.0],
-        [12.51, 0.0],
-        [12.51, 1.28],
-        [11.32, 1.28]
+        [11.32048, 0.0],
+        [12.51048, 0.0],
+        [12.51048, 1.28],
+        [11.32048, 1.28]
       ],
       "activeInAuto": true,
       "activeInTeleop": true,
@@ -332,23 +332,23 @@
       {
         "id": "neutral_to_red_north_choke",
         "polygon2d": [
-          [9.20, 4.63],
-          [11.32, 4.63],
-          [11.32, 7.80],
-          [9.20, 7.80]
+          [9.20048, 4.62979],
+          [11.32048, 4.62979],
+          [11.32048, 7.79958],
+          [9.20048, 7.79958]
         ],
-        "anchorPose2d": [10.30, 5.80, 1.5707963267948966],
+        "anchorPose2d": [10.30048, 5.79958, 1.5707963267948966],
         "priorityWeight": 1.0
       },
       {
         "id": "neutral_to_red_south_choke",
         "polygon2d": [
-          [9.20, 0.27],
-          [11.32, 0.27],
-          [11.32, 3.44],
-          [9.20, 3.44]
+          [9.20048, 0.27],
+          [11.32048, 0.27],
+          [11.32048, 3.43979],
+          [9.20048, 3.43979]
         ],
-        "anchorPose2d": [10.30, 2.27, -1.5707963267948966],
+        "anchorPose2d": [10.30048, 2.27, -1.5707963267948966],
         "priorityWeight": 1.0
       }
     ]

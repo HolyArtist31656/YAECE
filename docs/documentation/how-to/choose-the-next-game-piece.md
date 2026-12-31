@@ -58,10 +58,10 @@ Optional<Translation2d> target =
         List.of(), // other robots
         6, // pieces that still fit
         1.0, // time in seconds
-        16.54, // field length
-        8.07, // field width
+        16.54048, // field length
+        8.06958, // field width
         0.0, // smallest allowed x: the center line
-        8.27); // largest allowed x
+        8.27024); // largest allowed x
 ```
 
 It compares pieces per second, and not only the distance. It also knows that balls roll.
@@ -81,10 +81,10 @@ A piece at the wall is closer to the wall than your robot can get. Move the targ
 
 ```java
 Translation2d drivePoint =
-    cycle.offsetWallHuggingTarget(new Translation2d(3.3, 3.9), 16.54, 8.07);
+    cycle.offsetWallHuggingTarget(new Translation2d(3.3, 3.9), 16.54048, 8.06958);
 ```
 
-**Check it:** The result is `(3.3, 3.475)`.
+**Check it:** The result is `(3.3, 3.47479)`.
 
 **If it does not work:** The distance of 0.56 m is `wallApproachClearanceMeters` in `ClumpSelectionConfig`. Set it to half of your robot's length with bumpers, plus a little more.
 {% endstep %}
