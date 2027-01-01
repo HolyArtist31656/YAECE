@@ -1,0 +1,30 @@
+{
+  "team_number": 9999,
+  "server_address": "10.99.99.2",
+  "client_name": "yaece-napa-opi5",
+  "table_path": "yaece/perception",
+  "camera_name": "front_apriltag",
+  "expected_protocol_version": 1,
+  "fit_tag_edges": false,
+  "tag_family": "tag36h11",
+  "tag_size_m": 0.1651,
+  "camera_latency_ms": 25.0,
+  "device_index": 0,
+  "strict_all_covariance_finite": true,
+  "publish_heartbeat": true,
+  "loop_sleep_sec": 0.002,
+  "exposure_policy": {
+    "require_manual_exposure": true,
+    "target_exposure_us": 2000.0,
+    "min_exposure_us": 100.0,
+    "max_exposure_us": 15000.0,
+    "tolerance_us": 500.0,
+    "enforce_target_match": false
+  },
+  "covariance_bounds": {
+    "min_xy_std_m": 0.01,
+    "max_xy_std_m": 5.0,
+    "min_theta_std_rad": 0.005,
+    "max_theta_std_rad": 3.141592653589793
+  }
+}
