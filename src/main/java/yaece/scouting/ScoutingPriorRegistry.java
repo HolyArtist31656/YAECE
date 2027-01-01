@@ -3,11 +3,14 @@
 
 package yaece.scouting;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import yaece.json.MinimalJson;
 import yaece.season.MatchPeriod;
@@ -26,6 +29,8 @@ public final class ScoutingPriorRegistry {
 
   private final Map<Integer, OpponentProfile> profilesByTeam = new ConcurrentHashMap<>();
   private final Map<Integer, OpponentProfile> profilesByTrack = new ConcurrentHashMap<>();
+  private final Map<Integer, Boolean> teamParticipating = new ConcurrentHashMap<>();
+  private final Object rosterLock = new Object();
   private volatile MatchRoster activeMatchRoster;
 
   /** Creates an empty {@link ScoutingPriorRegistry}. */
@@ -47,14 +52,67 @@ public final class ScoutingPriorRegistry {
   }
 
   /**
-   * Sets the active 6-robot {@link MatchRoster} for the current match.
+   * Sets the active 6-robot {@link MatchRoster} for the current match and mirrors its per-team
+   * participation flags into this registry.
    *
    * @param roster Validated {@link MatchRoster}.
    * @return This registry for chaining.
    */
   public ScoutingPriorRegistry setMatchRoster(MatchRoster roster) {
-    this.activeMatchRoster = Objects.requireNonNull(roster, "roster must not be null");
+    MatchRoster nonNull = Objects.requireNonNull(roster, "roster must not be null");
+    synchronized (rosterLock) {
+      this.activeMatchRoster = nonNull;
+      teamParticipating.putAll(nonNull.participatingByTeam());
+    }
     return this;
+  }
+
+  /**
+   * Sets pre-match or live ACTIVE ({@code true}) / DNS ({@code false}) participation status for an
+   * FRC team number, also synchronizing the active {@link MatchRoster} when present.
+   *
+   * @param teamNumber FRC team number (&gt; 0).
+   * @param participating True when ACTIVE, false when DNS.
+   * @return This registry for chaining.
+   */
+  public ScoutingPriorRegistry setTeamParticipating(int teamNumber, boolean participating) {
+    if (teamNumber <= 0) {
+      throw new IllegalArgumentException("teamNumber must be > 0");
+    }
+    synchronized (rosterLock) {
+      teamParticipating.put(teamNumber, participating);
+      MatchRoster roster = this.activeMatchRoster;
+      if (roster != null && roster.participatingByTeam().containsKey(teamNumber)) {
+        this.activeMatchRoster = roster.withParticipating(teamNumber, participating);
+      }
+    }
+    return this;
+  }
+
+  /**
+   * Returns true if {@code teamNumber} is participating (ACTIVE), defaulting to {@code true} when
+   * no DNS status has been recorded.
+   *
+   * @param teamNumber FRC team number.
+   * @return True for ACTIVE, false for DNS.
+   */
+  public boolean isTeamParticipating(int teamNumber) {
+    return teamParticipating.getOrDefault(teamNumber, MatchRoster.DEFAULT_PARTICIPATING);
+  }
+
+  /**
+   * Returns true if the robot bound to {@code trackId} is participating (ACTIVE), defaulting to
+   * {@code true} for unbound or anonymous tracks.
+   *
+   * @param trackId Live tracker ID.
+   * @return True when ACTIVE, false when bound to a team marked DNS.
+   */
+  public boolean isTrackParticipating(int trackId) {
+    OpponentProfile profile = profilesByTrack.get(trackId);
+    if (profile == null || profile.teamNumber() <= 0) {
+      return true;
+    }
+    return isTeamParticipating(profile.teamNumber());
   }
 
   /**
@@ -68,7 +126,9 @@ public final class ScoutingPriorRegistry {
 
   /** Clears the active {@link MatchRoster} while keeping pre-match team profiles intact. */
   public void clearMatchRoster() {
-    this.activeMatchRoster = null;
+    synchronized (rosterLock) {
+      this.activeMatchRoster = null;
+    }
   }
 
   /**
@@ -129,8 +189,9 @@ public final class ScoutingPriorRegistry {
   }
 
   /**
-   * Returns the effective defensive threat multiplier for {@code trackId}, or {@code 1.0} if no
-   * scouting profile is bound.
+   * Returns the effective defensive threat multiplier for {@code trackId}, {@code 0.0} if the bound
+   * team is marked DNS ({@code participating == false}), or {@code 1.0} if no scouting profile is
+   * bound.
    *
    * @param trackId Live tracker ID.
    * @param period Current match period.
@@ -143,6 +204,9 @@ public final class ScoutingPriorRegistry {
     OpponentProfile profile = profilesByTrack.get(trackId);
     if (profile == null) {
       return 1.0;
+    }
+    if (profile.teamNumber() > 0 && !isTeamParticipating(profile.teamNumber())) {
+      return 0.0;
     }
     return profile.effectiveThreatWeight(period, matchTimeRemainingSec, inferredSiteId);
   }
@@ -187,12 +251,15 @@ public final class ScoutingPriorRegistry {
               MinimalJson.requireObject(root, "teams", "scouting"), "scouting.teams")
           .values()
           .forEach(
-              prior ->
-                  registry.registerTeamProfile(
-                      prior.toOpponentProfile(PitTeamPrior.DEFAULT_MATCH_DURATION_SECONDS)));
+              prior -> {
+                registry.registerTeamProfile(
+                    prior.toOpponentProfile(PitTeamPrior.DEFAULT_MATCH_DURATION_SECONDS));
+                registry.setTeamParticipating(prior.teamNumber(), prior.participating());
+              });
       return registry;
     }
     List<Object> teams = MinimalJson.optionalArray(root, "teams", "scouting");
+    Map<Integer, Boolean> teamParticipatingFromList = new LinkedHashMap<>();
     for (int i = 0; i < teams.size(); i++) {
       String ctx = "scouting.teams[" + i + "]";
       Map<String, Object> entry = MinimalJson.asObject(teams.get(i), ctx);
@@ -200,7 +267,7 @@ public final class ScoutingPriorRegistry {
       String roleStr = MinimalJson.optionalString(entry, "role", "UNKNOWN", ctx);
       RobotRolePrior role;
       try {
-        role = RobotRolePrior.valueOf(roleStr.trim().toUpperCase());
+        role = RobotRolePrior.valueOf(roleStr.trim().toUpperCase(Locale.ROOT));
       } catch (IllegalArgumentException ex) {
         role = RobotRolePrior.UNKNOWN;
       }
@@ -230,6 +297,9 @@ public final class ScoutingPriorRegistry {
           MinimalJson.optionalDouble(
               entry, "bumperWidthMeters", OpponentProfile.DEFAULT_BUMPER_WIDTH_METERS, ctx);
       Map<String, Double> siteWeights = parseSiteWeights(entry, ctx);
+      boolean participating =
+          MinimalJson.optionalBoolean(
+              entry, "participating", MatchRoster.DEFAULT_PARTICIPATING, ctx);
       registry.registerTeamProfile(
           new OpponentProfile(
               teamNum,
@@ -242,11 +312,24 @@ public final class ScoutingPriorRegistry {
               bumperLen,
               bumperWid,
               siteWeights));
+      registry.setTeamParticipating(teamNum, participating);
+      if (entry.containsKey("participating") && entry.get("participating") != null) {
+        teamParticipatingFromList.put(teamNum, participating);
+      }
     }
     if (root.containsKey("matchRoster") && root.get("matchRoster") != null) {
       Map<String, Object> rosterObj =
           MinimalJson.asObject(root.get("matchRoster"), "scouting.matchRoster");
-      registry.setMatchRoster(MatchRoster.fromJsonMap(rosterObj, "scouting.matchRoster"));
+      Set<Integer> explicitRosterTeams = new HashSet<>();
+      MatchRoster roster =
+          MatchRoster.fromJsonMap(rosterObj, "scouting.matchRoster", explicitRosterTeams);
+      for (Map.Entry<Integer, Boolean> e : teamParticipatingFromList.entrySet()) {
+        int team = e.getKey();
+        if (!explicitRosterTeams.contains(team) && roster.participatingByTeam().containsKey(team)) {
+          roster = roster.withParticipating(team, e.getValue());
+        }
+      }
+      registry.setMatchRoster(roster);
     }
     return registry;
   }

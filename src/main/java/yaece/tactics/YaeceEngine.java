@@ -9,6 +9,7 @@ import org.wpilib.math.geometry.Pose3d;
 import yaece.bridges.AdvantageScopeTelemetryBridge;
 import yaece.bridges.Coprocessor6DoFNtBridge;
 import yaece.bridges.TelemetryVerbosity;
+import yaece.console.AllianceSlot;
 import yaece.console.ConsoleControlState;
 import yaece.console.PlayMode;
 import yaece.console.YaeceConsoleNtBridge;
@@ -18,6 +19,7 @@ import yaece.ledger.ScoreProjection;
 import yaece.perception.GamePieceObservation6DoF;
 import yaece.perception.RobotObservation;
 import yaece.scouting.ScoutingPriorRegistry;
+import yaece.scouting.TbaEventCache;
 import yaece.season.AllianceSide;
 import yaece.season.DefenseStrategyMode;
 import yaece.season.MatchPeriod;
@@ -46,7 +48,9 @@ public final class YaeceEngine {
   private PlayMode playMode = PlayMode.OFFENSE;
   private DefenseStrategyMode defenseStrategyMode = DefenseStrategyMode.AUTO_ADAPTIVE;
   private OptimizationObjective optimizationObjective = OptimizationObjective.MATCH_POINTS;
+  private ConsoleControlState consoleControlState = ConsoleControlState.DEFAULT;
   private YaeceConsoleNtBridge consoleBridge = null;
+  private boolean ownsConsoleBridge = false;
   private AdvantageScopeTelemetryBridge telemetryBridge = null;
   private Coprocessor6DoFNtBridge coprocessorBridge = null;
   private volatile RobotHealthState robotHealth = RobotHealthState.NOMINAL;
@@ -104,10 +108,47 @@ public final class YaeceEngine {
 
   /** Enables automatic NetworkTables 4 console exposure under {@code yaece/console/*}. */
   public YaeceConsoleNtBridge enableNetworkTablesConsole() {
-    if (this.consoleBridge == null) {
-      this.consoleBridge = new YaeceConsoleNtBridge(season, ledger);
+    if (this.consoleBridge == null || this.consoleBridge.isClosed()) {
+      attachConsoleBridge(new YaeceConsoleNtBridge(season, ledger));
+      this.ownsConsoleBridge = true;
     }
     return this.consoleBridge;
+  }
+
+  /**
+   * Attaches a pre-configured {@link YaeceConsoleNtBridge} to this engine and binds {@link
+   * #getScoutingPriors()} (plus any active {@code MatchRoster}) so {@code yaece/console/dns/*}
+   * toggles stay synchronized with live match strategy state.
+   */
+  public YaeceConsoleNtBridge attachConsoleBridge(YaeceConsoleNtBridge bridge) {
+    YaeceConsoleNtBridge nonNull = Objects.requireNonNull(bridge, "bridge must not be null");
+    if (nonNull.isClosed()) {
+      throw new IllegalStateException("Cannot attach a closed YaeceConsoleNtBridge");
+    }
+    if (this.consoleBridge != null && this.consoleBridge != nonNull && this.ownsConsoleBridge) {
+      this.consoleBridge.close();
+    }
+    this.consoleBridge = nonNull;
+    this.ownsConsoleBridge = false;
+    if (scoutingPriors.getMatchRoster().isPresent()) {
+      nonNull.bindMatchRoster(ourAlliance, scoutingPriors.getMatchRoster().get(), scoutingPriors);
+    } else {
+      nonNull.bindScoutingRegistry(scoutingPriors);
+    }
+    this.consoleControlState = nonNull.getControlState();
+    return this.consoleBridge;
+  }
+
+  /**
+   * Binds a TBA {@link TbaEventCache.MatchScheduleEntry} to the attached console bridge so {@code
+   * yaece/console/dns/*} toggles map directly to each team in the match.
+   */
+  public void bindMatchScheduleToConsole(TbaEventCache.MatchScheduleEntry match) {
+    Objects.requireNonNull(match, "match must not be null");
+    if (consoleBridge != null) {
+      consoleBridge.bindMatchSchedule(match, scoutingPriors);
+      this.consoleControlState = consoleBridge.getControlState();
+    }
   }
 
   /** Enables AdvantageScope 3D Struct telemetry publishing under {@code yaece/telemetry/*}. */
@@ -139,6 +180,11 @@ public final class YaeceEngine {
     this.playMode = Objects.requireNonNull(mode, "mode must not be null");
     if (consoleBridge != null) {
       consoleBridge.setPlayMode(mode);
+      this.consoleControlState = consoleBridge.getControlState();
+    } else {
+      this.consoleControlState =
+          new ConsoleControlState(
+              mode, defenseStrategyMode, optimizationObjective, consoleControlState.dnsBySlot());
     }
   }
 
@@ -150,6 +196,11 @@ public final class YaeceEngine {
     this.defenseStrategyMode = Objects.requireNonNull(mode, "mode must not be null");
     if (consoleBridge != null) {
       consoleBridge.setDefenseStrategyMode(mode);
+      this.consoleControlState = consoleBridge.getControlState();
+    } else {
+      this.consoleControlState =
+          new ConsoleControlState(
+              playMode, mode, optimizationObjective, consoleControlState.dnsBySlot());
     }
   }
 
@@ -157,6 +208,11 @@ public final class YaeceEngine {
     this.optimizationObjective = Objects.requireNonNull(objective, "objective must not be null");
     if (consoleBridge != null) {
       consoleBridge.setOptimizationObjective(objective);
+      this.consoleControlState = consoleBridge.getControlState();
+    } else {
+      this.consoleControlState =
+          new ConsoleControlState(
+              playMode, defenseStrategyMode, objective, consoleControlState.dnsBySlot());
     }
   }
 
@@ -224,6 +280,7 @@ public final class YaeceEngine {
     if (consoleBridge != null) {
       double elapsed = Math.max(0.0, season.matchDurationSeconds() - clampedRemaining);
       ConsoleControlState cs = consoleBridge.poll(elapsed);
+      this.consoleControlState = cs;
       this.playMode = cs.playMode();
       this.defenseStrategyMode = cs.defenseStrategyMode();
       this.optimizationObjective = cs.optimizationObjective();
@@ -271,6 +328,45 @@ public final class YaeceEngine {
 
   public MatchScoreLedger getLedger() {
     return ledger;
+  }
+
+  public ConsoleControlState getConsoleControlState() {
+    return consoleControlState;
+  }
+
+  /** Programmatically sets a pre-match / live DNS toggle for an alliance station slot. */
+  public void setSlotDns(AllianceSlot slot, boolean dns) {
+    Objects.requireNonNull(slot, "slot must not be null");
+    if (consoleBridge != null) {
+      consoleBridge.setSlotDns(slot, dns);
+      this.consoleControlState = consoleBridge.getControlState();
+    } else {
+      this.consoleControlState = consoleControlState.withSlotDns(slot, dns);
+    }
+  }
+
+  /** Returns true if {@code slot} is currently marked DNS in console strategy state. */
+  public boolean isSlotDns(AllianceSlot slot) {
+    return consoleControlState.isSlotDns(slot);
+  }
+
+  /** Returns true if {@code slot} is currently ACTIVE (participating) in console strategy state. */
+  public boolean isSlotParticipating(AllianceSlot slot) {
+    return consoleControlState.isSlotParticipating(slot);
+  }
+
+  /** Returns true if {@code teamNumber} is currently ACTIVE (participating) in scouting state. */
+  public boolean isTeamParticipating(int teamNumber) {
+    return scoutingPriors.isTeamParticipating(teamNumber);
+  }
+
+  /** Programmatically marks {@code teamNumber} ACTIVE ({@code true}) or DNS ({@code false}). */
+  public void setTeamParticipating(int teamNumber, boolean participating) {
+    scoutingPriors.setTeamParticipating(teamNumber, participating);
+    if (consoleBridge != null && !consoleBridge.isClosed()) {
+      consoleBridge.setTeamParticipating(teamNumber, participating);
+      this.consoleControlState = consoleBridge.getControlState();
+    }
   }
 
   public ScoutingPriorRegistry getScoutingPriors() {

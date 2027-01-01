@@ -134,6 +134,9 @@ public final class DefenseInterceptor {
       if (pin != null && pin.status() == PinStatus.COOLDOWN_PAUSED) {
         continue; // Skip opponent while cooling down from a prior pin
       }
+      if (!scoutingPriors.isTrackParticipating(opp.trackId())) {
+        continue; // Skip opponent marked DNS pre-match or via console toggle
+      }
 
       OpponentProfile profile = scoutingPriors.resolveOrDefaultForTrack(opp.trackId());
       Translation2d oppXy = opp.pose3d().getTranslation().toTranslation2d();
@@ -231,6 +234,9 @@ public final class DefenseInterceptor {
       double zoneScore = zone.priorityWeight();
       Translation2d candidatePt = anchor.getTranslation();
       for (TrackedRobot opp : opponents) {
+        if (!scoutingPriors.isTrackParticipating(opp.trackId())) {
+          continue;
+        }
         Translation2d oppPred = opp.predictPositionAt(0.75);
         if (FieldMirroring.polygonContainsPoint(poly, oppPred)) {
           zoneScore += 5.0 * zone.priorityWeight();

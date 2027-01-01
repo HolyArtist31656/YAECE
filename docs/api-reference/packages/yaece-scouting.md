@@ -27,6 +27,7 @@ A **track** is one robot your sensors are following. It has an id number.
 * **`registerTeamProfile(profile)`**: Adds or replaces a team. The team number must be above 0.
 * **`setMatchRoster(roster)`**: Sets this match's teams.
 * **`getMatchRoster()`**, **`clearMatchRoster()`**: Reads or removes it.
+* **`setTeamParticipating(teamNumber, participating)`**, **`isTeamParticipating(teamNumber)`**, **`isTrackParticipating(trackId)`**: Set or query pre-match and live ACTIVE / DNS state.
 * **`bindTrackToTeam(trackId, teamNumber)`**: Links a track to a stored team. Returns `false` for an unknown team.
 * **`bindTrackProfile(trackId, profile)`**: Links a track to any profile.
 * **`findTeamProfile(teamNumber)`**: An `Optional` profile.
@@ -52,6 +53,7 @@ Each team needs `teamNumber`. These keys are optional:
 * `preferredSiteIds`: A list of site ids.
 * `preferredSiteWeights`: An object of site id to weight.
 * `bumperLengthMeters`, `bumperWidthMeters` (`0.89`).
+* `participating` (`true`): Set to `false` when a robot is pre-match DNS.
 
 `matchRoster` uses the keys in [`MatchRoster`](#matchroster). Bad values throw.
 
@@ -116,12 +118,17 @@ Each role has a threat multiplier and a typical cycle time in seconds.
 * **`ownTeamNumber`** (`int`): Your team, above 0.
 * **`allyTeamNumbers`** (`List<Integer>`): Up to two partners.
 * **`opponentTeamNumbers`** (`List<Integer>`): Up to three opponents.
+* **`participatingByTeam`** (`Map<Integer, Boolean>`): Per-team ACTIVE (`true`) / DNS (`false`) status. Missing teams default to `true`.
 
 A team may appear only once. Extra, repeated or non-positive teams throw. A `null` list becomes empty.
 
-* **`of(ownTeamNumber, allyTeamNumbers, opponentTeamNumbers)`**: Builds one.
-* **`fromJson(json)`**: Reads keys `ownTeam` (required), `allies` and `opponents`. Decimals are cut to whole numbers.
+* **`of(ownTeamNumber, allyTeamNumbers, opponentTeamNumbers)`**: Builds one with every team active.
+* **`of(ownTeamNumber, allyTeamNumbers, opponentTeamNumbers, participatingByTeam)`**: Builds one with explicit participation flags.
+* **`fromJson(json)`**: Reads keys `ownTeam` (required), `allies`, `opponents`, and optional `participating` map (`{"254": false}`). Decimals are cut to whole numbers.
+* **`toJson()`**: Writes JSON including the `participating` map.
 * **`isOwnTeam(teamNumber)`**, **`isAlly(teamNumber)`**, **`isOpponent(teamNumber)`**: Simple checks.
+* **`isParticipating(teamNumber)`**, **`isDns(teamNumber)`**, **`withParticipating(teamNumber, participating)`**: Check or update one team's ACTIVE / DNS state.
+* **`participatingAllies()`**, **`participatingOpponents()`**, **`participatingTeams()`**, **`dnsTeams()`**: Filter teams by participation.
 * **`allTeams()`**: You, then partners, then opponents.
 * **`resolveAllyProfiles(registry)`**, **`resolveOpponentProfiles(registry)`**: A map of team to profile. Unknown teams get defaults.
 
@@ -272,12 +279,14 @@ The `gears-scouting-2027` pit daemon writes two files, `event_cache.json` and `s
 * **`teamPriors`** (`Map<Integer, PitTeamPrior>`): Scouting values by team.
 * **`fromPitBundleDirectory(directory)`**: Loads both files from a folder.
 * **`fromJson(eventCacheJson, scoutingPriorsJson)`**: Loads both from text.
-* **`toRegistry(matchDurationSeconds)`**: A `ScoutingPriorRegistry` with every scouted team.
+* **`toRegistry(matchDurationSeconds)`**: A `ScoutingPriorRegistry` with every scouted team and its participation state.
+* **`rosterForMatch(matchNumber, ownTeamNumber)`**: Resolves a [`MatchRoster`](#matchroster) from the event cache and applies `participating` flags from `teamPriors`.
 
 ## PitTeamPrior
 
-One scouted team, with the numbers just as the file has them.
+One scouted team, with the numbers just as the file has them, plus an optional `participating` boolean (defaults to `true`).
 
+* **`fromJson(json)`**, **`toJson()`**, **`withParticipating(participating)`**: Read, write, or toggle participation.
 * **`toOpponentProfile(matchDurationSeconds)`**: Converts to an [`OpponentProfile`](#opponentprofile).
 * **`applyTo(base)`**: Copies a [`RobotCapabilityProfile`](#robotcapabilityprofile) and sets its team, top speed, defense resistance and climb chance.
 
