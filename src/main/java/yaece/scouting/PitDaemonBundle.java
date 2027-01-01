@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import yaece.json.MinimalJson;
 
 /**
@@ -31,7 +32,15 @@ public record PitDaemonBundle(TbaEventCache eventCache, Map<Integer, PitTeamPrio
   /** Compact constructor copying the map. */
   public PitDaemonBundle {
     Objects.requireNonNull(eventCache, "eventCache must not be null");
-    teamPriors = Collections.unmodifiableMap(new LinkedHashMap<>(teamPriors));
+    Objects.requireNonNull(teamPriors, "teamPriors must not be null");
+    Map<Integer, PitTeamPrior> copy = new LinkedHashMap<>(teamPriors.size());
+    for (Map.Entry<Integer, PitTeamPrior> entry : teamPriors.entrySet()) {
+      Integer team = Objects.requireNonNull(entry.getKey(), "teamPriors key must not be null");
+      PitTeamPrior prior =
+          Objects.requireNonNull(entry.getValue(), "teamPriors value must not be null");
+      copy.put(team, prior);
+    }
+    teamPriors = Collections.unmodifiableMap(copy);
   }
 
   /**
@@ -74,17 +83,45 @@ public record PitDaemonBundle(TbaEventCache eventCache, Map<Integer, PitTeamPrio
   }
 
   /**
-   * Creates a registry with a profile for every scouted team.
+   * Creates a registry with a profile and pre-match participation status for every scouted team.
    *
    * @param matchDurationSeconds match length of the season in seconds (&gt; 0)
    * @return new registry
    */
   public ScoutingPriorRegistry toRegistry(double matchDurationSeconds) {
+    if (!Double.isFinite(matchDurationSeconds) || matchDurationSeconds <= 0.0) {
+      throw new IllegalArgumentException(
+          "matchDurationSeconds must be finite and > 0, got " + matchDurationSeconds);
+    }
     ScoutingPriorRegistry registry = new ScoutingPriorRegistry();
     for (PitTeamPrior prior : teamPriors.values()) {
       registry.registerTeamProfile(prior.toOpponentProfile(matchDurationSeconds));
+      registry.setTeamParticipating(prior.teamNumber(), prior.participating());
     }
     return registry;
+  }
+
+  /**
+   * Resolves a {@link MatchRoster} for {@code matchNumber} and {@code ownTeamNumber}, applying any
+   * pre-match {@link PitTeamPrior#participating()} flags from {@link #teamPriors()}.
+   *
+   * @param matchNumber qualification match number
+   * @param ownTeamNumber our FRC team number
+   * @return resolved roster with pre-match participation applied, or empty if not scheduled
+   */
+  public Optional<MatchRoster> rosterForMatch(int matchNumber, int ownTeamNumber) {
+    Optional<MatchRoster> baseOpt = eventCache.rosterForMatch(matchNumber, ownTeamNumber);
+    if (baseOpt.isEmpty()) {
+      return Optional.empty();
+    }
+    MatchRoster roster = baseOpt.get();
+    for (int team : roster.allTeams()) {
+      PitTeamPrior prior = teamPriors.get(team);
+      if (prior != null) {
+        roster = roster.withParticipating(team, prior.participating());
+      }
+    }
+    return Optional.of(roster);
   }
 
   /** Accepts any 1.x version, which may add keys but not change the known ones. */
