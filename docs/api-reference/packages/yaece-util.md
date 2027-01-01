@@ -8,7 +8,11 @@ icon: stopwatch
 Small helper tools.
 
 * [`InitWallTimeWatchdog`](#initwalltimewatchdog): Times your startup code.
-* [`SubsystemWatchdogEscalator`](#subsystemwatchdogescalator): Rates how stale a heartbeat is.
+<<<<<<< ours
+* [`LoopOverrunHistogram`](#loopoverrunhistogram): Counts how long your robot loops take.
+=======
+* [`BrownoutRecoveryTracker`](#brownoutrecoverytracker): Records brownouts and battery voltage sag.
+>>>>>>> theirs
 
 ## InitWallTimeWatchdog
 
@@ -34,15 +38,54 @@ public final class Startup {
 }
 ```
 
-## SubsystemWatchdogEscalator
+<<<<<<< ours
+## LoopOverrunHistogram
 
-Turns the age of a heartbeat into a level: `HEALTHY`, `WARN`, `DEGRADED`, then `SAFE_DISABLE`. It only reports the level. Your code must act on it. `update` does not allocate.
+Sorts loop durations into 1 ms buckets. It does not create new objects after construction. Use it from one thread.
 
-* **`new SubsystemWatchdogEscalator(warn, degraded, safeDisable, recoveryHold)`**: All in **seconds**. The three timeouts must be positive, finite and strictly increasing. The hold must be finite and zero or more.
-* **`update(nowSeconds, heartbeatSeconds)`**: Returns the level. Both times come from the same monotonic clock. Pass the last heartbeat time again if nothing new arrived.
-* **`getLevel()`**: Level from the last update.
-* **`wasLastUpdateAccepted()`** and **`getRejectedUpdateCount()`**: Report bad input.
+* **`record(loopNanos)`**: Adds one loop duration in **nanoseconds**. A negative value is counted as rejected, ignored, and returns `false`.
+* **`getOverrunCount()`**: Loops that took more than 20 ms. Exactly 20 ms is on time.
+* **`getMaxNanos()`**: The longest loop.
+* **`getMaxJitterNanos()`**: The largest change between two loops in a row.
+* **`getP95LowerBoundNanos()`**, **`getP95UpperBoundNanos()`**: Edges of the bucket that holds the 95th percentile. `P99` works the same way. Above 40 ms, the upper edge is the longest loop.
+* **`getSampleCount()`**, **`getRejectedCount()`**, **`getBucketSampleCount(index)`**: Raw counts.
+* **`reset()`**: Clears everything.
 
-The level rises as soon as a timeout is reached. It drops one level at a time, after the heartbeat has stayed younger than `warn` for the whole hold.
+```java
+long start = RobotController.getTime();
+runLoop();
+histogram.record(RobotController.getTime() - start);
+```
+=======
+## BrownoutRecoveryTracker
 
-A NaN, infinite or backwards `now` changes nothing, so a broken clock freezes the level. Check `wasLastUpdateAccepted()`. A NaN, infinite, backwards or future heartbeat is ignored, and the last good one keeps ageing. Before the first good heartbeat, age counts from the first update.
+A **brownout** is when the battery voltage drops too low. Call `update` once per loop with the time and the voltage. It does not create new objects. It only sees the samples you give it, and does not read the controller's brownout flag.
+
+* **`new BrownoutRecoveryTracker()`**: Starts below **6.8 volts**, ends at **7.5 volts** or more, and keeps **32** events. Tune these for your robot.
+* **`new BrownoutRecoveryTracker(entryVolts, exitVolts, capacity)`**: Your own values. The exit voltage must not be below the entry voltage.
+* **`update(nowSeconds, railVolts)`**: Returns `true` during a brownout. It ignores and counts bad samples: not finite, negative volts, or a time older than the last one.
+* **`getEventCount()`** and **`getCompletedEventCount()`**: Brownouts started, and brownouts ended.
+* **`getMinRailVolts()`**: Lowest voltage seen.
+* **`isBrownedOut()`**, **`getActiveEntrySeconds()`** and **`getActiveMinVolts()`**: The current brownout.
+* **`getRetainedEventCount()`**: Number of saved events. Index `0` is the oldest.
+* **`getEntrySeconds(i)`**, **`getExitSeconds(i)`**, **`getEventMinVolts(i)`** and **`getRecoveryDurationSeconds(i)`**: One saved event. The duration runs from start to end.
+* **`getRejectedSampleCount()`**: Bad samples.
+* **`reset()`**: Clears everything.
+>>>>>>> theirs
+
+* [`BrownoutRecoveryTracker`](#brownoutrecoverytracker): Records brownouts and battery voltage sag.
+
+## BrownoutRecoveryTracker
+
+A **brownout** is when the battery voltage drops too low. Call `update` once per loop with the time and the voltage. It does not create new objects. It only sees the samples you give it, and does not read the controller's brownout flag.
+
+* **`new BrownoutRecoveryTracker()`**: Starts below **6.8 volts**, ends at **7.5 volts** or more, and keeps **32** events. Tune these for your robot.
+* **`new BrownoutRecoveryTracker(entryVolts, exitVolts, capacity)`**: Your own values. The exit voltage must not be below the entry voltage.
+* **`update(nowSeconds, railVolts)`**: Returns `true` during a brownout. It ignores and counts bad samples: not finite, negative volts, or a time older than the last one.
+* **`getEventCount()`** and **`getCompletedEventCount()`**: Brownouts started, and brownouts ended.
+* **`getMinRailVolts()`**: Lowest voltage seen.
+* **`isBrownedOut()`**, **`getActiveEntrySeconds()`** and **`getActiveMinVolts()`**: The current brownout.
+* **`getRetainedEventCount()`**: Number of saved events. Index `0` is the oldest.
+* **`getEntrySeconds(i)`**, **`getExitSeconds(i)`**, **`getEventMinVolts(i)`** and **`getRecoveryDurationSeconds(i)`**: One saved event. The duration runs from start to end.
+* **`getRejectedSampleCount()`**: Bad samples.
+* **`reset()`**: Clears everything.
