@@ -38,7 +38,7 @@ These pages describe the newest code. The [changelog](../changelog/README.md) li
 ## Helpers
 
 * [`yaece.json`](packages/yaece-json.md): The JSON reader inside YAECE.
-* [`yaece.util`](packages/yaece-util.md): Check how long the robot takes to start.
+* [`yaece.util`](packages/yaece-util.md): Check how long the robot takes to start, and record brownouts.
 
 ## How to read a page
 
