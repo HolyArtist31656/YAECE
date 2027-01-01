@@ -8,6 +8,7 @@ icon: stopwatch
 Small helper tools.
 
 * [`InitWallTimeWatchdog`](#initwalltimewatchdog): Times your startup code.
+* [`LoopOverrunHistogram`](#loopoverrunhistogram): Counts how long your robot loops take.
 
 ## InitWallTimeWatchdog
 
@@ -31,4 +32,22 @@ public final class Startup {
     return watchdog.isOverBudget();
   }
 }
+```
+
+## LoopOverrunHistogram
+
+Sorts loop durations into 1 ms buckets. It does not create new objects after construction. Use it from one thread.
+
+* **`record(loopNanos)`**: Adds one loop duration in **nanoseconds**. A negative value is counted as rejected, ignored, and returns `false`.
+* **`getOverrunCount()`**: Loops that took more than 20 ms. Exactly 20 ms is on time.
+* **`getMaxNanos()`**: The longest loop.
+* **`getMaxJitterNanos()`**: The largest change between two loops in a row.
+* **`getP95LowerBoundNanos()`**, **`getP95UpperBoundNanos()`**: Edges of the bucket that holds the 95th percentile. `P99` works the same way. Above 40 ms, the upper edge is the longest loop.
+* **`getSampleCount()`**, **`getRejectedCount()`**, **`getBucketSampleCount(index)`**: Raw counts.
+* **`reset()`**: Clears everything.
+
+```java
+long start = RobotController.getTime();
+runLoop();
+histogram.record(RobotController.getTime() - start);
 ```
