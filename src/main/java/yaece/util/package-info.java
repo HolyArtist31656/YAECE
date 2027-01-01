@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Yet Another Encounter Control Engine (YAECE) Contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-/** SystemCore runtime utilities including wall-time initialization watchdogs. */
+/**
+ * SystemCore runtime utilities including wall-time initialization watchdogs and CAN bus health
+ * monitoring.
+ */
 package yaece.util;
