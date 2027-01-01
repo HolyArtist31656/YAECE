@@ -8,6 +8,7 @@ icon: stopwatch
 Small helper tools.
 
 * [`InitWallTimeWatchdog`](#initwalltimewatchdog): Times your startup code.
+* [`SubsystemWatchdogEscalator`](#subsystemwatchdogescalator): Rates how stale a heartbeat is.
 
 ## InitWallTimeWatchdog
 
@@ -32,3 +33,16 @@ public final class Startup {
   }
 }
 ```
+
+## SubsystemWatchdogEscalator
+
+Turns the age of a heartbeat into a level: `HEALTHY`, `WARN`, `DEGRADED`, then `SAFE_DISABLE`. It only reports the level. Your code must act on it. `update` does not allocate.
+
+* **`new SubsystemWatchdogEscalator(warn, degraded, safeDisable, recoveryHold)`**: All in **seconds**. The three timeouts must be positive, finite and strictly increasing. The hold must be finite and zero or more.
+* **`update(nowSeconds, heartbeatSeconds)`**: Returns the level. Both times come from the same monotonic clock. Pass the last heartbeat time again if nothing new arrived.
+* **`getLevel()`**: Level from the last update.
+* **`wasLastUpdateAccepted()`** and **`getRejectedUpdateCount()`**: Report bad input.
+
+The level rises as soon as a timeout is reached. It drops one level at a time, after the heartbeat has stayed younger than `warn` for the whole hold.
+
+A NaN, infinite or backwards `now` changes nothing, so a broken clock freezes the level. Check `wasLastUpdateAccepted()`. A NaN, infinite, backwards or future heartbeat is ignored, and the last good one keeps ageing. Before the first good heartbeat, age counts from the first update.
